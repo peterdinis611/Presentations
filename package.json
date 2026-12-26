@@ -1,0 +1,12 @@
+{
+  "name": "presentation-kurz",
+  "private": true,
+  "description": "Kurz webového vývoje — prezentace, laboratoř a ukázkové projekty",
+  "scripts": {
+    "start": "node lab-server/server.js",
+    "lab": "node lab-server/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

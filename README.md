@@ -1,26 +1,159 @@
-# Prezentace — kurz webového vývoje
+# Kurz webového vývoje
 
-| Soubor | Popis |
-|--------|--------|
-| `index.html` | HTML, CSS a JavaScript — základy |
-| `index2.html` | React, TypeScript, styly, Redux |
-| `index3.html` | Node.js, REST API, databáze, async a praxe API |
-| `index4.html` | TypeScript — typy, třídy a ověření dat z API |
-| `index5.html` | SQL a NoSQL — vztahy, pokročilé dotazy, Mongo, Redis |
-| `index6.html` | NestJS a SQL — TypeORM, vrstvy, migrace |
-| **`moje-todo-app/`** | Spustitelná Todo aplikace z lekce React |
-| **`todo-api/`** | Spustitelné REST API z lekce Node.js |
-| **`sql-lab/`** | SQL laboratoř — JOIN, vztahy, transakce |
-| **`nosql-lab/`** | NoSQL laboratoř — MongoDB a Redis |
-| **`nest-todo-api/`** | NestJS Todo API — TypeORM + SQLite |
+Šest navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné projekty. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
 
-## Prezentace
+Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html` píšeš skutečné soubory ve složkách, ukládají se do prohlížeče a po **Spustit** se kód opravdu provede.
 
-Otevři příslušný HTML soubor v prohlížeči. Navigace: šipky nebo mezerník. Téma: tlačítko ☀️ vlevo nahoře.
+---
+
+## Co v kurzu je
+
+| Soubor / složka | K čemu slouží |
+|-----------------|----------------|
+| `index.html` | Lekce 1 — HTML, CSS, JavaScript, formuláře, vizitka |
+| `index2.html` | Lekce 2 — React, TypeScript v komponentách, styly, Redux |
+| `index3.html` | Lekce 3 — Node.js, HTTP, Express, SQLite, async, praxe API |
+| `index4.html` | Lekce 4 — TypeScript: typy, třídy, guardy, moduly |
+| `index5.html` | Lekce 5 — SQL do hloubky, JOIN, Node, MongoDB, Redis |
+| `index6.html` | Lekce 6 — NestJS, DTO, TypeORM, SQLite |
+| `lab.html` | Celá dílna: strom projektů, Monaco, náhled, konzole |
+| `assets/ide.js` | Editor, souborový systém, běh kódu |
+| `assets/projects.js` | Startovní projekty laboratoře (složky + soubory) |
+| `assets/deck.css`, `assets/deck.js` | Společný vzhled lekcí 3–6 |
+| `lab-server/server.js` | Lokální server kurzu + spouštění Node / SQL / Nest |
+| `moje-todo-app/` | Hotová React + Redux aplikace z lekce 2 |
+| `todo-api/` | Hotové Express + SQLite API z lekce 3 |
+| `sql-lab/` | SQL ukázky: vztahy, JOIN, transakce |
+| `nosql-lab/` | MongoDB a Redis ukázky |
+| `nest-todo-api/` | Hotové NestJS + TypeORM API z lekce 6 |
 
 Doporučené pořadí: `index.html` → `index2.html` → `index3.html` → `index4.html` → `index5.html` → `index6.html`.
 
-## Rychlý start — React Todo
+---
+
+## Rychlý start celého kurzu
+
+Potřebuješ [Node.js](https://nodejs.org/) **18+** (doporučeno 20 LTS) a prohlížeč.
+
+Jednou nainstaluj závislosti ukázkových projektů (laboratoř z nich bere knihovny):
+
+```bash
+cd todo-api && npm install && cd ..
+cd sql-lab && npm install && cd ..
+cd nest-todo-api && npm install && cd ..
+cd moje-todo-app && npm install && cd ..
+cd nosql-lab && npm install && cd ..
+```
+
+Pak v kořeni kurzu:
+
+```bash
+npm start
+```
+
+Otevři:
+
+- kurz: [http://127.0.0.1:8780/index.html](http://127.0.0.1:8780/index.html)
+- laboratoř: [http://127.0.0.1:8780/lab.html](http://127.0.0.1:8780/lab.html)
+
+HTML, CSS, JS, React a SQL umí laboratoř spustit i bez serveru. Node, Express, TypeScript na disku a Nest potřebují `npm start`.
+
+Jiný port: `PORT=8790 npm start`.
+
+---
+
+## Jak ovládat přednášku
+
+- **→** nebo **mezerník** — další slide  
+- **←** — zpět  
+- **☀️ / 🌙** vlevo nahoře — světlý / tmavý režim (ukládá se do prohlížeče)  
+- **↑ Začátek** — skok na první slide  
+- **Laboratoř** vpravo nahoře — otevře `lab.html` s projekty dané lekce  
+
+Na slidech s editorem mezerník neposouvá prezentaci, dokud píšeš v Monaco. **Ctrl / ⌘ + Enter** spustí projekt. **Celá obrazovka** zvětší editor přes celý slide.
+
+---
+
+## Laboratoř — editor, složky, běh kódu
+
+Laboratoř vypadá jako malé IDE:
+
+1. **Vlevo strom** — soubory a složky (`css/`, `js/`, `src/components/`, `routes/`, `db/`, `queries/`, `src/todos/dto/`…). Složku sbalíš kliknutím.
+2. **Záložky** — otevřené soubory. Křížek záložku zavře, soubor ve stromu zůstane.
+3. **Monaco** — stejný editorový základ jako VS Code: zvýraznění, TypeScript, SQL, HTML, CSS.
+4. **Náhled / tabulka** — u webu a Reactu iframe, u SQL výsledek dotazu.
+5. **Konzole** — `console.log`, chyby, výstup Node, odpověď `GET /todos`.
+
+Tlačítka:
+
+- **+ soubor** — nový soubor, klidně `src/utils/pomoc.ts`
+- **+ složka** — nová složka ve stromu
+- **Obnovit** — vrátí startovní zadání úkolu
+- **Spustit** — sestaví náhled nebo opravdu spustí runtime
+
+Úpravy se ukládají do `localStorage` prohlížeče pod klíčem `course-lab:…`. Jiný počítač nebo anonymní okno začne znovu od zadání.
+
+### Co který runtime dělá
+
+| Runtime | Kde běží | Co uvidíš |
+|---------|----------|-----------|
+| `web` | prohlížeč | HTML + CSS + JS ze složek, náhled stránky |
+| `react` | prohlížeč | `.tsx` soubory, komponenty, `useState`, náhled UI |
+| `sql` | server (`better-sqlite3`) nebo prohlížeč (`sql.js`) | tabulka výsledku |
+| `node` | lokální Node | výstup terminálu |
+| `express` | lokální Node | nastartované API, kontrola `GET /todos` |
+| `ts` | lokální TypeScript | kompilace `src/` a výstup |
+| `nest` | lokální Nest + TypeORM | zkompilovaný server a `GET /todos` |
+
+Server zapisuje běžící projekt do `lab-workspace/` (složka je v `.gitignore`). Express a Nest dostanou volný port, laboratoř se na ně ptá přes `/lab/proxy/…`.
+
+---
+
+## Lekce 1 — `index.html`
+
+Základy webu pro úplného začátečníka.
+
+**Obsah**
+
+- Jak funguje web: prohlížeč, server, soubory, URL
+- HTML: tagy, kostra, `head`, nadpisy, text, seznamy, odkazy, obrázky, tabulky
+- Formuláře do detailu: `action`, `method`, `label`, `name`, typy polí, `select`, `textarea`
+- CSS: kam se píše, selektory, barvy, písmo, hover, responzivita
+- JavaScript: vložení, proměnné, podmínky, funkce, pole, DOM, události
+- Závěrečný projekt vizitka
+
+**Laboratoř v lekci**
+
+- po HTML kvízu: projekt `html-karta` (`index.html`, `css/`, `js/`)
+- po CSS kvízu: `css-tlacitko`
+- po JS kvízu: `js-pocitadlo`
+- před nástroji: celá `vizitka` se složkou `img/`
+
+Úkoly nutí otevřít správný soubor ve správné složce, ne jen číst slide.
+
+---
+
+## Lekce 2 — `index2.html`
+
+Moderní frontend.
+
+**Obsah**
+
+- npm, Vite, struktura projektu
+- React: import/export, komponenty, JSX, props, `useState`, `useEffect`, seznamy
+- TypeScript v Reactu: `.tsx`, interface props, `useState<T>`
+- Historie: class komponenty → hooks
+- Styly: `className`, `App.css`, CSS moduly
+- Redux: store, slice, dispatch, selectory
+- Složení Todo aplikace
+
+**Laboratoř v lekci**
+
+- `react-komponenta` — `src/components/Pozdrav.tsx`
+- `react-stav` — kontrolovaný input v `App.tsx`
+- `react-todo` — `src/App.tsx` + `TodoForm` + `TodoList`
+
+Plná aplikace zůstává ve složce `moje-todo-app/`.
 
 ```bash
 cd moje-todo-app
@@ -32,7 +165,28 @@ npm run dev
 
 Podrobnosti: [moje-todo-app/README.md](moje-todo-app/README.md)
 
-## Rychlý start — Todo API
+---
+
+## Lekce 3 — `index3.html`
+
+Server v JavaScriptu.
+
+**Obsah**
+
+- Node.js, npm, `require` / `import`
+- HTTP a REST: metody, statusy, JSON
+- Express: routy, params/query/body, middleware, CRUD, CORS
+- SQLite: tabulka, CRUD, parametr `?` proti injection
+- Async: Promise, `fs`, event loop, `try/catch` v routě
+- Praxe: `Router`, PUT vs PATCH, stránkování, `.env`, `fetch`
+
+**Laboratoř v lekci**
+
+- `node-hello` — skutečný `node hello.js`
+- `node-express` — `server.js` + `routes/todos.js`
+- `node-sqlite` — `db/schema.sql` + `db.js` + Express
+
+Hotový vzor:
 
 ```bash
 cd todo-api
@@ -44,7 +198,50 @@ npm start
 
 Podrobnosti: [todo-api/README.md](todo-api/README.md)
 
-## Rychlý start — SQL a NoSQL laboratoře
+---
+
+## Lekce 4 — `index4.html`
+
+TypeScript jako nadstavba JavaScriptu.
+
+**Obsah**
+
+- Kompilace, primitiva, inference, pole
+- Objekty, `interface` / `type`, optional, union, intersection
+- Funkce, generika, typy REST odpovědi
+- `unknown`, narrowing, `null`, moduly, utility typy, `tsconfig`
+- Třídy, `implements`, union místo enum
+- Type guard, `Promise<T>`, `tsx`, handler API
+
+**Laboratoř v lekci**
+
+- `ts-typy` — `src/typy.ts` + `src/index.ts`, skutečná kompilace
+- `ts-guard` — ověření neznámého JSON
+
+Cvičení po lekci: přepsat `todo-api` do TypeScriptu a zapnout `strict`.
+
+---
+
+## Lekce 5 — `index5.html`
+
+Data: tabulky i dokumenty.
+
+**Obsah**
+
+- SQL: klíče, 1:N, M:N, normalizace, SELECT, JOIN, GROUP BY, transakce, indexy
+- SQL v Node: `better-sqlite3`, prepared statements, `pg`
+- NoSQL: dokumenty, embedding vs reference, Mongo CRUD
+- Redis: klíč, TTL, cache
+- SQL navíc: `LIKE`, `IN`, `OFFSET`, subquery, `CASE`
+- NoSQL v praxi: indexy, `insertMany`, agregace, Redis hash
+
+**Laboratoř v lekci**
+
+- `sql-select` — `db/schema.sql`, `db/seed.sql`, `queries/01-select.sql`
+- `sql-join` — `queries/join.sql` a `queries/like.sql`
+- `sql-node` — stejné SQL volané z `index.js`
+
+Samostatné skripty:
 
 ```bash
 cd sql-lab && npm install && npm start
@@ -52,9 +249,30 @@ cd nosql-lab && npm install && npm start
 npm run redis
 ```
 
+Redis ukázka potřebuje Redis na `127.0.0.1:6379`. Mongo v `nosql-lab` umí běžet přes `mongodb-memory-server`.
+
 Podrobnosti: [sql-lab/README.md](sql-lab/README.md), [nosql-lab/README.md](nosql-lab/README.md)
 
-## Rychlý start — NestJS API
+---
+
+## Lekce 6 — `index6.html`
+
+NestJS nad SQL.
+
+**Obsah**
+
+- Modul, controller, service, dependency injection
+- REST dekorátory, DTO, `ValidationPipe`, HTTP výjimky
+- TypeORM: entity, repository, SQLite, vztahy, QueryBuilder
+- CLI, pipe, guard, interceptor, middleware
+- Migrace vs `synchronize`, stránkování, `ConfigModule`, transakce
+
+**Laboratoř v lekci**
+
+- `nest-hello` — celý strom `src/`, `src/todos/`, `dto/`
+- `nest-dto` — validace vstupu, prázdný POST má vrátit 400
+
+Hotový vzor:
 
 ```bash
 cd nest-todo-api
@@ -64,4 +282,72 @@ npm run start:dev
 
 → [http://localhost:3001/todos](http://localhost:3001/todos)
 
+`synchronize: true` je jen pro učení. V produkci patří migrace.
+
 Podrobnosti: [nest-todo-api/README.md](nest-todo-api/README.md)
+
+---
+
+## Soubory laboratoře
+
+```text
+assets/
+├── ide.css          vzhled editoru a stromu
+├── ide.js           Monaco, záložky, složky, run
+├── projects.js      zadání všech úkolů
+├── lab-boot.js      tlačítko Laboratoř v přednáškách
+├── deck.css
+└── deck.js
+lab-server/
+└── server.js        statické soubory + /lab/health + /lab/run
+lab.html             celostránková dílna
+lab-workspace/       dočasné běhy Node/Nest (vzniká za chodu)
+```
+
+API serveru (jen lokálně):
+
+- `GET /lab/health` — server žije
+- `POST /lab/run` — spustí projekt (`runtime`, `files`, `entry`)
+- `POST /lab/stop` — zastaví běžící studentský server
+- `/lab/proxy/:runId/…` — přístup k API, které student právě spustil
+
+---
+
+## Typický průběh hodiny
+
+1. Spusť `npm start` a otevři příslušný `index….html`.
+2. Projdi výklad a kvíz kapitoly.
+3. Na slide **Laboratoř** otevři soubor ze zadání, dopiš kód, dej **Spustit**.
+4. Když chceš víc místa, použij **Celá obrazovka** nebo tlačítko **Laboratoř**.
+5. Po lekci spusť hotový projekt ze složky (`todo-api`, `moje-todo-app`, …) a porovnej ho s tím, co jsi psal.
+
+---
+
+## Řešení potíží
+
+**Laboratoř hlásí „spusť npm start“.**  
+Node, Express, TypeScript a Nest se nespouští z `file://`. Otevři kurz z `http://127.0.0.1:8780/`.
+
+**Port 8780 je obsazený.**  
+`PORT=8790 npm start` a otevři nový port.
+
+**Nest nebo TypeScript nejde zkompilovat.**  
+Ve složce `nest-todo-api` musí být `npm install` (tam je `typescript` i Nest balíčky).
+
+**`better-sqlite3` padá.**  
+Znovu `npm install` v `todo-api` a `sql-lab` na stejném Node, kterým pouštíš `npm start`.
+
+**Monaco se nenačte.**  
+Editor se stahuje z CDN. Bez internetu zůstane slide, ale editor nenaběhne.
+
+**Náhled Reactu je prázdný.**  
+Podívej se do konzole laboratoře. Často chybí export komponenty nebo špatná cesta importu (`./components/Pozdrav`).
+
+**Chci začít úkol znovu.**  
+V laboratoři **Obnovit**. Smaže jen uložený stav daného projektu v tomto prohlížeči.
+
+---
+
+## Poznámky k bezpečnosti
+
+`lab-server` spouští kód, který napíšeš v editoru, na tomto počítači. Je určený pro výuku na vlastním stroji, ne jako veřejný hosting. Poslouchá jen na `127.0.0.1`.

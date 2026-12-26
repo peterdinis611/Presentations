@@ -98,6 +98,13 @@
         <p>Migrace, stránkování, ConfigModule, transakce.</p>
       </div>
     </article>
+    <article class="program-card pc-wide">
+      <div class="program-num pn-acc">7</div>
+      <div class="program-body">
+        <h4>Laboratoř — piš Nest</h4>
+        <p>Složky <code>src/todos/</code>, DTO, skutečný start Nest + SQLite.</p>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -974,6 +981,31 @@ await queryRunner.query(`
   </div>
 </section>
 
+<section class="nest-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:40px 0;">
+    <span class="badge b-nest" style="font-size:.8rem;">Kapitola 7</span>
+    <h1 class="hl-nest" style="margin-top:10px;">Laboratoř</h1>
+    <div class="div-nest" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Uprav controller, service i DTO. Server Nest zkompiluje a spustí.</p>
+  </div>
+</section>
+
+<section class="lab-slide nest-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-nest">Piš kód</div>
+  <h2>Úkol: Nest projekt se složkami</h2>
+  <p class="lab-task">Strom: <code>src/main.ts</code>, <code>src/todos/</code>, <code>dto/</code>. Změň úvodní úkoly v service a spusť. Laboratoř pak zavolá <code>GET /todos</code>.</p>
+  <div class="lab-embed" data-lab="nest-hello"></div>
+</section>
+
+<section class="lab-slide nest-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-ts">Piš kód</div>
+  <h2>Úkol: DTO hlídá vstup</h2>
+  <p class="lab-task">V <code>src/todos/dto/create-todo.dto.ts</code> nech validaci. Prázdný POST musí skončit chybou 400.</p>
+  <div class="lab-embed" data-lab="nest-dto"></div>
+</section>
+
 <section class="neutral-bg">
   <div class="slabel">Kvíz</div>
   <div class="badge b-quiz">Kvíz</div>
@@ -1062,6 +1094,7 @@ await queryRunner.query(`
     <li><strong>Vrstvy</strong> — pipe, guard, interceptor, middleware, CLI</li>
     <li><strong class="hl-db">SQL v praxi</strong> — migrace, skip/take, ConfigModule, transakce</li>
     <li><strong>nest-todo-api</strong> — spustitelný projekt na portu 3001</li>
+    <li><strong>Laboratoř</strong> — Monaco, složky <code>src/todos</code>, skutečný start Nest</li>
   </ul>
 </section>
 
@@ -1088,6 +1121,7 @@ await queryRunner.query(`
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/lab-boot.js"></script>
 <script>
   const FLOW = {
     1: 'HTTP: klient pošle GET /todos/1',

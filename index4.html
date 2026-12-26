@@ -95,6 +95,13 @@
         <p>Type guard, Promise, tsx, handler API.</p>
       </div>
     </article>
+    <article class="program-card pc-wide">
+      <div class="program-num pn-acc">7</div>
+      <div class="program-body">
+        <h4>Laboratoř — piš kód</h4>
+        <p>Monaco, složka <code>src/</code>, kompilace a spuštění TypeScriptu.</p>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -936,6 +943,31 @@ app.post("/todos", (req: Request, res: Response) => {
   </div>
 </section>
 
+<section class="ts-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:40px 0;">
+    <span class="badge b-ts" style="font-size:.8rem;">Kapitola 7</span>
+    <h1 class="hl-ts" style="margin-top:10px;">Laboratoř</h1>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Piš .ts soubory ve složkách. Server je zkompiluje a spustí.</p>
+  </div>
+</section>
+
+<section class="lab-slide ts-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-ts">Piš kód</div>
+  <h2>Úkol: typy v src/</h2>
+  <p class="lab-task">Doplň pole úkolů v <code>src/index.ts</code>. Typ <code>Todo</code> je v <code>src/typy.ts</code>. Spustit zkompiluje projekt.</p>
+  <div class="lab-embed" data-lab="ts-typy"></div>
+</section>
+
+<section class="lab-slide ts-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-js">Piš kód</div>
+  <h2>Úkol: type guard nad JSON</h2>
+  <p class="lab-task">Změň <code>vstup</code> na neplatná data a sleduj výpis. Pak vrať platný objekt.</p>
+  <div class="lab-embed" data-lab="ts-guard"></div>
+</section>
+
 <section class="neutral-bg">
   <div class="slabel">Kvíz</div>
   <div class="badge b-quiz">Kvíz</div>
@@ -994,6 +1026,7 @@ app.post("/todos", (req: Request, res: Response) => {
     <li>Třídy, <code>implements</code>, union místo enum</li>
     <li>Type guard, <code>Promise&lt;T&gt;</code>, <code>tsx</code>, handler API</li>
     <li>Typy API odpovědi — pořád ověřuj data zvenku</li>
+    <li>Laboratoř — Monaco, složka <code>src/</code>, skutečná kompilace</li>
   </ul>
 </section>
 
@@ -1021,6 +1054,7 @@ app.post("/todos", (req: Request, res: Response) => {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/lab-boot.js"></script>
 <script>
   let tsType = 'string';
   function tsTypePick(t) {

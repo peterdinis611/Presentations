@@ -339,13 +339,21 @@
     section.style-bg .demo-code-col pre,
     section.style-bg .demo-stack > pre { max-height:min(26vh,200px) !important; }
 
+    .reveal .slides > section.program-slide { padding: 28px 32px 32px !important; }
     .program-slide { text-align:left; }
+    .program-slide h2 { margin-bottom: 4px; }
+    .program-slide .program-num { width: 28px; height: 28px; font-size: .72rem; }
+    .program-slide .program-body h4 { font-size: .84rem; }
+    .program-slide .program-body p { font-size: .72rem; }
     .program-intro {
       font-size:.88rem; color:var(--c-muted); margin:0 0 14px;
       padding:8px 14px; background:color-mix(in srgb, var(--c-acc) 8%, transparent);
       border-radius:var(--r); border:1px solid color-mix(in srgb, var(--c-acc) 20%, transparent);
     }
-    .program-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .program-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .program-slide .program-card { padding:8px 10px; }
+    .program-slide .program-intro { margin-bottom:8px; }
+    .program-slide .explain-box { margin:0 0 8px; padding:8px 12px; }
     @media (max-width:900px) { .program-grid { grid-template-columns:1fr; } }
     .program-card {
       background:var(--c-surface); border:1px solid var(--c-border);
@@ -1132,6 +1140,13 @@
       <div class="program-body">
         <h4 class="hl-redux">Redux</h4>
         <p>Store, slice, dispatch, useSelector</p>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="program-num pn-acc">6</div>
+      <div class="program-body">
+        <h4>Laboratoř — piš kód</h4>
+        <p>Monaco, složky <code>src/</code>, živý React náhled</p>
       </div>
     </div>
     <div class="program-card pc-wide">
@@ -2113,6 +2128,14 @@ const [filtr, setFiltr] = useState&lt;"vse" | "aktivni" | "hotove"&gt;("vse");
   <p class="qfb" id="q1-fb"></p>
 </section>
 
+<section class="lab-slide react-bg">
+  <div class="slabel">React — Laboratoř</div>
+  <div class="badge b-quiz">Piš kód</div>
+  <h2>Úkol: komponenta Pozdrav</h2>
+  <p class="lab-task">Ve složce <code>src/components/</code> doplň <code>Pozdrav.tsx</code>. <code>App.tsx</code> ji už importuje. Náhled vpravo ukáže výsledek.</p>
+  <div class="lab-embed" data-lab="react-komponenta"></div>
+</section>
+
 <!-- TYPESCRIPT KAPITOLA -->
 <section class="ts-bg slide-center chapter-slide">
   <div style="text-align:center;padding:36px 0;">
@@ -2455,6 +2478,14 @@ const initialState: TodosState = { polozky: [] };
     <button class="qopt" onclick="quiz(this,'q-ts',false)">D) &nbsp;<code>.typescript</code></button>
   </div>
   <p class="qfb" id="q-ts-fb"></p>
+</section>
+
+<section class="lab-slide ts-bg">
+  <div class="slabel">TypeScript — Laboratoř</div>
+  <div class="badge b-ts">Piš kód</div>
+  <h2>Úkol: stav v .tsx</h2>
+  <p class="lab-task">Projekt má <code>src/App.tsx</code> a <code>src/main.tsx</code>. Změň text, přidej tlačítko, které stav vymaže. Typy hlídá editor.</p>
+  <div class="lab-embed" data-lab="react-stav"></div>
 </section>
 
 <!-- HISTORIE KAPITOLA -->
@@ -3513,6 +3544,14 @@ export const store = configureStore({
   <p class="qfb" id="q3-fb"></p>
 </section>
 
+<section class="lab-slide redux-bg">
+  <div class="slabel">Aplikace — Laboratoř</div>
+  <div class="badge b-redux">Piš kód</div>
+  <h2>Úkol: Todo ve složkách src/</h2>
+  <p class="lab-task">Otevři <code>src/App.tsx</code>, <code>src/components/TodoForm.tsx</code> a <code>TodoList.tsx</code>. Přidej mazání úkolu. Tohle je stejný tvar projektu jako ve Vite, jen běží přímo v laboratoři.</p>
+  <div class="lab-embed" data-lab="react-todo"></div>
+</section>
+
 <!-- SLOŽENÍ -->
 <section class="app-bg slide-center chapter-slide">
   <div style="text-align:center;padding:28px 0;">
@@ -3787,6 +3826,7 @@ function App() {
     <li><strong class="hl-sc">Styly</strong> — className, App.css, CSS moduly, inline, Todo CSS</li>
     <li><strong class="hl-redux">Redux</strong> — tok dat, slice, dispatch, useSelector, DevTools</li>
     <li><strong>Aplikace</strong> — Todo s prioritou, filtry, selectory (<code>moje-todo-app/</code>)</li>
+    <li><strong>Laboratoř</strong> — Monaco editor, složky <code>src/components</code>, živý náhled</li>
   </ul>
 </section>
 
@@ -4420,5 +4460,6 @@ function App() {
 
   document.addEventListener('DOMContentLoaded', todoDemoRender);
 </script>
+<script src="assets/lab-boot.js"></script>
 </body>
 </html>

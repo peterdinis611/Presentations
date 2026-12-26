@@ -99,6 +99,13 @@
         <p>Router, PUT vs PATCH, stránkování, .env, fetch.</p>
       </div>
     </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">7</div>
+      <div class="program-body">
+        <h4>Laboratoř — piš kód</h4>
+        <p>Monaco, složky routes/ a db/, skutečný běh Node.</p>
+      </div>
+    </article>
     <article class="program-card pc-wide">
       <div class="program-num pn-acc">✓</div>
       <div class="program-body">
@@ -1068,6 +1075,39 @@ async function pridej(text) {
   </div>
 </section>
 
+<section class="node-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:40px 0;">
+    <span class="badge b-node" style="font-size:.8rem;">Kapitola 7</span>
+    <h1 class="hl-node" style="margin-top:10px;">Laboratoř</h1>
+    <div class="div-node" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Piš skutečné soubory. Server spustí Node, Express i SQLite.</p>
+  </div>
+</section>
+
+<section class="lab-slide js-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-node">Piš kód</div>
+  <h2>Úkol: první Node skript</h2>
+  <p class="lab-task">Uprav <code>hello.js</code>. Tlačítko Spustit opravdu zavolá Node. Pro běh serveru otevři kurz přes <code>npm start</code>.</p>
+  <div class="lab-embed" data-lab="node-hello"></div>
+</section>
+
+<section class="lab-slide node-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-js">Piš kód</div>
+  <h2>Úkol: Express ve složce routes/</h2>
+  <p class="lab-task"><code>server.js</code> napojí router z <code>routes/todos.js</code>. Doplň <code>GET /todos/:id</code> nebo PATCH. Po startu laboratoř zavolá <code>/todos</code>.</p>
+  <div class="lab-embed" data-lab="node-express"></div>
+</section>
+
+<section class="lab-slide db-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-db">Piš kód</div>
+  <h2>Úkol: API nad SQLite</h2>
+  <p class="lab-task">Složky <code>db/schema.sql</code> a <code>db.js</code>. Data přežijí v souboru. Parametr <code>?</code> nech v INSERT.</p>
+  <div class="lab-embed" data-lab="node-sqlite"></div>
+</section>
+
 <section class="neutral-bg">
   <div class="slabel">Kvíz</div>
   <div class="badge b-quiz">Kvíz</div>
@@ -1141,6 +1181,7 @@ async function pridej(text) {
     <li><strong class="hl-js">Async</strong> — Promise, fs, event loop, try/catch v routě</li>
     <li><strong>Praxe</strong> — Router, PUT/PATCH, stránkování, .env, fetch</li>
     <li><strong>todo-api</strong> — spustitelný projekt v této složce</li>
+    <li><strong>Laboratoř</strong> — Monaco, složky, skutečný běh Node a Express</li>
   </ul>
 </section>
 
@@ -1167,6 +1208,7 @@ async function pridej(text) {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/http.min.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/lab-boot.js"></script>
 <script>
   function nodeHelloRun() {
     const name = (document.getElementById('node-name')?.value || 'světe').trim() || 'světe';

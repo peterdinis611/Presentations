@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratoř — editor s projekty</title>
+  <link rel="stylesheet" href="assets/ide.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+    :root {
+      color-scheme: dark;
+      --bg: #10140f;
+      --panel: #181e16;
+      --line: #2c3828;
+      --text: #e8f0e4;
+      --muted: #9aab92;
+      --acc: #d6ff4b;
+      --acc-ink: #1a2208;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; }
+    .lab-page {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+    .lab-side {
+      border-right: 1px solid var(--line);
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(214, 255, 75, .08), transparent 46%),
+        var(--panel);
+      padding: 22px 18px;
+      overflow: auto;
+    }
+    .lab-side h1 {
+      font-family: Fraunces, serif;
+      font-size: 1.7rem;
+      margin: 0 0 8px;
+      letter-spacing: -.03em;
+    }
+    .lab-side p { color: var(--muted); font-size: .86rem; line-height: 1.5; margin: 0 0 16px; }
+    .lab-side a { color: var(--acc); }
+    .lesson-group { margin: 0 0 16px; }
+    .lesson-group h2 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .proj-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 0 0 6px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+    }
+    .proj-btn:hover, .proj-btn.active { border-color: var(--acc); color: var(--acc); }
+    .lab-main { min-width: 0; padding: 12px; }
+    .lab-main .lab-embed { height: calc(100vh - 24px); }
+    .hint { font-family: 'IBM Plex Mono', monospace; font-size: .72rem; color: var(--muted); }
+  </style>
+  <script>
+    (function () {
+      var t = localStorage.getItem('presentation-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+  <div class="lab-page">
+    <aside class="lab-side">
+      <h1>Dílna kódu</h1>
+      <p>Piš skutečné soubory ve složkách. Editor je Monaco — stejný základ jako VS Code. <kbd>Ctrl/⌘ + Enter</kbd> spustí projekt.</p>
+      <p class="hint" id="server-hint">Kontroluji server…</p>
+      <div id="project-list"></div>
+      <p><a href="index.html">← Zpět na kurz</a></p>
+    </aside>
+    <main class="lab-main">
+      <div class="lab-embed" id="lab-root" data-lab="html-karta"></div>
+    </main>
+  </div>
+  <script src="assets/projects.js"></script>
+  <script>
+    const LESSONS = [
+      { file: 'index.html', title: 'HTML, CSS, JS', ids: ['html-karta', 'css-tlacitko', 'js-pocitadlo', 'vizitka'] },
+      { file: 'index2.html', title: 'React', ids: ['react-komponenta', 'react-stav', 'react-todo'] },
+      { file: 'index3.html', title: 'Node.js a REST', ids: ['node-hello', 'node-express', 'node-sqlite'] },
+      { file: 'index4.html', title: 'TypeScript', ids: ['ts-typy', 'ts-guard'] },
+      { file: 'index5.html', title: 'SQL / NoSQL', ids: ['sql-select', 'sql-join', 'sql-node'] },
+      { file: 'index6.html', title: 'NestJS + SQL', ids: ['nest-hello', 'nest-dto'] },
+    ];
+
+    const params = new URLSearchParams(location.search);
+    const lesson = params.get('lesson') || '';
+    const start = params.get('p') || '';
+
+    function renderList(active) {
+      const box = document.getElementById('project-list');
+      box.innerHTML = LESSONS.map((g) => {
+        const buttons = g.ids.map((id) => {
+          const title = (window.CourseProjects[id] && window.CourseProjects[id].title) || id;
+          return '<button type="button" class="proj-btn' + (id === active ? ' active' : '') + '" data-id="' + id + '">' + title + '</button>';
+        }).join('');
+        return '<div class="lesson-group"><h2>' + g.title + '</h2>' + buttons + '</div>';
+      }).join('');
+      box.querySelectorAll('.proj-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openProject(btn.getAttribute('data-id')));
+      });
+    }
+
+    function openProject(id) {
+      const root = document.getElementById('lab-root');
+      if (root._lab && root._lab.destroy) root._lab.destroy();
+      root._lab = null;
+      root.dataset.labReady = '';
+      root.setAttribute('data-lab', id);
+      root.innerHTML = '';
+      renderList(id);
+      if (window.CourseLab) window.CourseLab.boot();
+    }
+
+    const preferred = start || ((LESSONS.find((g) => g.file === lesson) || LESSONS[0]).ids[0]);
+    document.getElementById('lab-root').setAttribute('data-lab', preferred);
+    renderList(preferred);
+
+    fetch('/lab/health').then((r) => r.json()).then((h) => {
+      document.getElementById('server-hint').textContent = h.ok
+        ? 'Server běží — Node, SQL i Nest lze spustit.'
+        : 'Server neodpovídá.';
+    }).catch(() => {
+      document.getElementById('server-hint').textContent = 'Otevři kurz přes npm start, jinak Node nespustíš.';
+    });
+  </script>
+  <script src="assets/ide.js"></script>
+</body>
+</html>

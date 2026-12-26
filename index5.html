@@ -99,6 +99,13 @@
         <p>Indexy, agregace, insertMany, Redis hash.</p>
       </div>
     </article>
+    <article class="program-card pc-wide">
+      <div class="program-num pn-acc">7</div>
+      <div class="program-body">
+        <h4>Laboratoř — piš SQL</h4>
+        <p>Složky <code>db/</code> a <code>queries/</code>, skutečné SELECT a JOIN.</p>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -1162,6 +1169,39 @@ await redis.hDel("user:1", "email");</code></pre>
   </div>
 </section>
 
+<section class="db-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:40px 0;">
+    <span class="badge b-db" style="font-size:.8rem;">Kapitola 7</span>
+    <h1 class="hl-db" style="margin-top:10px;">Laboratoř</h1>
+    <div class="div-db" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Piš SQL soubory. Schema a seed se spustí samy, aktivní dotaz uvidíš vpravo.</p>
+  </div>
+</section>
+
+<section class="lab-slide db-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-db">Piš kód</div>
+  <h2>Úkol: SELECT ze složky queries/</h2>
+  <p class="lab-task">Otevři <code>queries/01-select.sql</code>. Schema je v <code>db/schema.sql</code>, data v <code>db/seed.sql</code>. Spustit vrátí tabulku.</p>
+  <div class="lab-embed" data-lab="sql-select"></div>
+</section>
+
+<section class="lab-slide db-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-db">Piš kód</div>
+  <h2>Úkol: JOIN a LIKE</h2>
+  <p class="lab-task">Přepni na <code>queries/join.sql</code> nebo <code>queries/like.sql</code>. Eva v LEFT JOIN zůstane i bez úkolu.</p>
+  <div class="lab-embed" data-lab="sql-join"></div>
+</section>
+
+<section class="lab-slide node-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-node">Piš kód</div>
+  <h2>Úkol: SQL z Node.js</h2>
+  <p class="lab-task"><code>index.js</code> načte <code>db/schema.sql</code> a vypíše hotové úkoly. Změň filtr a spusť.</p>
+  <div class="lab-embed" data-lab="sql-node"></div>
+</section>
+
 <section class="neutral-bg">
   <div class="slabel">Kvíz</div>
   <div class="badge b-quiz">Kvíz</div>
@@ -1251,6 +1291,7 @@ await redis.hDel("user:1", "email");</code></pre>
     <li><strong class="hl-db">SQL navíc</strong> — LIKE, IN, OFFSET, subquery, CASE</li>
     <li><strong class="hl-nosql">NoSQL praxe</strong> — indexy, insertMany, agregace, Redis hash</li>
     <li><strong>Laboratoře</strong> — <code>sql-lab/</code> a <code>nosql-lab/</code></li>
+    <li><strong>Editor</strong> — Monaco, složky <code>db/</code> a <code>queries/</code>, živé SQL</li>
   </ul>
 </section>
 
@@ -1276,6 +1317,7 @@ await redis.hDel("user:1", "email");</code></pre>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/lab-boot.js"></script>
 <script>
   const JOIN_USERS = [
     { id: 1, jmeno: 'Anna' },
