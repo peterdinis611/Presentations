@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Node.js, REST API a databáze</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+  <link id="reveal-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" />
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="assets/deck.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('presentation-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+<button type="button" class="theme-toggle" id="theme-toggle" title="Světlý režim" aria-label="Světlý režim">☀️</button>
+<button type="button" class="nav-start" id="nav-start">↑ Začátek</button>
+
+<div class="reveal">
+<div class="slides">
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <div class="title-emoji-row"><span>🟢</span><span>🔌</span><span>🗄️</span></div>
+    <h1 style="line-height:1.15;margin-bottom:14px;">
+      <span class="hl-node">Node.js</span>,
+      <span class="hl-acc">REST API</span>
+      &amp; <span class="hl-db">databáze</span>
+    </h1>
+    <p style="color:var(--c-muted);font-size:1.05rem;margin-bottom:28px;">
+      JavaScript na serveru · HTTP · Express · SQLite
+    </p>
+    <div class="title-badges">
+      <span class="badge b-node">Node.js</span>
+      <span class="badge b-tip">REST</span>
+      <span class="badge b-db">SQL</span>
+    </div>
+    <p class="nav-hint" style="margin-top:28px;font-size:.78rem;color:var(--c-muted);line-height:1.9;">
+      <kbd>→</kbd> nebo <kbd>Mezerník</kbd> — další &nbsp;·&nbsp;
+      <kbd>←</kbd> — zpět &nbsp;·&nbsp; ☀️ vlevo — světlý/tmavý režim
+    </p>
+  </div>
+</section>
+
+<section class="program-slide">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Program</div>
+  <h2>Co se dnes naučíme?</h2>
+  <div class="div-acc"></div>
+  <p class="program-intro">Od prvního serveru po REST API, které čte a ukládá data do databáze.</p>
+  <div class="program-grid">
+    <article class="program-card">
+      <div class="program-num pn-node">1</div>
+      <div class="program-body">
+        <h4 class="hl-node">Node.js</h4>
+        <p>Runtime, npm, první skript, moduly.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">2</div>
+      <div class="program-body">
+        <h4 class="hl-acc">HTTP a REST</h4>
+        <p>Metody, status kódy, JSON, zdroje.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-js">3</div>
+      <div class="program-body">
+        <h4 class="hl-js">Express</h4>
+        <p>Routy, middleware, CRUD API.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-db">4</div>
+      <div class="program-body">
+        <h4 class="hl-db">Databáze</h4>
+        <p>SQL, SQLite, bezpečné dotazy.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-js">5</div>
+      <div class="program-body">
+        <h4 class="hl-js">Asynchronní Node</h4>
+        <p>Promise, async/await, soubory, event loop.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">6</div>
+      <div class="program-body">
+        <h4>API v praxi</h4>
+        <p>Router, PUT vs PATCH, stránkování, .env, fetch.</p>
+      </div>
+    </article>
+    <article class="program-card pc-wide">
+      <div class="program-num pn-acc">✓</div>
+      <div class="program-body">
+        <h4>Projekt — todo-api</h4>
+        <p>Hotové REST API ve složce <code>todo-api/</code> — Express + SQLite.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-js">Předpoklady</div>
+  <h2>Co už bys měl znát?</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>JavaScript</h4>
+      <p>Proměnné, funkce, objekty, pole, <code>async</code> aspoň na úrovni „volám funkci, která něco vrátí“.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>HTTP z prohlížeče</h4>
+      <p>URL, prohlížeč pošle požadavek, server odpoví. Dnes to samé, jen server píšeš ty.</p>
+    </div>
+    <div class="card card-node">
+      <h4>Node.js nainstalovaný</h4>
+      <p>LTS z <code>nodejs.org</code>. V terminálu ověříš <code>node -v</code> a <code>npm -v</code>.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Terminál</h4>
+      <p>Umíš vejít do složky (<code>cd</code>) a spustit příkaz.</p>
+    </div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Analogie</div>
+  <h2>API jako číšník</h2>
+  <div class="div-acc"></div>
+  <p style="color:var(--c-muted);font-size:.88rem;">Klient (prohlížeč) objedná. Server přinese data. Databáze je sklad.</p>
+  <div class="stack">
+    <div class="sp sp-js">
+      <div class="icon">🧑</div>
+      <h4>Klient</h4>
+      <p>Pošle požadavek: „dej mi seznam úkolů“</p>
+    </div>
+    <div class="sp sp-node">
+      <div class="icon">🟢</div>
+      <h4 class="hl-node">API</h4>
+      <p>Node + Express — přijme, zkontroluje, odpoví</p>
+    </div>
+    <div class="sp sp-db">
+      <div class="icon">🗄️</div>
+      <h4 class="hl-db">Databáze</h4>
+      <p>Uloží data i po restartu serveru</p>
+    </div>
+  </div>
+</section>
+
+<section class="node-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🟢</span>
+    <span class="badge b-node">Kapitola 1</span>
+    <h1 class="hl-node" style="margin-top:10px;">Node.js</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">JavaScript mimo prohlížeč</p>
+    <div class="div-node" style="margin:16px auto;"></div>
+    <div class="chap-num">01</div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node.js</div>
+  <div class="badge b-node">Úvod</div>
+  <h2>Co je Node.js?</h2>
+  <div class="div-node"></div>
+  <div class="explain-box">
+    <div class="explain-label">Definice</div>
+    Node.js je <strong>runtime</strong> — program, který spouští JavaScript <em>mimo</em> prohlížeč.
+    Díky němu můžeš psát server, CLI nástroje a API stejným jazykem jako frontend.
+  </div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>V prohlížeči</h4>
+      <p>JS mění stránku: klik, DOM, formulář. Nemá přístup k disku serveru.</p>
+    </div>
+    <div class="card card-node">
+      <h4>V Node.js</h4>
+      <p>JS poslouchá port, čte soubory, mluví s databází, vrací JSON.</p>
+    </div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node.js</div>
+  <div class="badge b-node">První skript</div>
+  <h2>hello.js — spustíš v terminálu</h2>
+  <div class="div-node"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">// soubor hello.js
+const jmeno = process.argv[2] || "světe";
+console.log("Ahoj, " + jmeno + "!");
+console.log("Běžím v Node, ne v prohlížeči.");</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot" style="background:var(--c-danger);"></div>
+        <div class="pb-dot" style="background:var(--c-js);"></div>
+        <div class="pb-dot" style="background:var(--c-green);"></div>
+        <div class="pb-url">terminál</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Simulace: node hello.js Anna</p>
+        <input class="demo-input-inline" id="node-name" value="Anna" />
+        <div class="demo-btn-row" style="margin-top:8px;">
+          <button type="button" class="demo-btn-sm active" onclick="nodeHelloRun()">Spustit</button>
+        </div>
+        <pre class="demo-json" id="node-hello-out">$ node hello.js Anna
+Ahoj, Anna!
+Běžím v Node, ne v prohlížeči.</pre>
+      </div>
+    </div>
+  </div>
+  <div class="card card-tip demo-foot fragment">
+    <p>💡 <code>process.argv</code> jsou argumenty z příkazové řádky. <code>[0]</code> je node, <code>[1]</code> soubor, <code>[2]</code> první argument.</p>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node.js</div>
+  <div class="badge b-node">npm</div>
+  <h2>npm a package.json</h2>
+  <div class="div-node"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <code>npm</code> je správce balíčků. <code>package.json</code> popisuje projekt: jméno, skripty, závislosti.
+    <code>node_modules/</code> obsahuje stažené knihovny — do gitu ho nedávej.
+  </div>
+  <pre><code class="language-bash">mkdir muj-server && cd muj-server
+npm init -y
+npm install express
+# package.json → "scripts": { "start": "node server.js" }
+npm start</code></pre>
+  <div class="g3">
+    <div class="card card-node"><h4><code>npm init</code></h4><p>Vytvoří <code>package.json</code>.</p></div>
+    <div class="card card-node"><h4><code>npm install</code></h4><p>Stáhne knihovnu a zapíše ji do závislostí.</p></div>
+    <div class="card card-tip"><h4><code>npm run …</code></h4><p>Spustí skript z <code>package.json</code>.</p></div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node.js</div>
+  <div class="badge b-node">Moduly</div>
+  <h2>require vs import</h2>
+  <div class="div-node"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-js">CommonJS (klasika v Node)</div>
+      <pre><code class="language-javascript">const express = require("express");
+const { secti } = require("./math");
+
+module.exports = { start };</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">ES modules</div>
+      <pre><code class="language-javascript">import express from "express";
+import { secti } from "./math.js";
+
+export function start() {}</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 V <code>todo-api</code> používáme <code>require</code> — v Node to pořád funguje bez další konfigurace. ESM zapneš přes <code>"type": "module"</code>.</p>
+  </div>
+</section>
+
+<section class="js-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🔌</span>
+    <span class="badge b-tip">Kapitola 2</span>
+    <h1 class="hl-acc" style="margin-top:10px;">HTTP a REST</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Jak klient a server spolu mluví</p>
+    <div class="div-acc" style="margin:16px auto;"></div>
+    <div class="chap-num">02</div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">HTTP</div>
+  <div class="badge b-tip">Požadavek</div>
+  <h2>Anatomie HTTP požadavku</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <pre><code class="language-http">GET /api/todos HTTP/1.1
+Host: localhost:3000
+Accept: application/json
+
+# odpověď
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[{"id":1,"text":"Nakoupit"}]</code></pre>
+    <div>
+      <div class="card card-tip"><h4>Metoda</h4><p><code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code></p></div>
+      <div class="card card-tip"><h4>Cesta</h4><p><code>/api/todos</code> — který zdroj chceš</p></div>
+      <div class="card card-tip"><h4>Hlavičky + tělo</h4><p>Typ dat, token, JSON v těle u POST/PUT</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">REST</div>
+  <div class="badge b-tip">Metody</div>
+  <h2>REST — zdroj a sloveso</h2>
+  <div class="div-acc"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    REST = pravidla, jak pojmenovat URL a kterou HTTP metodu použít.
+    Zdroj je podstatné jméno (<code>/todos</code>), akce je metoda, ne slovo v URL (<code>/smazatTodo</code> není REST).
+  </div>
+  <table class="sql-table" style="color:var(--c-text);">
+    <thead>
+      <tr><th>Metoda</th><th>URL</th><th>Význam</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="method-pill m-get">GET</span></td><td><code>/todos</code></td><td>Seznam</td></tr>
+      <tr><td><span class="method-pill m-get">GET</span></td><td><code>/todos/3</code></td><td>Jeden úkol</td></tr>
+      <tr><td><span class="method-pill m-post">POST</span></td><td><code>/todos</code></td><td>Vytvořit</td></tr>
+      <tr><td><span class="method-pill m-put">PUT</span></td><td><code>/todos/3</code></td><td>Nahradit celý</td></tr>
+      <tr><td><span class="method-pill m-patch">PATCH</span></td><td><code>/todos/3</code></td><td>Upravit část</td></tr>
+      <tr><td><span class="method-pill m-delete">DELETE</span></td><td><code>/todos/3</code></td><td>Smazat</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">HTTP</div>
+  <div class="badge b-tip">Status</div>
+  <h2>Status kódy — co server říká</h2>
+  <div class="div-acc"></div>
+  <div class="demo-row">
+    <div>
+      <div class="g2">
+        <div class="card card-ok"><h4><code>200</code> OK</h4><p>Vše v pořádku, tady jsou data.</p></div>
+        <div class="card card-ok"><h4><code>201</code> Created</h4><p>Zdroj vznikl (typicky po POST).</p></div>
+        <div class="card card-error"><h4><code>400</code> Bad Request</h4><p>Špatný vstup od klienta.</p></div>
+        <div class="card card-error"><h4><code>404</code> Not Found</h4><p>Takový zdroj neexistuje.</p></div>
+        <div class="card card-error"><h4><code>401</code> / <code>403</code></h4><p>Nejsi přihlášený / nemáš právo.</p></div>
+        <div class="card card-error"><h4><code>500</code></h4><p>Chyba na serveru — ne vina klienta.</p></div>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">vyzkoušej kód</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Klikni na kód</p>
+        <div class="demo-btn-row" id="status-btns">
+          <button type="button" class="demo-btn-sm" onclick="statusPick(200)">200</button>
+          <button type="button" class="demo-btn-sm" onclick="statusPick(201)">201</button>
+          <button type="button" class="demo-btn-sm" onclick="statusPick(400)">400</button>
+          <button type="button" class="demo-btn-sm" onclick="statusPick(404)">404</button>
+          <button type="button" class="demo-btn-sm" onclick="statusPick(500)">500</button>
+        </div>
+        <p id="status-msg" class="demo-toast">200 OK — seznam úkolů</p>
+        <pre class="demo-json" id="status-body">{ "ok": true }</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">REST</div>
+  <div class="badge b-tip">JSON</div>
+  <h2>JSON — jazyk dat v API</h2>
+  <div class="div-acc"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    JSON je textový zápis objektů a polí. Klíč v uvozovkách, hodnoty: string, number, boolean, null, objekt, pole.
+    V Node: <code>JSON.stringify</code> a <code>JSON.parse</code>. V Express stačí <code>res.json(data)</code>.
+  </div>
+  <pre><code class="language-json">{
+  "id": 1,
+  "text": "Nakoupit",
+  "hotovo": false,
+  "stitky": ["obchod", "doma"]
+}</code></pre>
+</section>
+
+<section class="node-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🚂</span>
+    <span class="badge b-node">Kapitola 3</span>
+    <h1 class="hl-node" style="margin-top:10px;">Express</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Nejčastější framework pro REST v Node</p>
+    <div class="div-node" style="margin:16px auto;"></div>
+    <div class="chap-num">03</div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Express</div>
+  <div class="badge b-node">Server</div>
+  <h2>První Express server</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">const express = require("express");
+const app = express();
+
+app.get("/", (req, res) => {
+  res.json({ zprava: "Ahoj z API" });
+});
+
+app.listen(3000, () => {
+  console.log("Běží na http://localhost:3000");
+});</code></pre>
+  <div class="g3">
+    <div class="card card-node"><h4><code>app.get</code></h4><p>Když přijde GET na danou cestu, spusť funkci.</p></div>
+    <div class="card card-node"><h4><code>req</code></h4><p>Požadavek — params, query, body, headers.</p></div>
+    <div class="card card-node"><h4><code>res</code></h4><p>Odpověď — <code>res.json</code>, <code>res.status</code>.</p></div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Express</div>
+  <div class="badge b-node">Routy</div>
+  <h2>params, query, body</h2>
+  <div class="div-node"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">app.use(express.json()); // umí číst JSON tělo
+
+// GET /todos/7
+app.get("/todos/:id", (req, res) => {
+  const id = Number(req.params.id);
+  res.json({ id });
+});
+
+// GET /todos?hotovo=true
+app.get("/todos", (req, res) => {
+  const hotovo = req.query.hotovo;
+  res.json({ filtr: hotovo });
+});
+
+// POST /todos  { "text": "Nakoupit" }
+app.post("/todos", (req, res) => {
+  const text = req.body.text;
+  res.status(201).json({ text });
+});</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">localhost:3000</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Simulace požadavku</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="routeDemo('params')">GET /todos/7</button>
+          <button type="button" class="demo-btn-sm" onclick="routeDemo('query')">GET ?hotovo=true</button>
+          <button type="button" class="demo-btn-sm" onclick="routeDemo('body')">POST body</button>
+        </div>
+        <p class="demo-toast" id="route-where">Klikni na požadavek</p>
+        <pre class="demo-json" id="route-out">{}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Express</div>
+  <div class="badge b-node">Middleware</div>
+  <h2>Middleware — mezikrok před routou</h2>
+  <div class="div-node"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Middleware je funkce <code>(req, res, next)</code>. Může zalogovat, ověřit token, nebo zastavit požadavek.
+    <code>next()</code> pustí další vrstvu. Bez <code>next()</code> požadavek skončí tady.
+  </div>
+  <pre><code class="language-javascript">function logger(req, res, next) {
+  console.log(req.method, req.url);
+  next();
+}
+
+app.use(logger);
+app.use(express.json());
+
+app.use((req, res) => {
+  res.status(404).json({ chyba: "Nenalezeno" });
+});</code></pre>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Express</div>
+  <div class="badge b-node">CRUD</div>
+  <h2>Živé CRUD API (v paměti)</h2>
+  <div class="div-node"></div>
+  <p style="font-size:.84rem;color:var(--c-muted);margin:0 0 8px;">Stejné metody jako v <code>todo-api</code> — tady běží jen v prohlížeči, data zmizí po reloadu.</p>
+  <div class="demo-row">
+    <pre><code class="language-javascript">let todos = [{ id: 1, text: "Naučit Node", hotovo: false }];
+
+app.get("/todos", (req, res) => res.json(todos));
+
+app.post("/todos", (req, res) => {
+  const todo = { id: Date.now(), text: req.body.text, hotovo: false };
+  todos.push(todo);
+  res.status(201).json(todo);
+});
+
+app.patch("/todos/:id", (req, res) => { /* … */ });
+app.delete("/todos/:id", (req, res) => { /* … */ });</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">simulace /todos</div></div>
+      <div class="style-live">
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input class="demo-input-inline" id="api-text" placeholder="Nový úkol…" />
+          <button type="button" class="demo-btn-sm active" onclick="apiPost()">POST</button>
+        </div>
+        <ul id="api-list" style="list-style:none;padding:0;margin:0;"></ul>
+        <pre class="demo-json" id="api-log">GET /todos</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Express</div>
+  <div class="badge b-node">Chyby</div>
+  <h2>Chyby a CORS</h2>
+  <div class="div-node"></div>
+  <div class="g2">
+    <div class="card card-node">
+      <h4>Validace</h4>
+      <p>Když chybí <code>text</code>, vrať <code>400</code> a srozumitelnou zprávu. Nenech server spadnout.</p>
+      <pre><code class="language-javascript">if (!req.body.text) {
+  return res.status(400).json({
+    chyba: "Pole text je povinné"
+  });
+}</code></pre>
+    </div>
+    <div class="card card-tip">
+      <h4>CORS</h4>
+      <p>Prohlížeč z <code>localhost:5173</code> defaultně nepustí volání na <code>localhost:3000</code>. Server musí poslat hlavičku.</p>
+      <pre><code class="language-javascript">app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods",
+    "GET,POST,PATCH,DELETE");
+  res.setHeader("Access-Control-Allow-Headers",
+    "Content-Type");
+  next();
+});</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🗄️</span>
+    <span class="badge b-db">Kapitola 4</span>
+    <h1 class="hl-db" style="margin-top:10px;">Databáze</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Data přežijí restart serveru</p>
+    <div class="div-db" style="margin:16px auto;"></div>
+    <div class="chap-num">04</div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">Databáze</div>
+  <div class="badge b-db">Proč</div>
+  <h2>Paměť vs databáze</h2>
+  <div class="div-db"></div>
+  <div class="demo-compare">
+    <div class="compare-col bad">
+      <div class="compare-head bad">Pole v paměti</div>
+      <pre><code class="language-javascript">let todos = [];
+// restart serveru → data pryč
+// dva servery → každý má jiné pole</code></pre>
+    </div>
+    <div class="compare-col good">
+      <div class="compare-head good">SQLite soubor</div>
+      <pre><code class="language-javascript">// data v todos.db
+// restart → pořád tam
+// SQL umí filtrovat a řadit</code></pre>
+    </div>
+  </div>
+  <div class="g3 fragment">
+    <div class="card card-db"><h4>Relační (SQL)</h4><p>Tabulky, řádky, sloupce. SQLite, PostgreSQL, MySQL.</p></div>
+    <div class="card card-db"><h4>Dokumentové</h4><p>JSON dokumenty. MongoDB. V tomto kurzu SQL.</p></div>
+    <div class="card card-tip"><h4>SQLite</h4><p>Jeden soubor, žádný extra server. Ideální na učení a menší API.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Tabulka</div>
+  <h2>Tabulka = list v Excelu</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-sql">CREATE TABLE todos (
+  id     INTEGER PRIMARY KEY AUTOINCREMENT,
+  text   TEXT    NOT NULL,
+  hotovo INTEGER NOT NULL DEFAULT 0
+);</code></pre>
+  <div class="preview-box" style="margin-top:8px;">
+    <div class="preview-bar"><div class="pb-url">todos.db · tabulka todos</div></div>
+    <div class="style-live">
+      <table class="sql-table">
+        <thead><tr><th>id</th><th>text</th><th>hotovo</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Naučit SQL</td><td>0</td></tr>
+          <tr><td>2</td><td>Napsat API</td><td>1</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:8px 0 0;font-size:.75rem;color:var(--c-preview-muted);">
+        Řádek = jeden záznam. Sloupec = jedno pole. <code>id</code> jednoznačně identifikuje řádek.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Příkazy</div>
+  <h2>SELECT, INSERT, UPDATE, DELETE</h2>
+  <div class="div-db"></div>
+  <div class="demo-row">
+    <pre><code class="language-sql">-- čtení
+SELECT id, text, hotovo FROM todos
+WHERE hotovo = 0
+ORDER BY id;
+
+-- zápis
+INSERT INTO todos (text) VALUES ('Koupit mléko');
+
+-- úprava
+UPDATE todos SET hotovo = 1 WHERE id = 1;
+
+-- smazání
+DELETE FROM todos WHERE id = 2;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">SQL playground</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Spusť příkaz nad tabulkou</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="sqlPlay('select')">SELECT</button>
+          <button type="button" class="demo-btn-sm" onclick="sqlPlay('insert')">INSERT</button>
+          <button type="button" class="demo-btn-sm" onclick="sqlPlay('update')">UPDATE</button>
+          <button type="button" class="demo-btn-sm" onclick="sqlPlay('delete')">DELETE</button>
+          <button type="button" class="demo-btn-sm" onclick="sqlPlay('reset')">Reset</button>
+        </div>
+        <p class="demo-toast" id="sql-msg">SELECT * FROM todos</p>
+        <table class="sql-table" id="sql-table"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Node</div>
+  <h2>SQLite z Node.js</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-javascript">const Database = require("better-sqlite3");
+const db = new Database("todos.db");
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS todos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    text TEXT NOT NULL,
+    hotovo INTEGER NOT NULL DEFAULT 0
+  )
+`);
+
+const rows = db.prepare("SELECT * FROM todos").all();
+const one  = db.prepare("SELECT * FROM todos WHERE id = ?").get(3);
+db.prepare("INSERT INTO todos (text) VALUES (?)").run("Nový úkol");</code></pre>
+  <div class="g3">
+    <div class="card card-db"><h4><code>.all()</code></h4><p>Vrátí pole řádků.</p></div>
+    <div class="card card-db"><h4><code>.get()</code></h4><p>Vrátí jeden řádek nebo <code>undefined</code>.</p></div>
+    <div class="card card-db"><h4><code>.run()</code></h4><p>INSERT/UPDATE/DELETE — změny v DB.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Bezpečnost</div>
+  <h2>SQL injection — nikdy neslepuj vstup</h2>
+  <div class="div-db"></div>
+  <div class="demo-compare">
+    <div class="compare-col bad">
+      <div class="compare-head bad">Nebezpečné</div>
+      <pre><code class="language-javascript">const sql =
+  "SELECT * FROM todos WHERE text = '"
+  + req.query.q + "'";
+// vstup: ' OR '1'='1
+// vrátí všechny řádky</code></pre>
+    </div>
+    <div class="compare-col good">
+      <div class="compare-head good">Parametrizovaný dotaz</div>
+      <pre><code class="language-javascript">db.prepare(
+  "SELECT * FROM todos WHERE text = ?"
+).all(req.query.q);
+// ? = hodnota, ne kód SQL</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 Vstup od klienta je vždy podezřelý. Do SQL patří jen přes <code>?</code> nebo pojmenované parametry.</p>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-db">API + DB</div>
+  <h2>REST routa čte z databáze</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-javascript">app.get("/todos", (req, res) => {
+  const rows = db.prepare(
+    "SELECT id, text, hotovo FROM todos ORDER BY id"
+  ).all();
+  res.json(rows.map(r => ({
+    ...r,
+    hotovo: Boolean(r.hotovo),
+  })));
+});
+
+app.post("/todos", (req, res) => {
+  const text = String(req.body.text || "").trim();
+  if (!text) {
+    return res.status(400).json({ chyba: "Chybí text" });
+  }
+  const info = db.prepare(
+    "INSERT INTO todos (text) VALUES (?)"
+  ).run(text);
+  const row = db.prepare(
+    "SELECT * FROM todos WHERE id = ?"
+  ).get(info.lastInsertRowid);
+  res.status(201).json(row);
+});</code></pre>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-tip">todo-api</div>
+  <h2>Spusť hotové API</h2>
+  <div class="div-acc"></div>
+  <div class="explain-box">
+    <div class="explain-label">Lokálně</div>
+    Ve složce <code>todo-api/</code> je Express server + SQLite. Stejné routy jako na slajdech.
+  </div>
+  <pre><code class="language-bash">cd todo-api
+npm install
+npm start
+# → http://localhost:3000/todos</code></pre>
+  <div class="g2">
+    <div class="card card-node">
+      <h4>Struktura</h4>
+      <p><code>server.js</code> — routy<br>
+      <code>db.js</code> — připojení a SQL<br>
+      <code>todos.db</code> — vznikne při startu</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Vyzkoušej</h4>
+      <p>Prohlížeč: <code>GET /todos</code><br>
+      Nebo v terminálu:<br>
+      <code>curl http://localhost:3000/todos</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="js-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">⏳</span>
+    <span class="badge b-js">Kapitola 5</span>
+    <h1 class="hl-js" style="margin-top:10px;">Asynchronní Node</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Server čeká, ale nestojí</p>
+    <div class="div-js" style="margin:16px auto;"></div>
+    <div class="chap-num">05</div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">Async</div>
+  <div class="badge b-js">Proč</div>
+  <h2>Promise a async/await</h2>
+  <div class="div-js"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Čtení disku, sítě i databáze trvá. Node mezitím obslouží další požadavek.
+    <code>Promise</code> je slib výsledku. <code>await</code> počká, až slib doběhne — kód pak čteš shora dolů.
+  </div>
+  <pre><code class="language-javascript">async function nactiTodo(id) {
+  const res = await fetch("http://localhost:3000/todos/" + id);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+nactiTodo(1)
+  .then(todo => console.log(todo))
+  .catch(err => console.error(err));</code></pre>
+  <div class="g3">
+    <div class="card card-js"><h4><code>async</code></h4><p>Funkce vrací Promise.</p></div>
+    <div class="card card-js"><h4><code>await</code></h4><p>Počká na výsledek uvnitř async funkce.</p></div>
+    <div class="card card-tip"><h4><code>try/catch</code></h4><p>Chytí chybu z await stejně jako ze sync kódu.</p></div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">Async</div>
+  <div class="badge b-js">Soubory</div>
+  <h2>fs — čtení a zápis souboru</h2>
+  <div class="div-js"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">const fs = require("fs/promises");
+const path = require("path");
+
+const soubor = path.join(__dirname, "data.json");
+
+async function nacti() {
+  const text = await fs.readFile(soubor, "utf8");
+  return JSON.parse(text);
+}
+
+async function uloz(data) {
+  await fs.writeFile(
+    soubor,
+    JSON.stringify(data, null, 2)
+  );
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">simulace fs</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Spusť asynchronní čtení</p>
+        <button type="button" class="demo-btn-sm active" onclick="asyncFileRun()">readFile data.json</button>
+        <p class="demo-toast" id="async-file-msg">čekám</p>
+        <pre class="demo-json" id="async-file-out">—</pre>
+      </div>
+    </div>
+  </div>
+  <div class="card card-tip fragment">
+    <p>💡 <code>fs/promises</code> vrací Promise. Starší <code>fs.readFile(cb)</code> používá callback — dnes piš async/await.</p>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">Async</div>
+  <div class="badge b-js">Event loop</div>
+  <h2>Event loop — Node nestojí</h2>
+  <div class="div-js"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Node má jedno hlavní vlákno. Když čeká na disk nebo síť, mezitím vyřídí jiný požadavek.
+    Dlouhý synchronní výpočet (<code>while</code> na miliony kroků) zablokuje všechny klienty.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">console.log("1 start");
+setTimeout(() => console.log("3 timeout"), 0);
+Promise.resolve().then(() => console.log("2 promise"));
+console.log("4 konec");
+// pořadí: 1, 4, 2, 3</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">pořadí</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Spusť ukázku</p>
+        <button type="button" class="demo-btn-sm active" onclick="loopRun()">Spustit</button>
+        <pre class="demo-json" id="loop-out">klikni Spustit</pre>
+      </div>
+    </div>
+  </div>
+  <div class="g2 fragment">
+    <div class="card card-ok"><h4>Dobře</h4><p>I/O přes await. Server obslouží víc lidí najednou.</p></div>
+    <div class="card card-error"><h4>Špatně</h4><p>Těžký výpočet bez pauzy. Všichni čekají, až doběhne.</p></div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">Async</div>
+  <div class="badge b-js">Express</div>
+  <h2>Async routa musí chytit chybu</h2>
+  <div class="div-js"></div>
+  <div class="demo-compare">
+    <div class="compare-col bad">
+      <div class="compare-head bad">Chyba spadne do prázdna</div>
+      <pre><code class="language-javascript">app.get("/todos", async (req, res) => {
+  const data = await nacti();
+  res.json(data);
+  // když nacti() selže,
+  // Express 4 sám 500 nepošle
+});</code></pre>
+    </div>
+    <div class="compare-col good">
+      <div class="compare-head good">try/catch + next</div>
+      <pre><code class="language-javascript">app.get("/todos", async (req, res, next) => {
+  try {
+    const data = await nacti();
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 <code>better-sqlite3</code> je synchronní, proto v <code>todo-api</code> async nepotřebuješ. U PostgreSQL, Mongo i <code>fs/promises</code> už ano.</p>
+  </div>
+</section>
+
+<section class="node-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🧰</span>
+    <span class="badge b-node">Kapitola 6</span>
+    <h1 class="hl-node" style="margin-top:10px;">API v praxi</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Struktura, úpravy, stránky, prostředí</p>
+    <div class="div-node" style="margin:16px auto;"></div>
+    <div class="chap-num">06</div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-node">Router</div>
+  <h2>Express.Router — rozděl routy</h2>
+  <div class="div-node"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Když server roste, nenechávej všechny routy v jednom <code>server.js</code>.
+    Router je mini-aplikace: stejné <code>get</code>/<code>post</code>, pak ho připojíš na prefix.
+  </div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-js">routes/todos.js</div>
+      <pre><code class="language-javascript">const router = require("express").Router();
+
+router.get("/", (req, res) => {
+  res.json(todos);
+});
+router.post("/", (req, res) => { /* … */ });
+
+module.exports = router;</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-js">server.js</div>
+      <pre><code class="language-javascript">const todosRouter = require("./routes/todos");
+
+app.use("/todos", todosRouter);
+// GET /todos  → router.get("/")
+// GET /todos/3 → router.get("/:id")</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-node">REST</div>
+  <h2>PUT nahradí, PATCH upraví</h2>
+  <div class="div-node"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-js">PUT /todos/1</div>
+      <pre><code class="language-json">{
+  "text": "Koupit mléko",
+  "hotovo": true
+}</code></pre>
+      <p style="font-size:.78rem;color:var(--c-muted);margin:8px 0 0;">Pošli celý objekt. Chybějící pole může zmizet.</p>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-js">PATCH /todos/1</div>
+      <pre><code class="language-json">{ "hotovo": true }</code></pre>
+      <p style="font-size:.78rem;color:var(--c-muted);margin:8px 0 0;">Pošli jen změnu. Ostatní pole zůstanou.</p>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 V <code>todo-api</code> jsou obě metody. Pro UI checkbox stačí PATCH — nemusíš znovu posílat text.</p>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-db">Stránky</div>
+  <h2>Stránkování — LIMIT a OFFSET</h2>
+  <div class="div-node"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">app.get("/todos", (req, res) => {
+  const limit = Math.min(
+    Number(req.query.limit) || 10, 50
+  );
+  const page = Math.max(
+    Number(req.query.page) || 1, 1
+  );
+  const offset = (page - 1) * limit;
+  const rows = db.prepare(
+    "SELECT * FROM todos ORDER BY id LIMIT ? OFFSET ?"
+  ).all(limit, offset);
+  res.json({ page, limit, data: rows });
+});</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">GET /todos?page=</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Přepni stránku (2 položky)</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="pagePick(1)">1</button>
+          <button type="button" class="demo-btn-sm" onclick="pagePick(2)">2</button>
+          <button type="button" class="demo-btn-sm" onclick="pagePick(3)">3</button>
+        </div>
+        <p class="demo-toast" id="page-msg">page 1</p>
+        <pre class="demo-json" id="page-out">[]</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-node">Chyby</div>
+  <h2>Chybový middleware — jedna brána</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">app.use((req, res) => {
+  res.status(404).json({ chyba: "Nenalezeno" });
+});
+
+// 4 argumenty = error middleware, musí být poslední
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ chyba: "Interní chyba" });
+});</code></pre>
+  <div class="g3">
+    <div class="card card-error"><h4>404</h4><p>Žádná routa nesedí. Vrať JSON, ne HTML stránku Expressu.</p></div>
+    <div class="card card-error"><h4>500</h4><p>Neočekávaná chyba. Klientovi obecná zpráva, detail do logu.</p></div>
+    <div class="card card-tip"><h4><code>next(err)</code></h4><p>Z async routy pošli chybu sem. Nepiš 500 v každé routě znovu.</p></div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-tip">Prostředí</div>
+  <h2>.env — port a tajemství mimo kód</h2>
+  <div class="div-node"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-js">.env</div>
+      <pre><code class="language-bash">PORT=3000
+DATABASE_URL=todos.db</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-js">server.js</div>
+      <pre><code class="language-javascript">const PORT = process.env.PORT || 3000;
+app.listen(PORT);</code></pre>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:8px;">
+    <div class="card card-ok"><h4><code>process.env</code></h4><p>Hodnoty z prostředí. Na hostingu jiný port než lokálně.</p></div>
+    <div class="card card-error"><h4>Ne do gitu</h4><p><code>.env</code> patří do <code>.gitignore</code>. Hesla nejsou v <code>server.js</code>.</p></div>
+    <div class="card card-tip"><h4>Výchozí hodnota</h4><p><code>|| 3000</code> — když proměnná chybí, server pořád nastartuje.</p></div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-js">Klient</div>
+  <h2>fetch z prohlížeče volá tvé API</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">async function nactiUkoly() {
+  const res = await fetch("http://localhost:3000/todos");
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function pridej(text) {
+  const res = await fetch("http://localhost:3000/todos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  return res.json();
+}</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Bez CORS hlaviček prohlížeč z <code>localhost:5173</code> volání zablokuje. Proto v API posíláme <code>Access-Control-Allow-Origin</code>.</p>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — REST</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Kterou metodu použiješ pro vytvoření nového úkolu?</p>
+  <div class="qopts" id="q1">
+    <button class="qopt" onclick="quiz(this,'q1',false)">A) &nbsp;<code>GET /todos</code></button>
+    <button class="qopt" onclick="quiz(this,'q1',true)">B) &nbsp;<code>POST /todos</code></button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">C) &nbsp;<code>DELETE /todos</code></button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">D) &nbsp;<code>GET /todos/new</code></button>
+  </div>
+  <p class="qfb" id="q1-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — SQL</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Proč v SQL používáme <code>?</code> místo skládání řetězce?</p>
+  <div class="qopts" id="q2">
+    <button class="qopt" onclick="quiz(this,'q2',false)">A) &nbsp;Aby dotaz běžel rychleji</button>
+    <button class="qopt" onclick="quiz(this,'q2',true)">B) &nbsp;Aby vstup od uživatele nemohl změnit SQL</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">C) &nbsp;Protože SQLite neumí uvozovky</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">D) &nbsp;Jen kvůli hezčímu zápisu</button>
+  </div>
+  <p class="qfb" id="q2-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — async</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Co udělá <code>await</code> uvnitř <code>async</code> funkce?</p>
+  <div class="qopts" id="q3">
+    <button class="qopt" onclick="quiz(this,'q3',false)">A) &nbsp;Zastaví celý Node server, dokud I/O neskončí</button>
+    <button class="qopt" onclick="quiz(this,'q3',true)">B) &nbsp;Počká na výsledek Promise, mezitím Node obslouží další práci</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">C) &nbsp;Přeloží JavaScript do SQL</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">D) &nbsp;Vypne event loop</button>
+  </div>
+  <p class="qfb" id="q3-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — PATCH</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Chceš u úkolu změnit jen <code>hotovo</code>. Který požadavek?</p>
+  <div class="qopts" id="q4">
+    <button class="qopt" onclick="quiz(this,'q4',false)">A) &nbsp;<code>GET /todos/1</code> s tělem <code>{ "hotovo": true }</code></button>
+    <button class="qopt" onclick="quiz(this,'q4',true)">B) &nbsp;<code>PATCH /todos/1</code> s tělem <code>{ "hotovo": true }</code></button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">C) &nbsp;<code>DELETE /todos/1?hotovo=true</code></button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">D) &nbsp;<code>POST /todos/1/hotovo</code> je jediná REST cesta</button>
+  </div>
+  <p class="qfb" id="q4-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Shrnutí</div>
+  <div class="badge b-tip">Rekapitulace</div>
+  <h2>Co jsme prošli</h2>
+  <div class="div-acc"></div>
+  <ul class="checklist">
+    <li><strong class="hl-node">Node.js</strong> — JS na serveru, npm, moduly</li>
+    <li><strong class="hl-acc">HTTP / REST</strong> — metody, URL zdrojů, JSON, status kódy</li>
+    <li><strong class="hl-js">Express</strong> — routy, params/query/body, middleware, CORS</li>
+    <li><strong class="hl-db">SQL + SQLite</strong> — tabulky, CRUD, parametrizované dotazy</li>
+    <li><strong class="hl-js">Async</strong> — Promise, fs, event loop, try/catch v routě</li>
+    <li><strong>Praxe</strong> — Router, PUT/PATCH, stránkování, .env, fetch</li>
+    <li><strong>todo-api</strong> — spustitelný projekt v této složce</li>
+  </ul>
+</section>
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:16px;">🚀</span>
+    <h2 style="margin-bottom:12px;">Server umí data uložit i vydat</h2>
+    <div class="title-badges">
+      <span class="badge b-node">Node.js</span>
+      <span class="badge b-tip">REST</span>
+      <span class="badge b-db">SQLite</span>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/http.min.js"></script>
+<script src="assets/deck.js"></script>
+<script>
+  function nodeHelloRun() {
+    const name = (document.getElementById('node-name')?.value || 'světe').trim() || 'světe';
+    const out = document.getElementById('node-hello-out');
+    if (out) out.textContent = '$ node hello.js ' + name + '\nAhoj, ' + name + '!\nBěžím v Node, ne v prohlížeči.';
+  }
+
+  const STATUS_MAP = {
+    200: ['200 OK — seznam úkolů', '[\n  { "id": 1, "text": "Nakoupit" }\n]'],
+    201: ['201 Created — úkol vznikl', '{ "id": 4, "text": "Nový úkol" }'],
+    400: ['400 Bad Request — chybí text', '{ "chyba": "Pole text je povinné" }'],
+    404: ['404 Not Found — úkol neexistuje', '{ "chyba": "Nenalezeno" }'],
+    500: ['500 — chyba na serveru', '{ "chyba": "Interní chyba" }'],
+  };
+  function statusPick(code) {
+    const row = STATUS_MAP[code];
+    const msg = document.getElementById('status-msg');
+    const body = document.getElementById('status-body');
+    if (msg) msg.textContent = row[0];
+    if (body) body.textContent = row[1];
+  }
+
+  function routeDemo(kind) {
+    const where = document.getElementById('route-where');
+    const out = document.getElementById('route-out');
+    if (kind === 'params') {
+      if (where) where.textContent = 'req.params.id → "7"';
+      if (out) out.textContent = '{ "id": 7 }';
+    } else if (kind === 'query') {
+      if (where) where.textContent = 'req.query.hotovo → "true"';
+      if (out) out.textContent = '{ "filtr": "true" }';
+    } else {
+      if (where) where.textContent = 'req.body → JSON z POST';
+      if (out) out.textContent = '{ "text": "Nakoupit" }';
+    }
+  }
+
+  let apiTodos = [
+    { id: 1, text: 'Naučit Node', hotovo: false },
+    { id: 2, text: 'Napsat REST', hotovo: true },
+  ];
+  function apiRender(log) {
+    const list = document.getElementById('api-list');
+    const logEl = document.getElementById('api-log');
+    if (logEl && log) logEl.textContent = log;
+    if (!list) return;
+    list.innerHTML = '';
+    apiTodos.forEach((t) => {
+      const li = document.createElement('li');
+      li.style.cssText = 'display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--c-preview-border);font-size:.8rem;';
+      li.innerHTML = '<span>' + (t.hotovo ? '✅ ' : '⬜ ') + escapeHtml(t.text) + '</span>';
+      const wrap = document.createElement('span');
+      const tog = document.createElement('button');
+      tog.className = 'demo-btn-sm';
+      tog.textContent = 'PATCH';
+      tog.onclick = () => apiPatch(t.id);
+      const del = document.createElement('button');
+      del.className = 'demo-btn-sm';
+      del.textContent = 'DELETE';
+      del.onclick = () => apiDelete(t.id);
+      wrap.append(tog, del);
+      li.appendChild(wrap);
+      list.appendChild(li);
+    });
+  }
+  function apiPost() {
+    const input = document.getElementById('api-text');
+    const text = input?.value.trim();
+    if (!text) {
+      apiRender('400 POST /todos — chybí text');
+      return;
+    }
+    const todo = { id: Date.now(), text, hotovo: false };
+    apiTodos.push(todo);
+    if (input) input.value = '';
+    apiRender('201 POST /todos\n' + JSON.stringify(todo, null, 2));
+  }
+  function apiPatch(id) {
+    apiTodos = apiTodos.map((t) => t.id === id ? { ...t, hotovo: !t.hotovo } : t);
+    apiRender('200 PATCH /todos/' + id);
+  }
+  function apiDelete(id) {
+    apiTodos = apiTodos.filter((t) => t.id !== id);
+    apiRender('204 DELETE /todos/' + id);
+  }
+  function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  let sqlRows = [
+    { id: 1, text: 'Naučit SQL', hotovo: 0 },
+    { id: 2, text: 'Napsat API', hotovo: 1 },
+  ];
+  let sqlNext = 3;
+  function sqlPaint(msg) {
+    const table = document.getElementById('sql-table');
+    const el = document.getElementById('sql-msg');
+    if (el) el.textContent = msg;
+    if (!table) return;
+    table.innerHTML = '<thead><tr><th>id</th><th>text</th><th>hotovo</th></tr></thead>';
+    const tb = document.createElement('tbody');
+    sqlRows.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + r.id + '</td><td>' + escapeHtml(r.text) + '</td><td>' + r.hotovo + '</td>';
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+  }
+  function sqlPlay(cmd) {
+    if (cmd === 'select') sqlPaint('SELECT id, text, hotovo FROM todos');
+    if (cmd === 'insert') {
+      sqlRows.push({ id: sqlNext++, text: 'Nový řádek', hotovo: 0 });
+      sqlPaint("INSERT INTO todos (text) VALUES ('Nový řádek')");
+    }
+    if (cmd === 'update') {
+      if (sqlRows[0]) sqlRows[0].hotovo = 1;
+      sqlPaint('UPDATE todos SET hotovo = 1 WHERE id = 1');
+    }
+    if (cmd === 'delete') {
+      sqlRows = sqlRows.filter((r) => r.id !== 2);
+      sqlPaint('DELETE FROM todos WHERE id = 2');
+    }
+    if (cmd === 'reset') {
+      sqlRows = [
+        { id: 1, text: 'Naučit SQL', hotovo: 0 },
+        { id: 2, text: 'Napsat API', hotovo: 1 },
+      ];
+      sqlNext = 3;
+      sqlPaint('Reset tabulky');
+    }
+  }
+
+  function asyncFileRun() {
+    const msg = document.getElementById('async-file-msg');
+    const out = document.getElementById('async-file-out');
+    if (msg) msg.textContent = 'čekám na disk…';
+    if (out) out.textContent = 'Promise pending';
+    setTimeout(() => {
+      if (msg) msg.textContent = 'hotovo — JSON přečtený';
+      if (out) out.textContent = '{\n  "ukoly": 2\n}';
+    }, 600);
+  }
+  function loopRun() {
+    const out = document.getElementById('loop-out');
+    if (!out) return;
+    out.textContent = '1 start';
+    setTimeout(() => {
+      out.textContent += '\n4 konec\n2 promise\n3 timeout';
+    }, 200);
+  }
+  const PAGE_TODOS = [
+    { id: 1, text: 'Naučit Node' },
+    { id: 2, text: 'Napsat REST' },
+    { id: 3, text: 'Připojit SQLite' },
+    { id: 4, text: 'Stránkovat seznam' },
+    { id: 5, text: 'Zavolat fetch' },
+  ];
+  function pagePick(page) {
+    const limit = 2;
+    const start = (page - 1) * limit;
+    const data = PAGE_TODOS.slice(start, start + limit);
+    const msg = document.getElementById('page-msg');
+    const out = document.getElementById('page-out');
+    if (msg) msg.textContent = 'GET /todos?page=' + page + '&limit=2';
+    if (out) out.textContent = JSON.stringify({ page, limit, data }, null, 2);
+  }
+
+  Object.assign(window, {
+    nodeHelloRun, statusPick, routeDemo, apiPost, sqlPlay,
+    asyncFileRun, loopRun, pagePick, quiz,
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    apiRender('GET /todos');
+    sqlPaint('SELECT * FROM todos');
+    statusPick(200);
+    pagePick(1);
+  });
+</script>
+</body>
+</html>

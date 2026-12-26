@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL a NoSQL — databáze v Node.js</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+  <link id="reveal-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" />
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="assets/deck.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('presentation-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+<button type="button" class="theme-toggle" id="theme-toggle" title="Světlý režim" aria-label="Světlý režim">☀️</button>
+<button type="button" class="nav-start" id="nav-start">↑ Začátek</button>
+
+<div class="reveal">
+<div class="slides">
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <div class="title-emoji-row"><span>🗄️</span><span>📄</span><span>⚡</span></div>
+    <h1 style="line-height:1.15;margin-bottom:14px;">
+      <span class="hl-db">SQL</span>
+      &amp; <span class="hl-nosql">NoSQL</span>
+    </h1>
+    <p style="color:var(--c-muted);font-size:1.05rem;margin-bottom:28px;">
+      Tabulky, dokumenty, Redis · příklady v Node.js
+    </p>
+    <div class="title-badges">
+      <span class="badge b-db">SQL</span>
+      <span class="badge b-nosql">MongoDB</span>
+      <span class="badge b-redis">Redis</span>
+      <span class="badge b-node">Node.js</span>
+    </div>
+    <p class="nav-hint" style="margin-top:28px;font-size:.78rem;color:var(--c-muted);line-height:1.9;">
+      <kbd>→</kbd> nebo <kbd>Mezerník</kbd> — další &nbsp;·&nbsp;
+      <kbd>←</kbd> — zpět &nbsp;·&nbsp; ☀️ vlevo — světlý/tmavý režim
+    </p>
+  </div>
+</section>
+
+<section class="program-slide">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Program</div>
+  <h2>Co se dnes naučíme?</h2>
+  <div class="div-acc"></div>
+  <p class="program-intro">Navazuje na SQLite z lekce Node.js. Dnes vztahy, JOIN, dokumenty a key-value — a jak to volat z Node.</p>
+  <div class="program-grid">
+    <article class="program-card">
+      <div class="program-num pn-db">1</div>
+      <div class="program-body">
+        <h4 class="hl-db">SQL do hloubky</h4>
+        <p>Klíče, vztahy, JOIN, transakce, indexy.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-node">2</div>
+      <div class="program-body">
+        <h4 class="hl-node">SQL v Node.js</h4>
+        <p>SQLite, PostgreSQL, prepared statements.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-nosql">3</div>
+      <div class="program-body">
+        <h4 class="hl-nosql">NoSQL</h4>
+        <p>Dokumenty, embedding, Redis.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">4</div>
+      <div class="program-body">
+        <h4>Volba a laboratoře</h4>
+        <p>Kdy SQL, kdy NoSQL, spustitelné příklady.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-db">5</div>
+      <div class="program-body">
+        <h4 class="hl-db">SQL navíc</h4>
+        <p>LIKE, IN, OFFSET, subquery, CASE.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-nosql">6</div>
+      <div class="program-body">
+        <h4 class="hl-nosql">NoSQL v praxi</h4>
+        <p>Indexy, agregace, insertMany, Redis hash.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-js">Předpoklady</div>
+  <h2>Co už bys měl znát?</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>JavaScript a Node.js</h4>
+      <p>Funkce, objekty, pole, <code>require</code>, <code>async/await</code> aspoň na úrovni „počkám na výsledek“.</p>
+    </div>
+    <div class="card card-db">
+      <h4>Základy SQL</h4>
+      <p>Z lekce Node: tabulka, <code>SELECT</code>, <code>INSERT</code>, <code>?</code> proti injection. Tady jdeme dál.</p>
+    </div>
+    <div class="card card-node">
+      <h4>Node.js 18+</h4>
+      <p><code>node -v</code>. Laboratoře: <code>sql-lab/</code> a <code>nosql-lab/</code>.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>JSON</h4>
+      <p>Objekt <code>{ }</code> a pole <code>[ ]</code>. NoSQL dokumenty vypadají jako JSON.</p>
+    </div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Analogie</div>
+  <h2>Dva způsoby ukládání</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-db">
+      <h4>SQL = Excel sešit</h4>
+      <p>Listy (tabulky) mají pevné sloupce. Řádek musí sedět do hlavičky. Listy se propojují přes ID.</p>
+    </div>
+    <div class="card card-nosql">
+      <h4>Dokument = složka karet</h4>
+      <p>Každá karta je jeden JSON. Jedna karta může mít jiná pole než druhá. Vnořená data jsou přímo na kartě.</p>
+    </div>
+  </div>
+  <div class="card card-redis" style="margin-top:10px;">
+    <h4>Redis = rychlá nástěnka</h4>
+    <p>Klíč → hodnota. Super rychlé, často jen v paměti. Hodí se na cache a session, ne jako jediná databáze obchodu.</p>
+  </div>
+</section>
+
+<section class="db-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">⚖️</span>
+    <span class="badge b-tip">Kapitola 1</span>
+    <h1 style="margin-top:10px;">Dva světy</h1>
+    <p style="color:var(--c-muted);">SQL a NoSQL řeší stejný úkol jinak</p>
+    <div class="div-acc" style="margin:16px auto;"></div>
+    <div class="chap-num">01</div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Databáze</div>
+  <div class="badge b-tip">Proč</div>
+  <h2>Databáze není jen „soubor s daty“</h2>
+  <div class="div-acc"></div>
+  <div class="g3">
+    <div class="card card-ok"><h4>Persistence</h4><p>Data přežijí restart procesu Node.</p></div>
+    <div class="card card-tip"><h4>Dotazy</h4><p>Najdi, filtruj, seřaď — bez ručního procházení pole.</p></div>
+    <div class="card card-db"><h4>Souběh</h4><p>Víc požadavků najednou. Databáze hlídá zápisy.</p></div>
+  </div>
+  <div class="explain-box" style="margin-top:10px;">
+    <div class="explain-label">Přesně</div>
+    Aplikace v Node je kuchař. Databáze je sklad. SQL i NoSQL jsou sklady — liší se tvarem polic a jazykem objednávky.
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Srovnání</div>
+  <div class="badge b-tip">SQL vs NoSQL</div>
+  <h2>Hlavní rozdíly</h2>
+  <div class="div-acc"></div>
+  <table class="sql-table" style="color:var(--c-text);">
+    <thead>
+      <tr><th></th><th>SQL (relační)</th><th>NoSQL</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Tvar</td><td>Tabulky, řádky, sloupce</td><td>Dokument, klíč-hodnota, graf…</td></tr>
+      <tr><td>Schéma</td><td>Pevné — sloupec má typ</td><td>Volnější — pole se může lišit</td></tr>
+      <tr><td>Vztahy</td><td>JOIN přes klíče</td><td>Často vnořená data v dokumentu</td></tr>
+      <tr><td>Jazyk</td><td>SQL</td><td>API dané databáze</td></tr>
+      <tr><td>Příklady</td><td>SQLite, PostgreSQL, MySQL</td><td>MongoDB, Redis, Cassandra</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="db-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🗄️</span>
+    <span class="badge b-db">Kapitola 2</span>
+    <h1 class="hl-db" style="margin-top:10px;">SQL do hloubky</h1>
+    <p style="color:var(--c-muted);">Klíče, vztahy, JOIN</p>
+    <div class="div-db" style="margin:16px auto;"></div>
+    <div class="chap-num">02</div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Tabulka</div>
+  <h2>Řádek, sloupec, typ</h2>
+  <div class="div-db"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Tabulka má <strong>schéma</strong>: názvy sloupců a typy. Do sloupce <code>INTEGER</code> nepatří text.
+    Jeden řádek = jeden záznam. SQLite je benevolentnější, PostgreSQL typy hlídá přísně.
+  </div>
+  <pre><code class="language-sql">CREATE TABLE users (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  email      TEXT    NOT NULL UNIQUE,
+  jmeno      TEXT    NOT NULL,
+  vytvoreno  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+  <div class="g3">
+    <div class="card card-db"><h4><code>PRIMARY KEY</code></h4><p>Jednoznačné ID řádku.</p></div>
+    <div class="card card-db"><h4><code>UNIQUE</code></h4><p>Hodnota nesmí být dvakrát (e-mail).</p></div>
+    <div class="card card-db"><h4><code>NOT NULL</code></h4><p>Pole je povinné.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">1:N</div>
+  <h2>Vztah 1:N — jeden uživatel, víc úkolů</h2>
+  <div class="div-db"></div>
+  <div class="demo-row">
+    <pre><code class="language-sql">CREATE TABLE todos (
+  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id  INTEGER NOT NULL,
+  text     TEXT    NOT NULL,
+  hotovo   INTEGER NOT NULL DEFAULT 0,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">users 1 —— N todos</div></div>
+      <div class="style-live">
+        <table class="sql-table">
+          <thead><tr><th>users.id</th><th>jmeno</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Anna</td></tr>
+            <tr><td>2</td><td>Petr</td></tr>
+          </tbody>
+        </table>
+        <table class="sql-table">
+          <thead><tr><th>todos.id</th><th>user_id</th><th>text</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>1</td><td>Nakoupit</td></tr>
+            <tr><td>2</td><td>1</td><td>Naučit JOIN</td></tr>
+            <tr><td>3</td><td>2</td><td>Napsat API</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">FK</div>
+  <h2>Cizí klíč hlídá vztahy</h2>
+  <div class="div-db"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <code>FOREIGN KEY (user_id) REFERENCES users(id)</code> říká: úkol musí patřit existujícímu uživateli.
+    V SQLite zapni hlídání: <code>PRAGMA foreign_keys = ON;</code> — jinak SQLite FK jen eviduje, ale nekontroluje.
+  </div>
+  <div class="g2">
+    <div class="card card-error">
+      <h4>Bez kontroly</h4>
+      <p><code>INSERT</code> úkolu s <code>user_id = 99</code> projde. Vznikne sirotek — úkol bez majitele.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>S FK</h4>
+      <p>Databáze INSERT odmítne. Data zůstanou konzistentní.</p>
+    </div>
+  </div>
+  <div class="card card-tip fragment">
+    <p>💡 V Node po otevření SQLite vždy: <code>db.pragma("foreign_keys = ON")</code>.</p>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">M:N</div>
+  <h2>Vztah M:N — úkoly a štítky</h2>
+  <div class="div-db"></div>
+  <p style="font-size:.84rem;color:var(--c-muted);margin:0 0 8px;">Úkol může mít víc štítků. Štítek může být na více úkolech. Proto třetí tabulka.</p>
+  <pre><code class="language-sql">CREATE TABLE tags (
+  id    INTEGER PRIMARY KEY AUTOINCREMENT,
+  nazev TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE todo_tags (
+  todo_id INTEGER NOT NULL,
+  tag_id  INTEGER NOT NULL,
+  PRIMARY KEY (todo_id, tag_id),
+  FOREIGN KEY (todo_id) REFERENCES todos(id),
+  FOREIGN KEY (tag_id)  REFERENCES tags(id)
+);</code></pre>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Normy</div>
+  <h2>Normalizace — nekopíruj stejný údaj</h2>
+  <div class="div-db"></div>
+  <div class="demo-compare">
+    <div class="compare-col bad">
+      <div class="compare-head bad">Špatně — jméno v každém úkolu</div>
+      <pre><code class="language-sql">-- todos: text, autor_jmeno, autor_email
+-- Anna změní e-mail → musíš
+-- přepsat všechny její řádky</code></pre>
+    </div>
+    <div class="compare-col good">
+      <div class="compare-head good">Lépe — e-mail jen v users</div>
+      <pre><code class="language-sql">-- users: id, jmeno, email
+-- todos: id, user_id, text
+-- změna e-mailu = 1 řádek</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 Normalizace = každý fakt jednou. JOIN ho při čtení zase složí.</p>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">SELECT</div>
+  <h2>SELECT — filtrovat, řadit, omezit</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-sql">SELECT id, text, hotovo
+FROM todos
+WHERE user_id = 1
+  AND hotovo = 0
+ORDER BY id DESC
+LIMIT 10;</code></pre>
+  <div class="g3">
+    <div class="card card-db"><h4><code>WHERE</code></h4><p>Podmínka. Více podmínek: <code>AND</code> / <code>OR</code>.</p></div>
+    <div class="card card-db"><h4><code>ORDER BY</code></h4><p><code>ASC</code> vzestupně, <code>DESC</code> sestupně.</p></div>
+    <div class="card card-db"><h4><code>LIMIT</code></h4><p>Kolik řádků vrátit. S <code>OFFSET</code> = stránkování.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">JOIN</div>
+  <h2>JOIN — složit tabulky přes klíč</h2>
+  <div class="div-db"></div>
+  <div class="demo-row">
+    <pre><code class="language-sql">SELECT todos.id, todos.text, users.jmeno
+FROM todos
+JOIN users ON users.id = todos.user_id;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">JOIN playground</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Spusť JOIN nad ukázkovými daty</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="joinPlay('users')">users</button>
+          <button type="button" class="demo-btn-sm" onclick="joinPlay('todos')">todos</button>
+          <button type="button" class="demo-btn-sm active" onclick="joinPlay('inner')">INNER JOIN</button>
+          <button type="button" class="demo-btn-sm" onclick="joinPlay('left')">LEFT JOIN</button>
+        </div>
+        <p class="demo-toast" id="join-msg">INNER JOIN</p>
+        <table class="sql-table" id="join-table"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">JOIN</div>
+  <h2>INNER JOIN vs LEFT JOIN</h2>
+  <div class="div-db"></div>
+  <div class="g2">
+    <div class="card card-db">
+      <h4>INNER JOIN</h4>
+      <p>Jen řádky, které mají pár na druhé straně. Úkol bez uživatele ve výsledku není.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>LEFT JOIN</h4>
+      <p>Vše z levé tabulky. Když pár chybí, sloupce vpravo jsou <code>NULL</code>. Hodí se na „uživatelé i bez úkolů“.</p>
+    </div>
+  </div>
+  <pre><code class="language-sql">SELECT users.jmeno, todos.text
+FROM users
+LEFT JOIN todos ON todos.user_id = users.id;</code></pre>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Agregace</div>
+  <h2>COUNT, GROUP BY</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-sql">SELECT users.jmeno, COUNT(todos.id) AS pocet
+FROM users
+LEFT JOIN todos ON todos.user_id = users.id
+GROUP BY users.id, users.jmeno
+ORDER BY pocet DESC;</code></pre>
+  <div class="g3">
+    <div class="card card-db"><h4><code>COUNT</code></h4><p>Počet řádků ve skupině.</p></div>
+    <div class="card card-db"><h4><code>GROUP BY</code></h4><p>Seskupí řádky se stejnou hodnotou.</p></div>
+    <div class="card card-tip"><h4>Další</h4><p><code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">ACID</div>
+  <h2>Transakce — všechno, nebo nic</h2>
+  <div class="div-db"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Transakce = skupina příkazů. Když jeden selže, databáze vrátí stav před začátkem (<code>ROLLBACK</code>).
+    Když vše projde, <code>COMMIT</code> změny uloží.
+  </div>
+  <pre><code class="language-sql">BEGIN;
+UPDATE ucty SET zustatek = zustatek - 200 WHERE id = 1;
+UPDATE ucty SET zustatek = zustatek + 200 WHERE id = 2;
+COMMIT;
+-- při chybě: ROLLBACK;</code></pre>
+  <div class="g3">
+    <div class="card card-db"><h4>Atomic</h4><p>Buď všechny kroky, nebo žádný.</p></div>
+    <div class="card card-db"><h4>Consistent</h4><p>Pravidla (FK, NOT NULL) platí i po zápisu.</p></div>
+    <div class="card card-tip"><h4>Isolated / Durable</h4><p>Souběh se neruší. Po COMMIT data přežijí pád.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Index</div>
+  <h2>Index — rejstřík knihy</h2>
+  <div class="div-db"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Bez indexu databáze při <code>WHERE email = …</code> projde všechny řádky.
+    Index je seřazená zkratka ke sloupci. Čtení zrychlí, zápis mírně zpomalí.
+  </div>
+  <pre><code class="language-sql">CREATE INDEX idx_todos_user ON todos(user_id);
+CREATE UNIQUE INDEX idx_users_email ON users(email);
+
+-- tenhle dotaz pak nemusí číst celou tabulku
+SELECT * FROM todos WHERE user_id = 1;</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Indexuj sloupce ve <code>WHERE</code>, <code>JOIN</code> a <code>ORDER BY</code>. Primární klíč index má automaticky.</p>
+  </div>
+</section>
+
+<section class="node-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🟢</span>
+    <span class="badge b-node">Kapitola 3</span>
+    <h1 class="hl-node" style="margin-top:10px;">SQL v Node.js</h1>
+    <p style="color:var(--c-muted);">SQLite a PostgreSQL ze serveru</p>
+    <div class="div-node" style="margin:16px auto;"></div>
+    <div class="chap-num">03</div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node + SQL</div>
+  <div class="badge b-node">SQLite</div>
+  <h2>better-sqlite3 — vztahy v praxi</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">const Database = require("better-sqlite3");
+const db = new Database("shop.db");
+db.pragma("foreign_keys = ON");
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    jmeno TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS todos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+  );
+`);</code></pre>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node + SQL</div>
+  <div class="badge b-node">JOIN</div>
+  <h2>JOIN z Node — výsledek je pole objektů</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">const radky = db.prepare(`
+  SELECT todos.id, todos.text, users.jmeno
+  FROM todos
+  JOIN users ON users.id = todos.user_id
+  WHERE users.id = ?
+`).all(1);
+
+// [
+//   { id: 1, text: "Nakoupit", jmeno: "Anna" },
+//   { id: 2, text: "Naučit JOIN", jmeno: "Anna" }
+// ]
+
+app.get("/users/:id/todos", (req, res) => {
+  const id = Number(req.params.id);
+  res.json(db.prepare(`
+    SELECT id, text FROM todos WHERE user_id = ?
+  `).all(id));
+});</code></pre>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node + SQL</div>
+  <div class="badge b-node">Bezpečnost</div>
+  <h2>Prepared statements — vždy <code>?</code></h2>
+  <div class="div-node"></div>
+  <div class="demo-compare">
+    <div class="compare-col bad">
+      <div class="compare-head bad">Injection</div>
+      <pre><code class="language-javascript">db.prepare(
+  "SELECT * FROM users WHERE email = '"
+  + req.query.email + "'"
+).all();</code></pre>
+    </div>
+    <div class="compare-col good">
+      <div class="compare-head good">Parametr</div>
+      <pre><code class="language-javascript">db.prepare(
+  "SELECT * FROM users WHERE email = ?"
+).get(req.query.email);</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 <code>?</code> předá hodnotu, ne SQL kód. Totéž platí v PostgreSQL (<code>$1</code>) i v MongoDB — vstup nikdy neskládej do dotazu.</p>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node + SQL</div>
+  <div class="badge b-node">Transakce</div>
+  <h2>Transakce v better-sqlite3</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">const prevod = db.transaction((z, na, castka) => {
+  db.prepare(
+    "UPDATE ucty SET zustatek = zustatek - ? WHERE id = ?"
+  ).run(castka, z);
+  db.prepare(
+    "UPDATE ucty SET zustatek = zustatek + ? WHERE id = ?"
+  ).run(castka, na);
+});
+
+prevod(1, 2, 200); // oba UPDATE, nebo žádný</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Když uvnitř funkce hodíš chybu, better-sqlite3 udělá ROLLBACK sám.</p>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Node + SQL</div>
+  <div class="badge b-node">PostgreSQL</div>
+  <h2>PostgreSQL — když SQLite nestačí</h2>
+  <div class="div-node"></div>
+  <div class="explain-box">
+    <div class="explain-label">Kdy</div>
+    SQLite = jeden soubor, jeden zapisovatel, ideál na učení a menší app.
+    PostgreSQL = samostatný server, víc klientů, silné typy, produkční API.
+  </div>
+  <pre><code class="language-javascript">const { Pool } = require("pg");
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+const { rows } = await pool.query(
+  "SELECT id, text FROM todos WHERE user_id = $1",
+  [userId]
+);
+// $1 = první parametr — obdoba ? v SQLite</code></pre>
+</section>
+
+<section class="nosql-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">📄</span>
+    <span class="badge b-nosql">Kapitola 4</span>
+    <h1 class="hl-nosql" style="margin-top:10px;">NoSQL</h1>
+    <p style="color:var(--c-muted);">Dokumenty a další tvary dat</p>
+    <div class="div-nosql" style="margin:16px auto;"></div>
+    <div class="chap-num">04</div>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">NoSQL</div>
+  <div class="badge b-nosql">Proč</div>
+  <h2>Proč vzniklo NoSQL?</h2>
+  <div class="div-nosql"></div>
+  <div class="g2">
+    <div class="card card-nosql">
+      <h4>Volnější schéma</h4>
+      <p>Jeden dokument má <code>stitky</code>, druhý <code>adresa</code>. Nemusíš hned měnit tabulku.</p>
+    </div>
+    <div class="card card-nosql">
+      <h4>Vnořená data</h4>
+      <p>Úkol i jeho štítky v jednom JSON. Jedno čtení, žádný JOIN.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Škálování</h4>
+      <p>Některé NoSQL databáze se snadněji dělí na víc strojů.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Cena</h4>
+      <p>Méně kontroly vztahů. Duplicity a nekonzistence musíš hlídat v aplikaci.</p>
+    </div>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">NoSQL</div>
+  <div class="badge b-nosql">Rodiny</div>
+  <h2>Čtyři časté rodiny</h2>
+  <div class="div-nosql"></div>
+  <div class="g2">
+    <div class="card card-nosql"><h4>Dokumentové</h4><p>MongoDB. JSON/BSON dokumenty ve kolekcích.</p></div>
+    <div class="card card-redis"><h4>Key-value</h4><p>Redis. Klíč → řetězec, hash, seznam. Cache, session.</p></div>
+    <div class="card card-db"><h4>Sloupcové</h4><p>Cassandra. Obří zápisy, analytika v čase.</p></div>
+    <div class="card card-tip"><h4>Grafové</h4><p>Neo4j. Uzly a hrany — síť přátel, doporučení.</p></div>
+  </div>
+  <div class="card card-ok fragment">
+    <p>V tomto kurzu: <strong>MongoDB</strong> (dokumenty) a <strong>Redis</strong> (klíč-hodnota).</p>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-nosql">Model</div>
+  <h2>Databáze → kolekce → dokument</h2>
+  <div class="div-nosql"></div>
+  <table class="sql-table" style="color:var(--c-text);">
+    <thead>
+      <tr><th>SQL</th><th>MongoDB</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>databáze</td><td>databáze</td></tr>
+      <tr><td>tabulka</td><td>kolekce (<code>todos</code>)</td></tr>
+      <tr><td>řádek</td><td>dokument</td></tr>
+      <tr><td>sloupec</td><td>pole dokumentu</td></tr>
+      <tr><td>PRIMARY KEY</td><td><code>_id</code></td></tr>
+      <tr><td>JOIN</td><td>vnoření nebo <code>$lookup</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-nosql">Tvar</div>
+  <h2>Stejná data — tabulky vs dokument</h2>
+  <div class="div-nosql"></div>
+  <div class="demo-row">
+    <div class="demo-compare" style="margin:0;">
+      <div class="compare-col">
+        <div class="compare-head ch-js">SQL</div>
+        <pre><code class="language-sql">users:  1 | Anna
+todos:  1 | 1 | Nakoupit
+tags:   1 | obchod
+todo_tags: 1 | 1</code></pre>
+      </div>
+      <div class="compare-col">
+        <div class="compare-head ch-ts">Dokument</div>
+        <pre><code class="language-json">{
+  "_id": 1,
+  "text": "Nakoupit",
+  "autor": "Anna",
+  "stitky": ["obchod"]
+}</code></pre>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">přepni pohled</div></div>
+      <div class="style-live">
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm active" onclick="modelPick('sql')">SQL řádky</button>
+          <button type="button" class="demo-btn-sm" onclick="modelPick('doc')">Mongo dokument</button>
+        </div>
+        <div id="model-view"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-nosql">Návrh</div>
+  <h2>Embedding vs referencing</h2>
+  <div class="div-nosql"></div>
+  <div class="demo-compare">
+    <div class="compare-col good">
+      <div class="compare-head good">Embed — data uvnitř</div>
+      <pre><code class="language-json">{
+  "text": "Nakoupit",
+  "stitky": ["obchod", "doma"]
+}</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">Reference — jen ID</div>
+      <pre><code class="language-json">{
+  "text": "Nakoupit",
+  "userId": "64f0…",
+  "tagIds": ["a1", "a2"]
+}</code></pre>
+    </div>
+  </div>
+  <div class="g2 fragment">
+    <div class="card card-ok"><h4>Embed</h4><p>Když data čteš vždy spolu a pole neroste donekonečna (štítky úkolu).</p></div>
+    <div class="card card-tip"><h4>Reference</h4><p>Když entita žije sama (uživatel) nebo ji sdílí víc dokumentů.</p></div>
+  </div>
+</section>
+
+<section class="node-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🍃</span>
+    <span class="badge b-nosql">Kapitola 5</span>
+    <h1 class="hl-nosql" style="margin-top:10px;">NoSQL v Node.js</h1>
+    <p style="color:var(--c-muted);">MongoDB driver a Redis</p>
+    <div class="div-nosql" style="margin:16px auto;"></div>
+    <div class="chap-num">05</div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-node">Připojení</div>
+  <h2>MongoClient — connect a kolekce</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">const { MongoClient } = require("mongodb");
+
+const client = new MongoClient(process.env.MONGO_URL);
+await client.connect();
+
+const db = client.db("kurz");
+const todos = db.collection("todos");
+
+await todos.insertOne({
+  text: "Nakoupit",
+  hotovo: false,
+  stitky: ["obchod"],
+});</code></pre>
+  <div class="g3">
+    <div class="card card-nosql"><h4><code>insertOne</code></h4><p>Vloží dokument. Mongo doplní <code>_id</code>.</p></div>
+    <div class="card card-nosql"><h4><code>collection</code></h4><p>Obdoba tabulky. Schéma nevynucuje.</p></div>
+    <div class="card card-tip"><h4>URI</h4><p><code>mongodb://127.0.0.1:27017</code> lokálně.</p></div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-node">Čtení</div>
+  <h2>find — filtr a projekce</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">const seznam = await todos
+  .find({ hotovo: false })
+  .project({ text: 1, stitky: 1 })
+  .sort({ text: 1 })
+  .limit(20)
+  .toArray();
+
+const jeden = await todos.findOne({
+  _id: new ObjectId(req.params.id),
+});
+if (!jeden) {
+  return res.status(404).json({ chyba: "Nenalezeno" });
+}</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Filtr je objekt, ne řetězec SQL. <code>{ hotovo: false }</code> = „kde hotovo je false“.</p>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-node">Zápis</div>
+  <h2>updateOne, deleteOne</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">await todos.updateOne(
+  { _id: new ObjectId(id) },
+  { $set: { hotovo: true } }
+);
+
+await todos.deleteOne({ _id: new ObjectId(id) });
+
+// REST
+app.patch("/todos/:id", async (req, res) => {
+  const vysledek = await todos.updateOne(
+    { _id: new ObjectId(req.params.id) },
+    { $set: { hotovo: Boolean(req.body.hotovo) } }
+  );
+  if (!vysledek.matchedCount) {
+    return res.status(404).json({ chyba: "Nenalezeno" });
+  }
+  res.json({ ok: true });
+});</code></pre>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-node">Operátory</div>
+  <h2>Časté operátory ve filtru</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-javascript">await todos.find({ text: { $regex: "API", $options: "i" } }).toArray();
+await todos.find({ stitky: "obchod" }).toArray();       // pole obsahuje
+await todos.find({ pocet: { $gte: 3 } }).toArray();     // &gt;= 3
+await todos.updateOne(
+  { _id: id },
+  { $push: { stitky: "dulezite" } }
+);</code></pre>
+  <div class="g3">
+    <div class="card card-nosql"><h4><code>$set</code></h4><p>Změní pole.</p></div>
+    <div class="card card-nosql"><h4><code>$push</code></h4><p>Přidá položku do pole.</p></div>
+    <div class="card card-nosql"><h4><code>$gte</code> / <code>$in</code></h4><p>Porovnání a „je v seznamu“.</p></div>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">Redis</div>
+  <div class="badge b-redis">Key-value</div>
+  <h2>Redis — klíč a hodnota</h2>
+  <div class="div-redis"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Redis drží data hlavně v RAM. Operace GET/SET jsou velmi rychlé.
+    Neumí JOIN ani složité vztahy. Používá se vedle hlavní databáze.
+  </div>
+  <pre><code class="language-javascript">const { createClient } = require("redis");
+const redis = createClient({ url: "redis://127.0.0.1:6379" });
+await redis.connect();
+
+await redis.set("session:42", JSON.stringify({ userId: 1 }));
+const raw = await redis.get("session:42");
+const session = JSON.parse(raw);
+
+await redis.del("session:42");</code></pre>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">Redis</div>
+  <div class="badge b-redis">TTL</div>
+  <h2>TTL — klíč sám zmizí</h2>
+  <div class="div-redis"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">// cache na 30 sekund
+await redis.set("todos:all", JSON.stringify(data), {
+  EX: 30,
+});
+
+const cached = await redis.get("todos:all");
+if (cached) return JSON.parse(cached);
+
+const fresh = await nactiZDatabaze();
+await redis.set("todos:all", JSON.stringify(fresh), { EX: 30 });
+return fresh;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">simulace Redis</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ SET s TTL 5 s, pak GET</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm active" onclick="redisSet()">SET todos:all</button>
+          <button type="button" class="demo-btn-sm" onclick="redisGet()">GET</button>
+          <button type="button" class="demo-btn-sm" onclick="redisDel()">DEL</button>
+        </div>
+        <p class="demo-toast" id="redis-msg">prázdné</p>
+        <pre class="demo-json" id="redis-out">null</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Architektura</div>
+  <div class="badge b-tip">Spolu</div>
+  <h2>SQL + Redis v jednom API</h2>
+  <div class="div-acc"></div>
+  <pre><code class="language-javascript">app.get("/todos", async (req, res) => {
+  const cached = await redis.get("todos:all");
+  if (cached) return res.json(JSON.parse(cached));
+
+  const rows = db.prepare(
+    "SELECT id, text, hotovo FROM todos ORDER BY id"
+  ).all();
+  await redis.set("todos:all", JSON.stringify(rows), { EX: 15 });
+  res.json(rows);
+});
+
+app.post("/todos", async (req, res) => {
+  // zápis do SQL …
+  await redis.del("todos:all"); // cache už neplatí
+  res.status(201).json(todo);
+});</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Po zápisu cache smaž nebo přepiš. Jinak API vrací stará data.</p>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Rozhodnutí</div>
+  <div class="badge b-tip">Volba</div>
+  <h2>Kdy zvolit co?</h2>
+  <div class="div-acc"></div>
+  <div class="g3">
+    <div class="card card-db">
+      <h4>SQL</h4>
+      <p>Objednávky, platby, vztahy, reporty. Potřebuješ JOIN a transakce.</p>
+    </div>
+    <div class="card card-nosql">
+      <h4>MongoDB</h4>
+      <p>Katalogy, obsah, rychle se měnící JSON, data čtená vcelku.</p>
+    </div>
+    <div class="card card-redis">
+      <h4>Redis</h4>
+      <p>Cache, session, počítadla, fronty. Vedle hlavní DB.</p>
+    </div>
+  </div>
+  <div class="explain-box" style="margin-top:10px;">
+    <div class="explain-label">Pro začátek</div>
+    Na kurzovní REST API stačí SQL (SQLite / PostgreSQL). NoSQL přidej, až budeš vědět, který tvar dat ti SQL zbytečně komplikuje.
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-tip">Laboratoře</div>
+  <h2>Spusť příklady v Node.js</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-db">
+      <h4><code>sql-lab/</code></h4>
+      <p>SQLite: users, todos, tags, JOIN, GROUP BY, transakce.</p>
+      <pre><code class="language-bash">cd sql-lab
+npm install
+npm start</code></pre>
+    </div>
+    <div class="card card-nosql">
+      <h4><code>nosql-lab/</code></h4>
+      <p>MongoDB API (in-memory server) + Redis, pokud běží na <code>:6379</code>.</p>
+      <pre><code class="language-bash">cd nosql-lab
+npm install
+npm start
+npm run redis</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🔎</span>
+    <span class="badge b-db">Kapitola 6</span>
+    <h1 class="hl-db" style="margin-top:10px;">SQL navíc</h1>
+    <p style="color:var(--c-muted);">Hledání, stránky, poddotazy</p>
+    <div class="div-db" style="margin:16px auto;"></div>
+    <div class="chap-num">06</div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">WHERE</div>
+  <h2>LIKE, IN, BETWEEN, IS NULL</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-sql">-- text obsahuje
+SELECT * FROM todos WHERE text LIKE '%API%';
+
+-- jedna z hodnot
+SELECT * FROM todos WHERE user_id IN (1, 2);
+
+-- rozsah
+SELECT * FROM todos WHERE id BETWEEN 10 AND 20;
+
+-- chybějící hodnota — nepoužívej = NULL
+SELECT * FROM users WHERE email IS NULL;</code></pre>
+  <div class="demo-row" style="margin-top:8px;">
+    <div class="g2">
+      <div class="card card-db"><h4><code>LIKE</code></h4><p><code>%</code> = libovolný kus textu. <code>_</code> = jeden znak.</p></div>
+      <div class="card card-db"><h4><code>IN</code></h4><p>Kratší zápis než mnoho <code>OR</code>.</p></div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">LIKE playground</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Filtruj ukázkové úkoly</p>
+        <input class="demo-input-inline" id="like-in" value="API" oninput="likeRun()" />
+        <p class="demo-toast" id="like-msg">LIKE '%API%'</p>
+        <table class="sql-table" id="like-table"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Stránky</div>
+  <h2>OFFSET — další stránka výsledků</h2>
+  <div class="div-db"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <code>LIMIT 10</code> vezme 10 řádků. <code>OFFSET 10</code> přeskočí prvních 10.
+    Stránka 3 při 10 na stránku: <code>LIMIT 10 OFFSET 20</code>.
+  </div>
+  <pre><code class="language-sql">SELECT id, text
+FROM todos
+WHERE user_id = 1
+ORDER BY id
+LIMIT 10 OFFSET 20;</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Vždy řaď (<code>ORDER BY</code>), jinak stránky můžou vracet řádky v jiném pořadí. U obřích tabulek je OFFSET pomalý — pak se používá „pokračuj od id“.</p>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Poddotaz</div>
+  <h2>Subquery — dotaz uvnitř dotazu</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-sql">-- uživatelé, kteří mají aspoň jeden nedokončený úkol
+SELECT jmeno FROM users
+WHERE id IN (
+  SELECT user_id FROM todos WHERE hotovo = 0
+);
+
+-- počet úkolů jako sloupec
+SELECT jmeno,
+  (SELECT COUNT(*) FROM todos WHERE user_id = users.id) AS pocet
+FROM users;</code></pre>
+  <div class="g2">
+    <div class="card card-db"><h4>Kdy</h4><p>Když potřebuješ mezivýsledek: seznam id, počet, průměr.</p></div>
+    <div class="card card-tip"><h4>JOIN vs subquery</h4><p>Často jde obojí. JOIN je čitelnější u skládání tabulek.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">CASE</div>
+  <h2>CASE — podmínka ve výsledku</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-sql">SELECT id, text,
+  CASE
+    WHEN hotovo = 1 THEN 'hotovo'
+    ELSE 'čeká'
+  END AS stav
+FROM todos;</code></pre>
+  <div class="g3">
+    <div class="card card-db"><h4><code>WHEN</code></h4><p>Podmínka. První pravdivá vyhraje.</p></div>
+    <div class="card card-db"><h4><code>ELSE</code></h4><p>Když nic nesedí.</p></div>
+    <div class="card card-tip"><h4><code>AS stav</code></h4><p>Nový název sloupce ve výsledku.</p></div>
+  </div>
+</section>
+
+<section class="nosql-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🍃</span>
+    <span class="badge b-nosql">Kapitola 7</span>
+    <h1 class="hl-nosql" style="margin-top:10px;">NoSQL v praxi</h1>
+    <p style="color:var(--c-muted);">Indexy, agregace, Redis hash</p>
+    <div class="div-nosql" style="margin:16px auto;"></div>
+    <div class="chap-num">07</div>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-nosql">Index</div>
+  <h2>Index v MongoDB</h2>
+  <div class="div-nosql"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Stejná myšlenka jako v SQL: bez indexu Mongo projde celou kolekci.
+    Unikátní index hlídá, že e-mail není dvakrát.
+  </div>
+  <pre><code class="language-javascript">await todos.createIndex({ hotovo: 1 });
+await users.createIndex({ email: 1 }, { unique: true });
+
+// tenhle find pak nemusí číst všechny dokumenty
+await todos.find({ hotovo: false }).toArray();</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 <code>1</code> = vzestupně, <code>-1</code> = sestupně. Indexuj pole, podle kterých často filtruješ.</p>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-nosql">Zápis</div>
+  <h2>insertMany a bulk</h2>
+  <div class="div-nosql"></div>
+  <pre><code class="language-javascript">await todos.insertMany([
+  { text: "Nakoupit", hotovo: false },
+  { text: "Naučit agregaci", hotovo: false },
+]);
+
+await todos.updateMany(
+  { hotovo: false },
+  { $set: { stitek: "otevrene" } }
+);</code></pre>
+  <div class="g3">
+    <div class="card card-nosql"><h4><code>insertMany</code></h4><p>Víc dokumentů jedním voláním.</p></div>
+    <div class="card card-nosql"><h4><code>updateMany</code></h4><p>Změní všechny, které sedí na filtr.</p></div>
+    <div class="card card-tip"><h4>Filtr nejdřív</h4><p>Prázdný filtr <code>{}</code> trefí celou kolekci — opatrně.</p></div>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">MongoDB</div>
+  <div class="badge b-nosql">Agregace</div>
+  <h2>Aggregation — pipeline kroků</h2>
+  <div class="div-nosql"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Pipeline je řada kroků. Dokumenty jdou zleva doprava: nejdřív filtr, pak seskupení, pak řazení.
+    Obdoba <code>WHERE</code> + <code>GROUP BY</code> v SQL.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">await todos.aggregate([
+  { $match: { hotovo: false } },
+  { $group: {
+      _id: "$userId",
+      pocet: { $sum: 1 },
+  }},
+  { $sort: { pocet: -1 } },
+]).toArray();</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">pipeline</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Projdi kroky</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="aggPick(1)">1 $match</button>
+          <button type="button" class="demo-btn-sm" onclick="aggPick(2)">2 $group</button>
+          <button type="button" class="demo-btn-sm" onclick="aggPick(3)">3 $sort</button>
+        </div>
+        <pre class="demo-json" id="agg-out">začni krokem 1</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="nosql-bg">
+  <div class="slabel">Redis</div>
+  <div class="badge b-redis">Hash</div>
+  <h2>Redis hash — objekt pod jedním klíčem</h2>
+  <div class="div-redis"></div>
+  <pre><code class="language-javascript">await redis.hSet("user:1", {
+  jmeno: "Anna",
+  email: "anna@example.cz",
+});
+
+const jmeno = await redis.hGet("user:1", "jmeno");
+const cely = await redis.hGetAll("user:1");
+// { jmeno: "Anna", email: "anna@example.cz" }
+
+await redis.hDel("user:1", "email");</code></pre>
+  <div class="g3">
+    <div class="card card-redis"><h4><code>hSet</code></h4><p>Uloží pole objektu.</p></div>
+    <div class="card card-redis"><h4><code>hGetAll</code></h4><p>Vrátí celý objekt.</p></div>
+    <div class="card card-tip"><h4>Kdy hash</h4><p>Session nebo profil, kde čteš jednotlivá pole. Pořád to není SQL tabulka.</p></div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — SQL</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">K čemu slouží <code>FOREIGN KEY</code>?</p>
+  <div class="qopts" id="q1">
+    <button class="qopt" onclick="quiz(this,'q1',false)">A) &nbsp;Zrychlí SELECT na velkých tabulkách</button>
+    <button class="qopt" onclick="quiz(this,'q1',true)">B) &nbsp;Hlídá, že odkazovaný řádek opravdu existuje</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">C) &nbsp;Převede tabulku na JSON dokument</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">D) &nbsp;Nahradí JOIN v Node.js</button>
+  </div>
+  <p class="qfb" id="q1-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — JOIN</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Chceš všechny uživatele, i ty bez úkolů. Který JOIN?</p>
+  <div class="qopts" id="q2">
+    <button class="qopt" onclick="quiz(this,'q2',false)">A) &nbsp;<code>INNER JOIN</code> z todos na users</button>
+    <button class="qopt" onclick="quiz(this,'q2',true)">B) &nbsp;<code>LEFT JOIN</code> z users na todos</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">C) &nbsp;Stačí <code>SELECT * FROM todos</code></button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">D) &nbsp;<code>DELETE JOIN</code></button>
+  </div>
+  <p class="qfb" id="q2-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — NoSQL</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Kdy dává smysl Redis?</p>
+  <div class="qopts" id="q3">
+    <button class="qopt" onclick="quiz(this,'q3',false)">A) &nbsp;Jako jediná databáze faktur a vztahů</button>
+    <button class="qopt" onclick="quiz(this,'q3',true)">B) &nbsp;Jako cache nebo session vedle hlavní databáze</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">C) &nbsp;Místo HTML v prohlížeči</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">D) &nbsp;Jen když nechceš Node.js</button>
+  </div>
+  <p class="qfb" id="q3-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — LIKE</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Co znamená <code>LIKE '%API%'</code>?</p>
+  <div class="qopts" id="q4">
+    <button class="qopt" onclick="quiz(this,'q4',false)">A) &nbsp;Text musí být přesně API</button>
+    <button class="qopt" onclick="quiz(this,'q4',true)">B) &nbsp;Text obsahuje API kdekoli</button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">C) &nbsp;Smaže všechny řádky s API</button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">D) &nbsp;Seřadí výsledky podle API</button>
+  </div>
+  <p class="qfb" id="q4-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — agregace</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">K čemu je v MongoDB <code>$group</code>?</p>
+  <div class="qopts" id="q5">
+    <button class="qopt" onclick="quiz(this,'q5',false)">A) &nbsp;Vytvoří novou databázi</button>
+    <button class="qopt" onclick="quiz(this,'q5',true)">B) &nbsp;Seskupí dokumenty a spočítá hodnoty, podobně jako GROUP BY</button>
+    <button class="qopt" onclick="quiz(this,'q5',false)">C) &nbsp;Nahradí Redis cache</button>
+    <button class="qopt" onclick="quiz(this,'q5',false)">D) &nbsp;Vypne indexy</button>
+  </div>
+  <p class="qfb" id="q5-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Shrnutí</div>
+  <div class="badge b-tip">Rekapitulace</div>
+  <h2>Co jsme prošli</h2>
+  <div class="div-acc"></div>
+  <ul class="checklist">
+    <li><strong class="hl-db">SQL</strong> — schéma, PK/FK, 1:N, M:N, normalizace</li>
+    <li><strong class="hl-db">JOIN, GROUP BY, transakce, indexy</strong></li>
+    <li><strong class="hl-node">Node.js</strong> — better-sqlite3, <code>pg</code>, prepared statements</li>
+    <li><strong class="hl-nosql">MongoDB</strong> — kolekce, dokumenty, embed vs reference, CRUD</li>
+    <li><strong class="hl-redis">Redis</strong> — GET/SET, TTL, cache před SQL</li>
+    <li><strong class="hl-db">SQL navíc</strong> — LIKE, IN, OFFSET, subquery, CASE</li>
+    <li><strong class="hl-nosql">NoSQL praxe</strong> — indexy, insertMany, agregace, Redis hash</li>
+    <li><strong>Laboratoře</strong> — <code>sql-lab/</code> a <code>nosql-lab/</code></li>
+  </ul>
+</section>
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:16px;">🚀</span>
+    <h2 style="margin-bottom:12px;">Data mají tvar — vyber sklad podle něj</h2>
+    <div class="title-badges">
+      <span class="badge b-db">SQL</span>
+      <span class="badge b-nosql">NoSQL</span>
+      <span class="badge b-node">Node.js</span>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script src="assets/deck.js"></script>
+<script>
+  const JOIN_USERS = [
+    { id: 1, jmeno: 'Anna' },
+    { id: 2, jmeno: 'Petr' },
+    { id: 3, jmeno: 'Eva' },
+  ];
+  const JOIN_TODOS = [
+    { id: 1, user_id: 1, text: 'Nakoupit' },
+    { id: 2, user_id: 1, text: 'Naučit JOIN' },
+    { id: 3, user_id: 2, text: 'Napsat API' },
+  ];
+
+  function paintTable(el, headers, rows) {
+    if (!el) return;
+    el.innerHTML = '<thead><tr>' + headers.map((h) => '<th>' + h + '</th>').join('') + '</tr></thead>';
+    const tb = document.createElement('tbody');
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = r.map((c) => '<td>' + c + '</td>').join('');
+      tb.appendChild(tr);
+    });
+    el.appendChild(tb);
+  }
+
+  function joinPlay(kind) {
+    const table = document.getElementById('join-table');
+    const msg = document.getElementById('join-msg');
+    if (kind === 'users') {
+      if (msg) msg.textContent = 'SELECT * FROM users';
+      paintTable(table, ['id', 'jmeno'], JOIN_USERS.map((u) => [u.id, u.jmeno]));
+    } else if (kind === 'todos') {
+      if (msg) msg.textContent = 'SELECT * FROM todos';
+      paintTable(table, ['id', 'user_id', 'text'], JOIN_TODOS.map((t) => [t.id, t.user_id, t.text]));
+    } else if (kind === 'inner') {
+      if (msg) msg.textContent = 'INNER JOIN — jen úkoly s uživatelem (Eva tu není)';
+      const rows = JOIN_TODOS.map((t) => {
+        const u = JOIN_USERS.find((x) => x.id === t.user_id);
+        return [t.id, t.text, u.jmeno];
+      });
+      paintTable(table, ['id', 'text', 'jmeno'], rows);
+    } else {
+      if (msg) msg.textContent = 'LEFT JOIN users → todos — Eva zůstane, text je prázdný';
+      const rows = [];
+      JOIN_USERS.forEach((u) => {
+        const mine = JOIN_TODOS.filter((t) => t.user_id === u.id);
+        if (!mine.length) rows.push([u.jmeno, 'NULL']);
+        mine.forEach((t) => rows.push([u.jmeno, t.text]));
+      });
+      paintTable(table, ['jmeno', 'text'], rows);
+    }
+  }
+
+  function modelPick(kind) {
+    const view = document.getElementById('model-view');
+    if (!view) return;
+    if (kind === 'sql') {
+      view.innerHTML = '<table class="sql-table"><thead><tr><th>user_id</th><th>text</th><th>štítek</th></tr></thead><tbody><tr><td>1</td><td>Nakoupit</td><td>obchod</td></tr></tbody></table>';
+    } else {
+      view.innerHTML = '<div class="doc-card">{ "text": "Nakoupit", "autor": "Anna", "stitky": ["obchod"] }</div>';
+    }
+  }
+
+  let redisStore = null;
+  let redisTimer = null;
+  function redisPaint(msg, value) {
+    const m = document.getElementById('redis-msg');
+    const o = document.getElementById('redis-out');
+    if (m) m.textContent = msg;
+    if (o) o.textContent = value;
+  }
+  function redisSet() {
+    redisStore = { data: '[{ "id": 1, "text": "Nakoupit" }]', exp: Date.now() + 5000 };
+    if (redisTimer) clearInterval(redisTimer);
+    redisTimer = setInterval(() => {
+      if (!redisStore) return;
+      const left = Math.max(0, Math.ceil((redisStore.exp - Date.now()) / 1000));
+      if (left <= 0) {
+        redisStore = null;
+        redisPaint('TTL vypršel — klíč zmizel', 'null');
+        clearInterval(redisTimer);
+      } else {
+        redisPaint('SET todos:all EX 5 — zbývá ' + left + ' s', redisStore.data);
+      }
+    }, 250);
+    redisPaint('SET todos:all EX 5', redisStore.data);
+  }
+  function redisGet() {
+    if (!redisStore || Date.now() > redisStore.exp) {
+      redisStore = null;
+      redisPaint('GET todos:all → miss', 'null');
+      return;
+    }
+    redisPaint('GET todos:all → hit', redisStore.data);
+  }
+  function redisDel() {
+    redisStore = null;
+    redisPaint('DEL todos:all', 'null');
+  }
+
+  const LIKE_ROWS = [
+    { id: 1, text: 'Naučit SQL' },
+    { id: 2, text: 'Napsat API' },
+    { id: 3, text: 'Otestovat API' },
+    { id: 4, text: 'Koupit mléko' },
+  ];
+  function likeRun() {
+    const q = (document.getElementById('like-in')?.value || '').trim();
+    const table = document.getElementById('like-table');
+    const msg = document.getElementById('like-msg');
+    const rows = LIKE_ROWS.filter((r) => r.text.toLowerCase().includes(q.toLowerCase()));
+    if (msg) msg.textContent = "SELECT * FROM todos WHERE text LIKE '%" + q + "%'";
+    paintTable(table, ['id', 'text'], rows.map((r) => [r.id, r.text]));
+  }
+  function aggPick(step) {
+    const out = document.getElementById('agg-out');
+    if (!out) return;
+    if (step === 1) {
+      out.textContent = '$match hotovo:false\n[\n  { userId: 1, text: "Nakoupit" },\n  { userId: 1, text: "JOIN" },\n  { userId: 2, text: "API" }\n]';
+    } else if (step === 2) {
+      out.textContent = '$group podle userId\n[\n  { _id: 1, pocet: 2 },\n  { _id: 2, pocet: 1 }\n]';
+    } else {
+      out.textContent = '$sort pocet sestupně\n[\n  { _id: 1, pocet: 2 },\n  { _id: 2, pocet: 1 }\n]';
+    }
+  }
+
+  Object.assign(window, { joinPlay, modelPick, redisSet, redisGet, redisDel, likeRun, aggPick, quiz });
+  document.addEventListener('DOMContentLoaded', () => {
+    joinPlay('inner');
+    modelPick('sql');
+    likeRun();
+  });
+</script>
+</body>
+</html>

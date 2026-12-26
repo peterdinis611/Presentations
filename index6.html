@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestJS a SQL — strukturované API</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+  <link id="reveal-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" />
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="assets/deck.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('presentation-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+<button type="button" class="theme-toggle" id="theme-toggle" title="Světlý režim" aria-label="Světlý režim">☀️</button>
+<button type="button" class="nav-start" id="nav-start">↑ Začátek</button>
+
+<div class="reveal">
+<div class="slides">
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <div class="title-emoji-row"><span>🐈</span><span>🔷</span><span>🗄️</span></div>
+    <h1 style="line-height:1.15;margin-bottom:14px;">
+      <span class="hl-nest">NestJS</span>
+      &amp; <span class="hl-db">SQL</span>
+    </h1>
+    <p style="color:var(--c-muted);font-size:1.05rem;margin-bottom:28px;">
+      Moduly · TypeORM · SQLite · REST API v TypeScriptu
+    </p>
+    <div class="title-badges">
+      <span class="badge b-nest">NestJS</span>
+      <span class="badge b-ts">TypeScript</span>
+      <span class="badge b-db">SQL</span>
+    </div>
+    <p class="nav-hint" style="margin-top:28px;font-size:.78rem;color:var(--c-muted);line-height:1.9;">
+      <kbd>→</kbd> nebo <kbd>Mezerník</kbd> — další &nbsp;·&nbsp;
+      <kbd>←</kbd> — zpět &nbsp;·&nbsp; ☀️ vlevo — světlý/tmavý režim
+    </p>
+  </div>
+</section>
+
+<section class="program-slide">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Program</div>
+  <h2>Co se dnes naučíme?</h2>
+  <div class="div-acc"></div>
+  <p class="program-intro">Z Express API uděláme strukturovaný NestJS server, který ukládá úkoly do SQL přes TypeORM.</p>
+  <div class="program-grid">
+    <article class="program-card">
+      <div class="program-num pn-nest">1</div>
+      <div class="program-body">
+        <h4 class="hl-nest">Základy NestJS</h4>
+        <p>Modul, controller, service, dependency injection.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">2</div>
+      <div class="program-body">
+        <h4>REST v Nestu</h4>
+        <p>Routy, DTO, validace, HTTP výjimky.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-db">3</div>
+      <div class="program-body">
+        <h4 class="hl-db">TypeORM + SQL</h4>
+        <p>Entity, repository, SQLite, vztahy.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-ts">4</div>
+      <div class="program-body">
+        <h4 class="hl-ts">Projekt</h4>
+        <p><code>nest-todo-api/</code> — stejné Todo API jako dřív.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-nest">5</div>
+      <div class="program-body">
+        <h4 class="hl-nest">Vrstvy Nestu</h4>
+        <p>Pipe, guard, interceptor, middleware, CLI.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-db">6</div>
+      <div class="program-body">
+        <h4 class="hl-db">SQL v praxi</h4>
+        <p>Migrace, stránkování, ConfigModule, transakce.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-js">Předpoklady</div>
+  <h2>Co už bys měl znát?</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-node">
+      <h4>Node.js a REST</h4>
+      <p>Z lekce Express: metody, status kódy, JSON, <code>/todos</code>.</p>
+    </div>
+    <div class="card card-ts">
+      <h4>TypeScript</h4>
+      <p>Typy, <code>interface</code>, třídy. Nest bez TS skoro nedává smysl.</p>
+    </div>
+    <div class="card card-db">
+      <h4>SQL</h4>
+      <p>Tabulka, <code>SELECT</code>, cizí klíč. TypeORM SQL neschová — jen ho skládá za tebe.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Dekorátory</h4>
+      <p>Zápis <code>@Injectable()</code> je funkce nad třídou. Nest podle nich pozná, co má vytvořit.</p>
+    </div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Srovnání</div>
+  <h2>Express vs NestJS</h2>
+  <div class="div-acc"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-js">Express</div>
+      <pre><code class="language-javascript">app.get("/todos", (req, res) => {
+  const rows = db.prepare(
+    "SELECT * FROM todos"
+  ).all();
+  res.json(rows);
+});</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">NestJS</div>
+      <pre><code class="language-typescript">@Get()
+findAll() {
+  return this.todos.findAll();
+}
+// SQL je ve service / repository</code></pre>
+    </div>
+  </div>
+  <div class="g3 fragment">
+    <div class="card card-js"><h4>Express</h4><p>Svoboda. Strukturu si vymyslíš sám.</p></div>
+    <div class="card card-nest"><h4>NestJS</h4><p>Konvence: modul, controller, service.</p></div>
+    <div class="card card-tip"><h4>Kdy Nest</h4><p>Větší API, tým, TypeScript, testy.</p></div>
+  </div>
+</section>
+
+<section class="nest-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🐈</span>
+    <span class="badge b-nest">Kapitola 1</span>
+    <h1 class="hl-nest" style="margin-top:10px;">Základy NestJS</h1>
+    <p style="color:var(--c-muted);">Modul, controller, service</p>
+    <div class="div-nest" style="margin:16px auto;"></div>
+    <div class="chap-num">01</div>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Úvod</div>
+  <h2>Co je NestJS?</h2>
+  <div class="div-nest"></div>
+  <div class="explain-box">
+    <div class="explain-label">Definice</div>
+    NestJS je <strong>framework pro Node.js</strong> v TypeScriptu. Pod kapotou běží Express (nebo Fastify).
+    Přidává architekturu: každá věc má své místo a Nest umí třídy sám pospojovat.
+  </div>
+  <div class="g3">
+    <div class="card card-nest"><h4>Modul</h4><p>Krabička: controller + service + entity.</p></div>
+    <div class="card card-nest"><h4>Controller</h4><p>Přijme HTTP a vrátí odpověď.</p></div>
+    <div class="card card-db"><h4>Service</h4><p>Logika a databáze. Controller jen volá.</p></div>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Start</div>
+  <h2>Projekt a první start</h2>
+  <div class="div-nest"></div>
+  <pre><code class="language-bash">npm i -g @nestjs/cli
+nest new muj-server
+cd muj-server
+npm run start:dev</code></pre>
+  <div class="g2">
+    <div class="card card-nest">
+      <h4>Důležité soubory</h4>
+      <p><code>src/main.ts</code> — start<br>
+      <code>src/app.module.ts</code> — kořenový modul<br>
+      <code>nest-cli.json</code> — CLI</p>
+    </div>
+    <div class="card card-tip">
+      <h4>V kurzu</h4>
+      <p>Hotový projekt je <code>nest-todo-api/</code>. Port <code>3001</code>, ať nekoliduje s Express API na <code>3000</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">main.ts</div>
+  <h2>main.ts — zapnutí serveru</h2>
+  <div class="div-nest"></div>
+  <pre><code class="language-typescript">import { NestFactory } from "@nestjs/core";
+import { ValidationPipe } from "@nestjs/common";
+import { AppModule } from "./app.module";
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.enableCors();
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true,
+    transform: true,
+  }));
+  await app.listen(3001);
+}
+bootstrap();</code></pre>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Modul</div>
+  <h2>@Module — co k sobě patří</h2>
+  <div class="div-nest"></div>
+  <pre><code class="language-typescript">@Module({
+  imports: [TodosModule],
+  controllers: [],
+  providers: [],
+})
+export class AppModule {}
+
+@Module({
+  controllers: [TodosController],
+  providers: [TodosService],
+})
+export class TodosModule {}</code></pre>
+  <div class="g3">
+    <div class="card card-nest"><h4><code>imports</code></h4><p>Jiné moduly, které potřebuješ.</p></div>
+    <div class="card card-nest"><h4><code>controllers</code></h4><p>HTTP vstupní body.</p></div>
+    <div class="card card-nest"><h4><code>providers</code></h4><p>Služby, které Nest umí injectovat.</p></div>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Controller</div>
+  <h2>Controller — HTTP mapa</h2>
+  <div class="div-nest"></div>
+  <pre><code class="language-typescript">@Controller("todos")
+export class TodosController {
+  constructor(private readonly todos: TodosService) {}
+
+  @Get()
+  findAll() {
+    return this.todos.findAll();
+  }
+
+  @Get(":id")
+  findOne(@Param("id", ParseIntPipe) id: number) {
+    return this.todos.findOne(id);
+  }
+}</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Návratová hodnota se sama stane JSON. Nemusíš volat <code>res.json</code>.</p>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">DI</div>
+  <h2>Service a dependency injection</h2>
+  <div class="div-nest"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Service je třída s <code>@Injectable()</code>. Controller ji nedělá přes <code>new</code>.
+    Nest ji vytvoří jednou a předá do konstruktoru. Tomu se říká <strong>dependency injection</strong>.
+  </div>
+  <pre><code class="language-typescript">@Injectable()
+export class TodosService {
+  findAll() {
+    return [{ id: 1, text: "Naučit NestJS" }];
+  }
+}</code></pre>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Tok</div>
+  <h2>Cesta požadavku</h2>
+  <div class="div-nest"></div>
+  <div class="demo-row">
+    <pre><code class="language-text">GET /todos/1
+  → TodosController.findOne
+  → TodosService.findOne
+  → TypeORM Repository
+  → SQLite tabulka todos
+  → JSON zpět klientovi</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">klikni krok</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Projdi vrstvy</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="flowPick(1)">1 HTTP</button>
+          <button type="button" class="demo-btn-sm" onclick="flowPick(2)">2 Controller</button>
+          <button type="button" class="demo-btn-sm" onclick="flowPick(3)">3 Service</button>
+          <button type="button" class="demo-btn-sm" onclick="flowPick(4)">4 SQL</button>
+        </div>
+        <p class="demo-toast" id="flow-msg">Začni krokem 1</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="js-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🔌</span>
+    <span class="badge b-tip">Kapitola 2</span>
+    <h1 class="hl-acc" style="margin-top:10px;">REST v Nestu</h1>
+    <p style="color:var(--c-muted);">DTO, validace, výjimky</p>
+    <div class="div-acc" style="margin:16px auto;"></div>
+    <div class="chap-num">02</div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">REST</div>
+  <div class="badge b-tip">Vstup</div>
+  <h2>Param, Query, Body</h2>
+  <div class="div-acc"></div>
+  <pre><code class="language-typescript">@Get()
+findAll(@Query("hotovo") hotovo?: string) { … }
+
+@Get(":id")
+findOne(@Param("id", ParseIntPipe) id: number) { … }
+
+@Post()
+create(@Body() dto: CreateTodoDto) { … }
+
+@Patch(":id")
+update(
+  @Param("id", ParseIntPipe) id: number,
+  @Body() dto: UpdateTodoDto,
+) { … }</code></pre>
+  <div class="g3">
+    <div class="card card-tip"><h4><code>@Param</code></h4><p><code>/todos/7</code> → <code>id</code></p></div>
+    <div class="card card-tip"><h4><code>@Query</code></h4><p><code>?hotovo=true</code></p></div>
+    <div class="card card-tip"><h4><code>@Body</code></h4><p>JSON z POST/PATCH</p></div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">REST</div>
+  <div class="badge b-tip">DTO</div>
+  <h2>DTO — tvar těla požadavku</h2>
+  <div class="div-acc"></div>
+  <pre><code class="language-typescript">export class CreateTodoDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  text: string;
+}
+
+export class UpdateTodoDto {
+  @IsOptional() @IsString() text?: string;
+  @IsOptional() @IsBoolean() hotovo?: boolean;
+}</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 DTO = Data Transfer Object. Popisuje, co smí přijít od klienta. Entity popisuje řádek v tabulce.</p>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">REST</div>
+  <div class="badge b-tip">Validace</div>
+  <h2>ValidationPipe hlídá vstup</h2>
+  <div class="div-acc"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">app.useGlobalPipes(new ValidationPipe({
+  whitelist: true,  // smaže cizí pole
+  transform: true,  // převede typy
+}));
+
+// POST /todos  {}
+// → 400 Bad Request
+// "text must be a string"</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">POST /todos</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Pošli tělo</p>
+        <input class="demo-input-inline" id="dto-text" placeholder="text úkolu…" />
+        <div class="demo-btn-row" style="margin-top:8px;">
+          <button type="button" class="demo-btn-sm active" onclick="dtoSend()">Odeslat</button>
+        </div>
+        <pre class="demo-json" id="dto-out">čekám</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">REST</div>
+  <div class="badge b-tip">Chyby</div>
+  <h2>HTTP výjimky místo ručního statusu</h2>
+  <div class="div-acc"></div>
+  <pre><code class="language-typescript">async findOne(id: number) {
+  const todo = await this.todos.findOne({ where: { id } });
+  if (!todo) {
+    throw new NotFoundException("Nenalezeno");
+  }
+  return todo;
+}
+
+// Nest z toho udělá:
+// 404 { "statusCode": 404, "message": "Nenalezeno" }</code></pre>
+  <div class="g3">
+    <div class="card card-error"><h4><code>BadRequestException</code></h4><p>400</p></div>
+    <div class="card card-error"><h4><code>NotFoundException</code></h4><p>404</p></div>
+    <div class="card card-error"><h4><code>UnauthorizedException</code></h4><p>401</p></div>
+  </div>
+</section>
+
+<section class="db-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🗄️</span>
+    <span class="badge b-db">Kapitola 3</span>
+    <h1 class="hl-db" style="margin-top:10px;">TypeORM + SQL</h1>
+    <p style="color:var(--c-muted);">Entity místo ručního SQL</p>
+    <div class="div-db" style="margin:16px auto;"></div>
+    <div class="chap-num">03</div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">ORM</div>
+  <h2>ORM — objekt místo SQL řádku</h2>
+  <div class="div-db"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    ORM (Object-Relational Mapper) mapuje třídu na tabulku. Ty píšeš TypeScript,
+    TypeORM z toho skládá SQL. Pořád musíš rozumět tabulkám, klíčům a JOIN.
+  </div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-js">SQL</div>
+      <pre><code class="language-sql">SELECT * FROM todos
+WHERE id = 1;</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">TypeORM</div>
+      <pre><code class="language-typescript">await this.todos.findOne({
+  where: { id: 1 },
+});</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Entity</div>
+  <h2>Entity = tabulka v TypeScriptu</h2>
+  <div class="div-db"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">@Entity("todos")
+export class Todo {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
+  text: string;
+
+  @Column({ default: false })
+  hotovo: boolean;
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">odpovídající SQL</div></div>
+      <div class="style-live">
+        <pre class="demo-json">CREATE TABLE todos (
+  id INTEGER PRIMARY KEY
+    AUTOINCREMENT,
+  text TEXT NOT NULL,
+  hotovo BOOLEAN DEFAULT 0
+);</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Připojení</div>
+  <h2>TypeOrmModule.forRoot</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-typescript">@Module({
+  imports: [
+    TypeOrmModule.forRoot({
+      type: "better-sqlite3",
+      database: "todos.db",
+      entities: [Todo],
+      synchronize: true, // jen při učení
+    }),
+    TodosModule,
+  ],
+})
+export class AppModule {}</code></pre>
+  <div class="g2">
+    <div class="card card-db"><h4>SQLite</h4><p>Soubor <code>todos.db</code>, žádný extra server.</p></div>
+    <div class="card card-error"><h4><code>synchronize</code></h4><p>Upraví schéma podle entit. V produkci vypni a použij migrace.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Repository</div>
+  <h2>Repository — CRUD bez SQL řetězců</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-typescript">@Injectable()
+export class TodosService {
+  constructor(
+    @InjectRepository(Todo)
+    private readonly todos: Repository&lt;Todo&gt;,
+  ) {}
+
+  findAll() {
+    return this.todos.find({ order: { id: "ASC" } });
+  }
+
+  create(text: string) {
+    const todo = this.todos.create({ text, hotovo: false });
+    return this.todos.save(todo);
+  }
+}</code></pre>
+  <div class="g3">
+    <div class="card card-db"><h4><code>find</code></h4><p>SELECT více řádků.</p></div>
+    <div class="card card-db"><h4><code>findOne</code></h4><p>Jeden řádek nebo <code>null</code>.</p></div>
+    <div class="card card-db"><h4><code>save</code> / <code>remove</code></h4><p>INSERT/UPDATE a DELETE.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Modul</div>
+  <h2>forFeature — repository v TodosModule</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-typescript">@Module({
+  imports: [TypeOrmModule.forFeature([Todo])],
+  controllers: [TodosController],
+  providers: [TodosService],
+})
+export class TodosModule {}</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 <code>forRoot</code> připojí databázi jednou. <code>forFeature</code> zpřístupní repository dané entity v tomto modulu.</p>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Vztahy</div>
+  <h2>Vztah 1:N v TypeORM</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-typescript">@Entity("users")
+export class User {
+  @PrimaryGeneratedColumn() id: number;
+  @Column() jmeno: string;
+
+  @OneToMany(() => Todo, (todo) => todo.user)
+  todos: Todo[];
+}
+
+@Entity("todos")
+export class Todo {
+  @ManyToOne(() => User, (user) => user.todos)
+  user: User;
+}
+
+// čtení včetně autora
+this.todos.find({ relations: ["user"] });</code></pre>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Dotaz</div>
+  <h2>Když repository nestačí</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-typescript">await this.todos
+  .createQueryBuilder("todo")
+  .leftJoinAndSelect("todo.user", "user")
+  .where("todo.hotovo = :hotovo", { hotovo: false })
+  .orderBy("todo.id", "ASC")
+  .getMany();
+
+await this.todos.query(
+  "SELECT COUNT(*) AS n FROM todos WHERE user_id = ?",
+  [userId],
+);</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 I v ORM používej parametry (<code>:hotovo</code>, <code>?</code>). Nikdy neslepuj vstup do SQL.</p>
+  </div>
+</section>
+
+<section class="nest-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">✅</span>
+    <span class="badge b-nest">Kapitola 4</span>
+    <h1 class="hl-nest" style="margin-top:10px;">Todo API</h1>
+    <p style="color:var(--c-muted);">Controller + service + SQLite</p>
+    <div class="div-nest" style="margin:16px auto;"></div>
+    <div class="chap-num">04</div>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-nest">Service</div>
+  <h2>TodosService — práce s databází</h2>
+  <div class="div-nest"></div>
+  <pre><code class="language-typescript">findAll(hotovo?: string) {
+  if (hotovo === "true" || hotovo === "false") {
+    return this.todos.find({
+      where: { hotovo: hotovo === "true" },
+      order: { id: "ASC" },
+    });
+  }
+  return this.todos.find({ order: { id: "ASC" } });
+}
+
+async update(id: number, dto: UpdateTodoDto) {
+  const todo = await this.findOne(id);
+  if (dto.text !== undefined) todo.text = dto.text.trim();
+  if (dto.hotovo !== undefined) todo.hotovo = dto.hotovo;
+  return this.todos.save(todo);
+}</code></pre>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-nest">Controller</div>
+  <h2>TodosController — REST routy</h2>
+  <div class="div-nest"></div>
+  <pre><code class="language-typescript">@Controller("todos")
+export class TodosController {
+  constructor(private readonly todos: TodosService) {}
+
+  @Get() findAll(@Query("hotovo") hotovo?: string) {
+    return this.todos.findAll(hotovo);
+  }
+
+  @Post() create(@Body() dto: CreateTodoDto) {
+    return this.todos.create(dto);
+  }
+
+  @Delete(":id")
+  @HttpCode(204)
+  remove(@Param("id", ParseIntPipe) id: number) {
+    return this.todos.remove(id);
+  }
+}</code></pre>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-nest">Tok</div>
+  <h2>POST /todos krok za krokem</h2>
+  <div class="div-nest"></div>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-dot td-acc">1</div><div class="tl-body"><strong>ValidationPipe</strong><p>Zkontroluje <code>CreateTodoDto</code>. Prázdný text → 400.</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-acc">2</div><div class="tl-body"><strong>Controller.create</strong><p>Předá DTO do service.</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-node">3</div><div class="tl-body"><strong>Service.create</strong><p><code>repository.create</code> + <code>save</code> → INSERT do SQLite.</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-db">4</div><div class="tl-body"><strong>Odpověď</strong><p>Nest vrátí 201 a JSON nového úkolu včetně <code>id</code>.</p></div></div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-tip">Produkce</div>
+  <h2>Na co si dát pozor</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-error">
+      <h4><code>synchronize: true</code></h4>
+      <p>Při startu mění tabulky. V produkci může smazat sloupec. Použij migrace.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Logika v controlleru</h4>
+      <p>SQL a pravidla patří do service. Controller jen HTTP.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>DTO + whitelist</h4>
+      <p>Klient nesmí poslat pole, která v DTO nejsou.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>PostgreSQL</h4>
+      <p>Stejné entity. Změníš jen <code>type: "postgres"</code> a připojení.</p>
+    </div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-tip">nest-todo-api</div>
+  <h2>Spusť NestJS API</h2>
+  <div class="div-acc"></div>
+  <pre><code class="language-bash">cd nest-todo-api
+npm install
+npm run start:dev
+# → http://localhost:3001/todos</code></pre>
+  <div class="g2">
+    <div class="card card-nest">
+      <h4>Struktura</h4>
+      <p><code>main.ts</code> · <code>app.module.ts</code><br>
+      <code>todos/*.ts</code> — controller, service, entity, DTO</p>
+    </div>
+    <div class="card card-db">
+      <h4>Vyzkoušej</h4>
+      <p><code>GET /todos</code><br>
+      POST bez <code>text</code> → 400<br>
+      <code>todos.db</code> vznikne při startu</p>
+    </div>
+  </div>
+</section>
+
+<section class="nest-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🧱</span>
+    <span class="badge b-nest">Kapitola 5</span>
+    <h1 class="hl-nest" style="margin-top:10px;">Vrstvy Nestu</h1>
+    <p style="color:var(--c-muted);">Co se stane před controllerem</p>
+    <div class="div-nest" style="margin:16px auto;"></div>
+    <div class="chap-num">05</div>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">CLI</div>
+  <h2>CLI vyrobí kostru souborů</h2>
+  <div class="div-nest"></div>
+  <pre><code class="language-bash">nest generate module todos
+nest generate controller todos
+nest generate service todos
+# zkratky: g mo / g co / g s</code></pre>
+  <div class="g3">
+    <div class="card card-nest"><h4>module</h4><p>Spojí controller, service a TypeORM.</p></div>
+    <div class="card card-nest"><h4>controller</h4><p>HTTP mapa. CLI ho zapíše do modulu.</p></div>
+    <div class="card card-db"><h4>service</h4><p>Logika. CLI přidá <code>@Injectable()</code>.</p></div>
+  </div>
+  <div class="card card-tip fragment">
+    <p>💡 CLI šetří překlepy. Soubory ale musíš pořád číst — Nest nic neudělá magicky, jen pospojuje, co zapíšeš do <code>@Module</code>.</p>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Pipe</div>
+  <h2>Pipe — upraví nebo ověří vstup</h2>
+  <div class="div-nest"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Pipe běží před metodou controlleru. <code>ParseIntPipe</code> převede <code>"7"</code> na číslo <code>7</code>.
+    Když to nejde, vrátí 400. <code>ValidationPipe</code> je pipe nad celým DTO.
+  </div>
+  <pre><code class="language-typescript">@Get(":id")
+findOne(@Param("id", ParseIntPipe) id: number) {
+  return this.todos.findOne(id);
+}
+
+// GET /todos/abc → 400
+// "Validation failed (numeric string is expected)"</code></pre>
+  <div class="g3">
+    <div class="card card-nest"><h4><code>ParseIntPipe</code></h4><p>String z URL → number.</p></div>
+    <div class="card card-nest"><h4><code>ParseBoolPipe</code></h4><p>Query <code>true</code>/<code>false</code> → boolean.</p></div>
+    <div class="card card-tip"><h4><code>ValidationPipe</code></h4><p>Zkontroluje DTO podle dekorátorů.</p></div>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Pořadí</div>
+  <h2>Middleware → Guard → Pipe → Controller</h2>
+  <div class="div-nest"></div>
+  <div class="demo-row">
+    <pre><code class="language-text">požadavek
+  → middleware   (log, CORS)
+  → guard        (smíš dál?)
+  → interceptor  (čas, úprava)
+  → pipe         (typy, DTO)
+  → controller
+  → service
+  → interceptor  (cesta zpět)</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">klikni vrstvu</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Co která vrstva dělá</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="layerPick('mw')">middleware</button>
+          <button type="button" class="demo-btn-sm" onclick="layerPick('guard')">guard</button>
+          <button type="button" class="demo-btn-sm" onclick="layerPick('pipe')">pipe</button>
+          <button type="button" class="demo-btn-sm" onclick="layerPick('int')">interceptor</button>
+        </div>
+        <p class="demo-toast" id="layer-msg">Vyber vrstvu</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Guard</div>
+  <h2>Guard — pustí, nebo zastaví</h2>
+  <div class="div-nest"></div>
+  <pre><code class="language-typescript">@Injectable()
+export class ApiKeyGuard implements CanActivate {
+  canActivate(ctx: ExecutionContext): boolean {
+    const req = ctx.switchToHttp().getRequest();
+    return req.headers["x-api-key"] === "kurz";
+  }
+}
+
+@UseGuards(ApiKeyGuard)
+@Get("tajne")
+tajne() {
+  return { ok: true };
+}</code></pre>
+  <div class="g2">
+    <div class="card card-ok"><h4><code>true</code></h4><p>Požadavek jde dál do pipe a controlleru.</p></div>
+    <div class="card card-error"><h4><code>false</code></h4><p>Nest vrátí 403. Controller se nespustí.</p></div>
+  </div>
+  <div class="card card-tip fragment">
+    <p>💡 Guard rozhoduje o přístupu. Pipe řeší tvar dat. Neslučuj to do jedné funkce v controlleru.</p>
+  </div>
+</section>
+
+<section class="nest-bg">
+  <div class="slabel">NestJS</div>
+  <div class="badge b-nest">Interceptor</div>
+  <h2>Interceptor a exception filter</h2>
+  <div class="div-nest"></div>
+  <div class="g2">
+    <div class="card card-nest">
+      <h4>Interceptor</h4>
+      <p>Obalí volání. Změří čas, zaloguje, přemapuje odpověď.</p>
+      <pre><code class="language-typescript">intercept(ctx, next) {
+  const start = Date.now();
+  console.log("před handlerem");
+  const vysledek = next.handle();
+  console.log("po", Date.now() - start, "ms");
+  return vysledek;
+}</code></pre>
+    </div>
+    <div class="card card-error">
+      <h4>Exception filter</h4>
+      <p>Chytí výjimku a sestaví jednotný JSON chyby.</p>
+      <pre><code class="language-typescript">@Catch()
+export class VsechnyChyby
+  implements ExceptionFilter {
+  catch(err, host) { /* … */ }
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🗄️</span>
+    <span class="badge b-db">Kapitola 6</span>
+    <h1 class="hl-db" style="margin-top:10px;">SQL v praxi</h1>
+    <p style="color:var(--c-muted);">Migrace, stránky, konfigurace</p>
+    <div class="div-db" style="margin:16px auto;"></div>
+    <div class="chap-num">06</div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Migrace</div>
+  <h2>Migrace místo synchronize</h2>
+  <div class="div-db"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Migrace je soubor se změnou schématu: „přidej sloupec“, „vytvoř index“.
+    Spustíš ji vědomě. Databáze si pamatuje, které migrace už proběhly.
+  </div>
+  <div class="demo-compare">
+    <div class="compare-col bad">
+      <div class="compare-head bad">synchronize: true</div>
+      <pre><code class="language-typescript">// při startu upraví tabulky
+// podle entit
+// v produkci může smazat data</code></pre>
+    </div>
+    <div class="compare-col good">
+      <div class="compare-head good">migrace</div>
+      <pre><code class="language-typescript">// 1700000000000-AddHotovo.ts
+await queryRunner.query(`
+  ALTER TABLE todos
+  ADD hotovo boolean DEFAULT 0
+`);</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Stránky</div>
+  <h2>skip a take — stránkování v TypeORM</h2>
+  <div class="div-db"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">findPage(page = 1, limit = 10) {
+  return this.todos.find({
+    order: { id: "ASC" },
+    skip: (page - 1) * limit,
+    take: limit,
+  });
+}
+// skip = OFFSET, take = LIMIT</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">GET /todos?page=</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Stránka po 2 úkolech</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="nestPage(1)">1</button>
+          <button type="button" class="demo-btn-sm" onclick="nestPage(2)">2</button>
+        </div>
+        <pre class="demo-json" id="nest-page-out">[]</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Config</div>
+  <h2>ConfigModule — připojení z prostředí</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-typescript">TypeOrmModule.forRootAsync({
+  inject: [ConfigService],
+  useFactory: (cfg: ConfigService) => ({
+    type: "better-sqlite3",
+    database: cfg.get("DB_FILE", "todos.db"),
+    entities: [Todo],
+    synchronize: false,
+  }),
+})</code></pre>
+  <div class="g3">
+    <div class="card card-db"><h4><code>.env</code></h4><p><code>DB_FILE=todos.db</code> — mimo kód.</p></div>
+    <div class="card card-db"><h4>PostgreSQL</h4><p>Stejné entity. Změníš <code>type</code>, host, heslo.</p></div>
+    <div class="card card-tip"><h4><code>synchronize: false</code></h4><p>Schéma mění jen migrace.</p></div>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">SQL</div>
+  <div class="badge b-db">Transakce</div>
+  <h2>Transakce v TypeORM</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-typescript">await this.dataSource.transaction(async (mgr) => {
+  await mgr.save(Todo, { text: "A", hotovo: false });
+  await mgr.save(Todo, { text: "B", hotovo: false });
+});
+// buď oba INSERT, nebo žádný</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Když uvnitř transakce hodíš chybu, TypeORM udělá ROLLBACK. Stejné pravidlo jako v SQL lekci.</p>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — NestJS</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Kam patří SQL a pravidla ukládání?</p>
+  <div class="qopts" id="q1">
+    <button class="qopt" onclick="quiz(this,'q1',false)">A) &nbsp;Do <code>main.ts</code></button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">B) &nbsp;Do controlleru, hned vedle <code>@Get()</code></button>
+    <button class="qopt" onclick="quiz(this,'q1',true)">C) &nbsp;Do service, controller jen volá</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">D) &nbsp;Do HTML šablony</button>
+  </div>
+  <p class="qfb" id="q1-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — TypeORM</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Co je entity v TypeORM?</p>
+  <div class="qopts" id="q2">
+    <button class="qopt" onclick="quiz(this,'q2',true)">A) &nbsp;Třída namapovaná na tabulku v SQL</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">B) &nbsp;Jen DTO pro validaci POSTu</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">C) &nbsp;Náhrada za modul NestJS</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">D) &nbsp;Soubor <code>todos.db</code></button>
+  </div>
+  <p class="qfb" id="q2-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — validace</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Proč <code>ValidationPipe</code> a DTO?</p>
+  <div class="qopts" id="q3">
+    <button class="qopt" onclick="quiz(this,'q3',false)">A) &nbsp;Aby SQLite běžela rychleji</button>
+    <button class="qopt" onclick="quiz(this,'q3',true)">B) &nbsp;Aby špatný vstup skončil 400 dřív, než saháme do DB</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">C) &nbsp;Aby šel vypnout TypeScript</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">D) &nbsp;Jen kvůli CORS</button>
+  </div>
+  <p class="qfb" id="q3-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — Guard</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Co udělá guard, když vrátí <code>false</code>?</p>
+  <div class="qopts" id="q4">
+    <button class="qopt" onclick="quiz(this,'q4',false)">A) &nbsp;Spustí controller s prázdným tělem</button>
+    <button class="qopt" onclick="quiz(this,'q4',true)">B) &nbsp;Zastaví požadavek, controller se nespustí</button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">C) &nbsp;Smaže tabulku v SQLite</button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">D) &nbsp;Přepne synchronize na true</button>
+  </div>
+  <p class="qfb" id="q4-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — migrace</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Proč v produkci vypnout <code>synchronize</code>?</p>
+  <div class="qopts" id="q5">
+    <button class="qopt" onclick="quiz(this,'q5',false)">A) &nbsp;Protože SQLite pak neběží</button>
+    <button class="qopt" onclick="quiz(this,'q5',true)">B) &nbsp;Protože start může sám měnit tabulky a přijít o data</button>
+    <button class="qopt" onclick="quiz(this,'q5',false)">C) &nbsp;Aby šel vypnout TypeScript</button>
+    <button class="qopt" onclick="quiz(this,'q5',false)">D) &nbsp;Jen kvůli CORS</button>
+  </div>
+  <p class="qfb" id="q5-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Shrnutí</div>
+  <div class="badge b-tip">Rekapitulace</div>
+  <h2>Co jsme prošli</h2>
+  <div class="div-acc"></div>
+  <ul class="checklist">
+    <li><strong class="hl-nest">NestJS</strong> — modul, controller, service, DI</li>
+    <li><strong>REST</strong> — <code>@Get</code> / <code>@Post</code>, DTO, ValidationPipe, výjimky</li>
+    <li><strong class="hl-db">TypeORM</strong> — entity, repository, SQLite, vztahy</li>
+    <li><strong>Bezpečnost</strong> — whitelist, parametry v QueryBuilderu</li>
+    <li><strong>Vrstvy</strong> — pipe, guard, interceptor, middleware, CLI</li>
+    <li><strong class="hl-db">SQL v praxi</strong> — migrace, skip/take, ConfigModule, transakce</li>
+    <li><strong>nest-todo-api</strong> — spustitelný projekt na portu 3001</li>
+  </ul>
+</section>
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:16px;">🚀</span>
+    <h2 style="margin-bottom:12px;">API má strukturu a data jsou v SQL</h2>
+    <div class="title-badges">
+      <span class="badge b-nest">NestJS</span>
+      <span class="badge b-ts">TypeScript</span>
+      <span class="badge b-db">SQL</span>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script src="assets/deck.js"></script>
+<script>
+  const FLOW = {
+    1: 'HTTP: klient pošle GET /todos/1',
+    2: 'Controller přečte id a zavolá service',
+    3: 'Service požádá repository o řádek',
+    4: 'TypeORM pošle SELECT do SQLite a vrátí JSON',
+  };
+  function flowPick(step) {
+    const msg = document.getElementById('flow-msg');
+    if (msg) msg.textContent = FLOW[step];
+  }
+  function dtoSend() {
+    const text = document.getElementById('dto-text')?.value.trim();
+    const out = document.getElementById('dto-out');
+    if (!out) return;
+    if (!text) {
+      out.textContent = '400 Bad Request\n{ "message": ["text should not be empty"] }';
+      return;
+    }
+    out.textContent = '201 Created\n{ "id": 4, "text": "' + text.replace(/"/g, '') + '", "hotovo": false }';
+  }
+  const LAYERS = {
+    mw: 'Middleware: zaloguje požadavek nebo nastaví CORS. Pak pustí dál.',
+    guard: 'Guard: rozhodne, jestli smíš pokračovat. false → 403.',
+    pipe: 'Pipe: převede id na číslo a zkontroluje DTO. Špatný vstup → 400.',
+    int: 'Interceptor: obalí volání — čas, log, úprava odpovědi.',
+  };
+  function layerPick(kind) {
+    const msg = document.getElementById('layer-msg');
+    if (msg) msg.textContent = LAYERS[kind];
+  }
+  const NEST_TODOS = [
+    { id: 1, text: 'Naučit NestJS' },
+    { id: 2, text: 'Připojit TypeORM' },
+    { id: 3, text: 'Uložit do SQLite' },
+    { id: 4, text: 'Vypnout synchronize' },
+  ];
+  function nestPage(page) {
+    const limit = 2;
+    const data = NEST_TODOS.slice((page - 1) * limit, page * limit);
+    const out = document.getElementById('nest-page-out');
+    if (out) out.textContent = JSON.stringify({ page, skip: (page - 1) * limit, take: limit, data }, null, 2);
+  }
+  Object.assign(window, { flowPick, dtoSend, layerPick, nestPage, quiz });
+  document.addEventListener('DOMContentLoaded', () => nestPage(1));
+</script>
+</body>
+</html>

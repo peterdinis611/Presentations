@@ -1,0 +1,20 @@
+{
+  "name": "nosql-lab",
+  "version": "1.0.0",
+  "description": "NoSQL laboratoř z přednášky — MongoDB API a Redis",
+  "scripts": {
+    "start": "node mongo-demo.js",
+    "redis": "node redis-demo.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mongodb": "^7.9.0",
+    "mongodb-memory-server": "^10.1.4",
+    "redis": "^4.7.0"
+  },
+  "overrides": {
+    "mongodb": "^7.9.0"
+  }
+}

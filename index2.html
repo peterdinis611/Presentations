@@ -1,0 +1,4424 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React, TypeScript, styly, Redux — moderní frontend</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+  <link id="reveal-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" />
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('presentation-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --c-bg:      #0c0c10;
+      --c-surface: #16161c;
+      --c-border:  #2a2a32;
+      --c-text:    #f0f0f4;
+      --c-muted:   #9ca3af;
+      --c-react:   #22d3ee;
+      --c-sc:      #e879f9;
+      --c-hist:    #a78bfa;
+      --c-redux:   #fb7185;
+      --c-ts:      #3178c6;
+      --c-js:      #eab308;
+      --c-acc:     #38bdf8;
+      --c-green:   #4ade80;
+      --c-danger:  #f87171;
+      --c-preview-bg: #ffffff;
+      --c-preview-text: #0f172a;
+      --c-preview-muted: #64748b;
+      --c-preview-border: #cbd5e1;
+      --c-preview-chrome: #1c1c28;
+      --c-preview-scene: #e8ecf4;
+      --c-preview-item: #f1f5f9;
+      --c-preview-item-hover: #e0f2fe;
+      --c-preview-btn: #0891b2;
+      --c-preview-btn-hover: #0e7490;
+      --c-preview-btn-text: #ffffff;
+      --c-progress-track: #e2e8f0;
+      --c-code-bg: #0d0f16;
+      --c-overlay: rgba(22,22,28,.92);
+      --c-inline-code-bg: rgba(255,255,255,.09);
+      --c-shadow: rgba(0,0,0,.45);
+      --c-tag-tint: rgba(255,255,255,.06);
+      --c-hover-border: rgba(255,255,255,.18);
+      --c-progress-track-bar: rgba(255,255,255,.08);
+      --c-success-bg: rgba(74,222,128,.12);
+      --c-success-border: rgba(74,222,128,.45);
+      --c-danger-bg: rgba(248,113,113,.1);
+      --c-qopt-hover: rgba(56,189,248,.08);
+      --grad-title: #0f1a1f;
+      --grad-react: #001a22;
+      --grad-style: #150a18;
+      --grad-hist:  #120a1a;
+      --grad-vite:  #12100a;
+      --grad-redux: #1a0a10;
+      --grad-ts:    #0a1220;
+      --c-preview-page-start: #1e3a5f;
+      --c-preview-page-end: #0f172a;
+      --r: 10px;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --c-bg: #eef1f8;
+      --c-surface: #ffffff;
+      --c-border: #d4dae6;
+      --c-text: #0f172a;
+      --c-muted: #64748b;
+      --c-react: #0891b2;
+      --c-sc: #a21caf;
+      --c-hist: #7c3aed;
+      --c-redux: #e11d48;
+      --c-ts: #2563eb;
+      --c-js: #a16207;
+      --c-acc: #0284c7;
+      --c-green: #15803d;
+      --c-danger: #dc2626;
+      --c-preview-bg: #ffffff;
+      --c-preview-text: #0f172a;
+      --c-preview-muted: #475569;
+      --c-preview-border: #cbd5e1;
+      --c-preview-chrome: #e8eaed;
+      --c-preview-scene: #f0f4f8;
+      --c-preview-item: #f1f5f9;
+      --c-preview-item-hover: #e0f2fe;
+      --c-preview-btn: #2563eb;
+      --c-preview-btn-hover: #1d4ed8;
+      --c-preview-btn-text: #ffffff;
+      --c-progress-track: #e2e8f0;
+      --c-code-bg: #f1f5f9;
+      --c-overlay: rgba(255,255,255,.94);
+      --c-inline-code-bg: rgba(15,23,42,.06);
+      --c-shadow: rgba(15,23,42,.12);
+      --c-tag-tint: rgba(15,23,42,.06);
+      --c-hover-border: rgba(15,23,42,.15);
+      --c-progress-track-bar: rgba(15,23,42,.08);
+      --c-success-bg: #f0fdf4;
+      --c-success-border: #86efac;
+      --c-danger-bg: #fef2f2;
+      --c-qopt-hover: rgba(2,132,199,.08);
+      --grad-title: #dbeafe;
+      --grad-react: #ecfeff;
+      --grad-style: #fdf4ff;
+      --grad-hist:  #f5f3ff;
+      --grad-vite:  #fefce8;
+      --grad-redux: #fff1f2;
+      --grad-ts:    #eff6ff;
+      --c-preview-page-start: #e0f2fe;
+      --c-preview-page-end: #f8fafc;
+    }
+
+    .reveal-viewport { background: var(--c-bg); }
+    [data-theme="light"] .reveal .slides section,
+    [data-theme="light"] .reveal .slides section.present {
+      background: transparent !important;
+      color: var(--c-text) !important;
+    }
+    [data-theme="light"] .reveal .slides section h1,
+    [data-theme="light"] .reveal .slides section h2,
+    [data-theme="light"] .reveal .slides section h3,
+    [data-theme="light"] .reveal .slides section h4,
+    [data-theme="light"] .reveal .slides section p,
+    [data-theme="light"] .reveal .slides section li {
+      color: inherit;
+      text-shadow: none !important;
+    }
+    [data-theme="light"] .reveal .controls { color: var(--c-muted); }
+    .reveal { font-family: 'Inter', system-ui, sans-serif; color: var(--c-text); }
+    .reveal h1,.reveal h2,.reveal h3,.reveal h4 {
+      font-family:'Inter',system-ui,sans-serif; text-transform:none;
+      letter-spacing:-0.025em; color:var(--c-text); text-shadow:none;
+    }
+    .reveal h1 { font-size:clamp(2rem,5vw,3rem); font-weight:800; }
+    .reveal h2 { font-size:clamp(1.35rem,3.2vw,2rem); font-weight:700; }
+    .reveal h3 { font-size:clamp(1.05rem,2.4vw,1.45rem); font-weight:600; }
+    .reveal p,.reveal li { font-size:clamp(0.88rem,1.8vw,1.05rem); line-height:1.65; }
+    .reveal .slides { text-align:left; }
+    .reveal .slides > section {
+      text-align:left; padding:48px 36px 52px 36px !important;
+      box-sizing:border-box; height:100%; overflow-x:hidden; overflow-y:auto;
+      display:flex !important; flex-direction:column;
+      justify-content:flex-start !important; align-items:stretch !important;
+      top:0 !important; min-height:0;
+    }
+    .reveal .slides > section.slide-center,
+    .reveal .slides > section.title-slide {
+      text-align:center; justify-content:center !important;
+      align-items:center !important; overflow-y:hidden;
+    }
+    .reveal .slides > section:not(.slide-center):not(.title-slide) h2 {
+      margin:0 0 8px; line-height:1.25; flex-shrink:0;
+    }
+    .reveal .slides > section:not(.slide-center):not(.title-slide) h3 {
+      margin:0 0 6px; flex-shrink:0;
+    }
+    .reveal .slides > section .badge,
+    .reveal .slides > section .div-react,
+    .reveal .slides > section .div-sc,
+    .reveal .slides > section .div-hist,
+    .reveal .slides > section .div-redux,
+    .reveal .slides > section .div-ts,
+    .reveal .slides > section .div-acc,
+    .reveal .slides > section .div-js { flex-shrink:0; }
+    .reveal .slides > section .slabel { top:14px; right:24px; z-index:2; }
+    .chapter-slide .chap-num { pointer-events:none; z-index:0; }
+    .reveal .progress { height:3px; background:var(--c-progress-track-bar); }
+    .reveal .progress span { background:var(--c-react); }
+
+    .reveal .slides section .fragment {
+      opacity: 0; transition: opacity 0.2s ease; transform: none !important;
+    }
+    .reveal .slides section .fragment.visible {
+      opacity: 1; transform: none !important;
+    }
+
+    .reveal .controls { color:var(--c-muted); }
+    .reveal .controls button { color:var(--c-muted); }
+    .reveal .slide-number {
+      font-family:'JetBrains Mono',monospace; font-size:.65rem; color:var(--c-muted);
+      background:var(--c-overlay); padding:5px 12px; border-radius:100px;
+      border:1px solid var(--c-border); bottom:16px; right:20px;
+    }
+    .reveal .slide-number a { color:var(--c-muted); }
+
+    .theme-toggle {
+      position:fixed; top:16px; left:20px; z-index:201;
+      display:inline-flex; align-items:center; justify-content:center;
+      width:38px; height:34px; padding:0; border-radius:100px;
+      font-size:1.05rem; line-height:1;
+      color:var(--c-muted); background:var(--c-overlay);
+      border:1px solid var(--c-border); cursor:pointer;
+      transition:color .15s, border-color .15s, background .15s;
+    }
+    .theme-toggle:hover { color:var(--c-text); border-color:var(--c-acc); }
+
+    .nav-start {
+      position:fixed; top:58px; left:20px; z-index:200;
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 14px; border-radius:100px;
+      font-family:'Inter',sans-serif; font-size:.78rem; font-weight:500;
+      color:var(--c-muted); background:var(--c-overlay);
+      border:1px solid var(--c-border); cursor:pointer;
+      opacity:0; pointer-events:none;
+      transition:opacity .2s, color .15s, border-color .15s;
+    }
+    .nav-start.visible { opacity:1; pointer-events:auto; }
+    .nav-start:hover { color:var(--c-text); border-color:var(--c-acc); }
+
+    .nav-hint kbd {
+      background:var(--c-border); padding:2px 7px; border-radius:4px;
+      font-family:'JetBrains Mono',monospace; font-size:.72rem;
+    }
+
+    .title-slide { background:radial-gradient(ellipse at 60% 40%, var(--grad-title) 0%, var(--c-bg) 72%); }
+    .react-bg  { background:radial-gradient(ellipse at 30% 60%, var(--grad-react) 0%, var(--c-bg) 70%); }
+    .style-bg  { background:radial-gradient(ellipse at 40% 50%, var(--grad-style) 0%, var(--c-bg) 70%); }
+    .hist-bg   { background:radial-gradient(ellipse at 55% 40%, var(--grad-hist) 0%, var(--c-bg) 70%); }
+    .vite-bg   { background:radial-gradient(ellipse at 55% 45%, var(--grad-vite) 0%, var(--c-bg) 70%); }
+    .redux-bg  { background:radial-gradient(ellipse at 50% 70%, var(--grad-redux) 0%, var(--c-bg) 70%); }
+    .ts-bg     { background:radial-gradient(ellipse at 45% 55%, var(--grad-ts) 0%, var(--c-bg) 70%); }
+
+    .badge { display:inline-block; padding:4px 14px; border-radius:100px;
+      font-size:0.68rem; font-weight:600; font-family:'JetBrains Mono',monospace;
+      letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px; }
+    .b-react { background:color-mix(in srgb, var(--c-react) 16%, transparent); color:var(--c-react); border:1px solid color-mix(in srgb, var(--c-react) 35%, transparent); }
+    .b-sc    { background:color-mix(in srgb, var(--c-sc) 16%, transparent); color:var(--c-sc); border:1px solid color-mix(in srgb, var(--c-sc) 35%, transparent); }
+    .b-hist  { background:color-mix(in srgb, var(--c-hist) 16%, transparent); color:var(--c-hist); border:1px solid color-mix(in srgb, var(--c-hist) 35%, transparent); }
+    .b-redux { background:color-mix(in srgb, var(--c-redux) 16%, transparent); color:var(--c-redux); border:1px solid color-mix(in srgb, var(--c-redux) 35%, transparent); }
+    .b-ts    { background:color-mix(in srgb, var(--c-ts) 16%, transparent); color:var(--c-ts); border:1px solid color-mix(in srgb, var(--c-ts) 35%, transparent); }
+    .b-js    { background:color-mix(in srgb, var(--c-js) 18%, transparent); color:var(--c-js); border:1px solid color-mix(in srgb, var(--c-js) 35%, transparent); }
+    .b-tip   { background:color-mix(in srgb, var(--c-acc) 14%, transparent); color:var(--c-acc); border:1px solid color-mix(in srgb, var(--c-acc) 30%, transparent); }
+    .b-quiz  { background:color-mix(in srgb, var(--c-green) 18%, transparent); color:var(--c-green); border:1px solid color-mix(in srgb, var(--c-green) 35%, transparent); }
+
+    .card { background:var(--c-surface); border:1px solid var(--c-border);
+      border-radius:var(--r); padding:16px 20px; margin:8px 0; text-align:left; }
+    .card h4 { margin:0 0 5px; font-size:.95rem; }
+    .card p,.card li { font-size:.83rem; margin:3px 0; }
+    .card-react { border-left:3px solid var(--c-react); }
+    .card-sc    { border-left:3px solid var(--c-sc); }
+    .card-hist  { border-left:3px solid var(--c-hist); }
+    .card-redux { border-left:3px solid var(--c-redux); }
+    .card-ts    { border-left:3px solid var(--c-ts); }
+    .card-js    { border-left:3px solid var(--c-js); }
+    .card-tip   { border-left:3px solid var(--c-acc); }
+    .card-ok    { border-left:3px solid var(--c-green); }
+
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; align-items:start; }
+    .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:8px; align-items:start; }
+    @media (max-width:900px) {
+      .g2, .g3, .import-grid { grid-template-columns:1fr; }
+    }
+
+    .div-react { width:44px; height:3px; border-radius:3px; background:var(--c-react); margin:10px 0; }
+    .div-sc    { width:44px; height:3px; border-radius:3px; background:var(--c-sc);    margin:10px 0; }
+    .div-hist  { width:44px; height:3px; border-radius:3px; background:var(--c-hist);  margin:10px 0; }
+    .div-redux { width:44px; height:3px; border-radius:3px; background:var(--c-redux); margin:10px 0; }
+    .div-ts    { width:44px; height:3px; border-radius:3px; background:var(--c-ts);    margin:10px 0; }
+    .div-acc   { width:44px; height:3px; border-radius:3px; background:var(--c-acc);   margin:10px 0; }
+
+    .reveal pre { background:var(--c-code-bg); border:1px solid var(--c-border);
+      border-radius:var(--r); box-shadow:0 4px 24px rgba(0,0,0,.5);
+      font-size:.72rem; width:100%; margin:6px 0;
+      max-height:min(42vh, 320px); overflow-y:auto; flex-shrink:1; min-height:0; }
+    .reveal pre code { font-family:'JetBrains Mono',monospace; padding:10px 14px; line-height:1.5; }
+    .card pre {
+      max-height:min(18vh, 140px); overflow-y:auto; margin:8px 0 0 !important;
+      font-size:.68rem !important; box-shadow:none;
+    }
+    .card pre code { padding:8px 10px !important; font-size:.68rem !important; }
+    .reveal code { font-family:'JetBrains Mono',monospace; font-size:.85em; }
+    .reveal p code,.reveal li code { background:var(--c-inline-code-bg);
+      padding:2px 7px; border-radius:4px; color:var(--c-acc); }
+
+    .hl-react { color:var(--c-react); font-weight:700; }
+    .hl-sc    { color:var(--c-sc);    font-weight:700; }
+    .hl-hist  { color:var(--c-hist);  font-weight:700; }
+    .hl-redux { color:var(--c-redux); font-weight:700; }
+    .hl-ts    { color:var(--c-ts);    font-weight:700; }
+    .hl-js    { color:var(--c-js);    font-weight:700; }
+    .hl-acc   { color:var(--c-acc);   font-weight:700; }
+    .hl-grn   { color:var(--c-green); font-weight:700; }
+
+    .slabel { position:absolute; top:16px; right:20px;
+      font-family:'JetBrains Mono',monospace; font-size:.62rem;
+      color:var(--c-muted); letter-spacing:.1em; text-transform:uppercase; }
+
+    .timeline {
+      display:flex; flex-direction:column; gap:11px; text-align:left;
+      flex:1; min-height:0; max-height:min(52vh,400px);
+      overflow-y:auto; padding-right:4px;
+    }
+    .slide-center .timeline,
+    .title-slide .timeline { max-height:none; flex:none; overflow:visible; }
+    .tl-item { display:flex; align-items:flex-start; gap:12px; }
+    .tl-dot { flex-shrink:0; width:30px; height:30px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:.82rem; }
+    .td-react { background:color-mix(in srgb, var(--c-react) 22%, transparent); color:var(--c-react); }
+    .td-sc    { background:color-mix(in srgb, var(--c-sc) 22%, transparent); color:var(--c-sc); }
+    .td-hist  { background:color-mix(in srgb, var(--c-hist) 22%, transparent); color:var(--c-hist); }
+    .td-redux { background:color-mix(in srgb, var(--c-redux) 22%, transparent); color:var(--c-redux); }
+    .td-vite  { background:color-mix(in srgb, var(--c-js) 22%, transparent); color:var(--c-js); }
+    .td-acc   { background:color-mix(in srgb, var(--c-acc) 20%, transparent); color:var(--c-acc); }
+    .tl-body strong { font-size:.92rem; }
+    .tl-body p { font-size:.78rem; color:var(--c-muted); margin:2px 0 0; }
+
+    .stack { display:flex; gap:14px; margin-top:14px; }
+    .sp { flex:1; text-align:center; padding:16px 12px; border-radius:var(--r); }
+    .sp-react { background:color-mix(in srgb, var(--c-react) 8%, transparent); border:1px solid color-mix(in srgb, var(--c-react) 28%, transparent); }
+    .sp-sc    { background:color-mix(in srgb, var(--c-sc) 8%, transparent); border:1px solid color-mix(in srgb, var(--c-sc) 28%, transparent); }
+    .sp-redux { background:color-mix(in srgb, var(--c-redux) 8%, transparent); border:1px solid color-mix(in srgb, var(--c-redux) 28%, transparent); }
+    .sp .icon { font-size:2.2rem; }
+    .sp h4 { margin:7px 0 3px; font-size:.92rem; }
+    .sp p  { font-size:.75rem; color:var(--c-muted); margin:0; }
+
+    .flow { font-family:'JetBrains Mono',monospace; font-size:.82rem;
+      background:var(--c-code-bg); border:1px solid var(--c-border);
+      border-radius:var(--r); padding:16px 20px; text-align:left;
+      line-height:1.7; margin:12px 0; flex-shrink:0;
+      max-height:min(22vh,180px); overflow-y:auto; }
+    .fr { color:var(--c-react); } .fs { color:var(--c-sc); }
+    .fx { color:var(--c-redux); } .fh { color:var(--c-hist); } .fj { color:var(--c-js); }
+
+    section.react-bg:not(.slide-center) h2,
+    section.style-bg:not(.slide-center) h2 { margin-bottom:4px; }
+    section.react-bg .div-react,
+    section.style-bg .div-sc { margin:6px 0 10px; }
+    section.style-bg .demo-row { max-height:min(56vh,440px); }
+    section.style-bg .demo-code-col pre,
+    section.style-bg .demo-stack > pre { max-height:min(26vh,200px) !important; }
+
+    .program-slide { text-align:left; }
+    .program-intro {
+      font-size:.88rem; color:var(--c-muted); margin:0 0 14px;
+      padding:8px 14px; background:color-mix(in srgb, var(--c-acc) 8%, transparent);
+      border-radius:var(--r); border:1px solid color-mix(in srgb, var(--c-acc) 20%, transparent);
+    }
+    .program-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:900px) { .program-grid { grid-template-columns:1fr; } }
+    .program-card {
+      background:var(--c-surface); border:1px solid var(--c-border);
+      border-radius:var(--r); padding:14px 16px;
+      display:flex; gap:12px; align-items:flex-start;
+    }
+    .program-card:hover { border-color:var(--c-hover-border); }
+    .program-card.pc-wide { grid-column:1 / -1; }
+    .program-num {
+      flex-shrink:0; width:36px; height:36px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'JetBrains Mono',monospace; font-weight:800; font-size:.8rem;
+    }
+    .pn-vite  { background:color-mix(in srgb, var(--c-js) 18%, transparent); color:var(--c-js); }
+    .pn-react { background:color-mix(in srgb, var(--c-react) 18%, transparent); color:var(--c-react); }
+    .pn-hist  { background:color-mix(in srgb, var(--c-hist) 18%, transparent); color:var(--c-hist); }
+    .pn-sc    { background:color-mix(in srgb, var(--c-sc) 18%, transparent); color:var(--c-sc); }
+    .pn-redux { background:color-mix(in srgb, var(--c-redux) 18%, transparent); color:var(--c-redux); }
+    .pn-ts    { background:color-mix(in srgb, var(--c-ts) 18%, transparent); color:var(--c-ts); }
+    .pn-acc   { background:color-mix(in srgb, var(--c-acc) 18%, transparent); color:var(--c-acc); }
+    .program-body h4 { margin:0 0 4px; font-size:.92rem; }
+    .program-body p { margin:0; font-size:.78rem; color:var(--c-muted); line-height:1.45; }
+    .program-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+    .program-tag {
+      font-size:.62rem; padding:2px 8px; border-radius:100px;
+      background:var(--c-tag-tint); color:var(--c-muted);
+      font-family:'JetBrains Mono',monospace;
+    }
+
+    .css-pair {
+      display:grid; grid-template-columns:1fr 1fr; gap:10px;
+      align-items:stretch; min-width:0; width:100%;
+    }
+    .demo-stack > .css-pair { width:100%; }
+    .css-pair-block {
+      display:flex; flex-direction:column; min-width:0;
+      background:var(--c-code-bg); border:1px solid var(--c-border);
+      border-radius:var(--r); overflow:hidden;
+    }
+    .css-pair-label {
+      font-size:.65rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:.06em; margin:0; padding:7px 11px;
+      border-bottom:1px solid var(--c-border); flex-shrink:0;
+    }
+    .css-pair-label.lbl-js {
+      color:var(--c-js);
+      background:color-mix(in srgb, var(--c-js) 12%, transparent);
+    }
+    .css-pair-label.lbl-css {
+      color:var(--c-sc);
+      background:color-mix(in srgb, var(--c-sc) 12%, transparent);
+    }
+    .css-pair-label.lbl-html {
+      color:var(--c-react);
+      background:color-mix(in srgb, var(--c-react) 12%, transparent);
+    }
+    .css-pair pre {
+      margin:0 !important; flex:1; min-height:0;
+      max-height:min(40vh,300px); overflow-y:auto;
+      border:none !important; border-radius:0 !important;
+      box-shadow:none !important; font-size:.74rem;
+    }
+    .css-pair pre code { font-size:.71rem !important; line-height:1.45 !important; padding:10px 12px !important; }
+
+    .demo-row {
+      display:grid; grid-template-columns:minmax(0,1.15fr) minmax(280px,0.85fr);
+      gap:14px; align-items:stretch; margin-top:4px;
+      flex:1; min-height:0; max-height:min(52vh,400px);
+    }
+    .demo-stack {
+      display:flex; flex-direction:column; gap:10px;
+      margin-top:4px; flex:1; min-height:0; max-height:min(52vh,400px);
+    }
+    .demo-code-col {
+      display:flex; flex-direction:column; gap:8px;
+      min-width:0; min-height:0; overflow:hidden;
+    }
+    .demo-code-col pre,
+    .demo-stack > pre {
+      flex:1 1 0; min-height:0; max-height:min(24vh,175px) !important;
+      margin:0 !important;
+    }
+    .demo-row > pre {
+      margin:0 !important; max-height:100% !important;
+      min-height:0; height:auto;
+    }
+    .demo-row > .css-pair {
+      min-width:0; min-height:0; align-self:stretch;
+    }
+    .demo-row > .css-pair .css-pair pre {
+      max-height:min(36vh,260px) !important;
+    }
+    .demo-foot { margin-top:8px !important; flex-shrink:0; }
+    .demo-foot .card { padding:10px 14px; }
+    .demo-foot .card p { font-size:.78rem; }
+    section:has(.demo-row + .g2) .demo-row,
+    section:has(.demo-row + .checklist) .demo-row {
+      max-height:min(46vh,340px);
+    }
+
+    .demo-compare {
+      display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px;
+      flex:1; min-height:0; max-height:min(54vh,420px);
+    }
+    .compare-col {
+      background:var(--c-surface); border:1px solid var(--c-border);
+      border-radius:var(--r); overflow:hidden; min-width:0;
+    }
+    .compare-col.bad { border-color:color-mix(in srgb, var(--c-danger) 40%, var(--c-border)); }
+    .compare-col.good { border-color:color-mix(in srgb, var(--c-green) 40%, var(--c-border)); }
+    .compare-head {
+      padding:8px 12px; font-size:.68rem; font-weight:700;
+      text-transform:uppercase; letter-spacing:.06em;
+      border-bottom:1px solid var(--c-border);
+    }
+    .compare-head.bad { color:var(--c-danger); background:color-mix(in srgb, var(--c-danger) 12%, transparent); }
+    .compare-head.good { color:var(--c-green); background:color-mix(in srgb, var(--c-green) 12%, transparent); }
+    .compare-col pre { margin:0 !important; max-height:min(36vh,280px); overflow-y:auto;
+      border:none !important; border-radius:0 !important; box-shadow:none !important; font-size:.7rem; }
+    .react-pair {
+      display:grid; grid-template-columns:1fr 1fr; gap:10px; min-width:0;
+      flex:1; min-height:0; max-height:min(54vh,420px);
+    }
+    .react-pair-block {
+      background:var(--c-code-bg, #0d0f16); border:1px solid var(--c-border);
+      border-radius:var(--r); overflow:hidden;
+    }
+    .react-pair-label {
+      font-size:.65rem; font-weight:700; text-transform:uppercase;
+      padding:7px 11px; border-bottom:1px solid var(--c-border); margin:0;
+    }
+    .react-pair-label.lbl-old { color:var(--c-hist); background:color-mix(in srgb, var(--c-hist) 12%, transparent); }
+    .react-pair-label.lbl-new { color:var(--c-react); background:color-mix(in srgb, var(--c-react) 12%, transparent); }
+    .react-pair-label.lbl-bez { color:var(--c-danger); background:color-mix(in srgb, var(--c-danger) 12%, transparent); }
+    .react-pair-label.lbl-s { color:var(--c-green); background:color-mix(in srgb, var(--c-green) 10%, transparent); }
+    .react-pair pre { margin:0 !important; border:none !important; box-shadow:none !important;
+      max-height:min(38vh,300px); overflow-y:auto; font-size:.7rem; }
+    .preview-box style { display:none !important; }
+    .demo-row .preview-box {
+      max-height:100%; min-height:0; height:100%;
+      display:flex; flex-direction:column; overflow:hidden;
+    }
+    .demo-row .preview-box > :not(.preview-bar):not(style) {
+      flex:1; display:flex; flex-direction:column;
+      min-height:120px; overflow-y:auto;
+    }
+    .demo-row .style-live {
+      flex:1; padding:16px; line-height:1.55;
+    }
+    .style-live {
+      background:var(--c-preview-bg, #fff); padding:16px; color:var(--c-preview-text, #111);
+      font-size:.9rem; border-radius:0;
+    }
+    .style-live .demo-btn {
+      padding:8px 16px; border:none; border-radius:8px;
+      background:var(--c-preview-btn, #2563eb); color:#fff; font-weight:600; cursor:pointer;
+    }
+    .style-live .demo-input {
+      padding:8px 12px; border:1px solid var(--c-preview-border); border-radius:8px;
+      width:100%; box-sizing:border-box; font-size:.85rem;
+      background:var(--c-preview-bg); color:var(--c-preview-text);
+    }
+    .hist-timeline { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+    .hist-era {
+      display:flex; gap:12px; align-items:flex-start; padding:10px 12px;
+      background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r);
+    }
+    .hist-era-year {
+      flex-shrink:0; font-family:'JetBrains Mono',monospace; font-size:.72rem;
+      font-weight:700; color:var(--c-hist); min-width:52px;
+    }
+
+    .preview-box { background:var(--c-preview-bg); border-radius:var(--r); overflow:hidden;
+      border:1px solid var(--c-border); display:flex; flex-direction:column; }
+    .preview-bar {
+      background:var(--c-preview-chrome); padding:6px 12px;
+      display:flex; align-items:center; gap:8px; flex-shrink:0;
+    }
+    .pb-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+    .pb-dot.dot-red { background:#f87171; }
+    .pb-dot.dot-js { background:var(--c-js); }
+    .pb-dot.dot-green { background:var(--c-green); }
+    .pb-url {
+      flex:1; background:var(--c-code-bg); border-radius:4px; padding:2px 9px;
+      font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--c-muted);
+    }
+
+    section:has(.todo-demo-scene) > .preview-box {
+      flex:1; min-height:0; max-height:min(46vh,360px);
+    }
+    .todo-demo-scene {
+      background:var(--c-preview-scene); padding:20px; min-height:200px;
+      max-height:100%; overflow-y:auto; box-sizing:border-box;
+    }
+    .todo-demo-paper {
+      background:var(--c-preview-bg); border-radius:12px; padding:20px; max-width:360px; margin:0 auto;
+      box-shadow:0 4px 20px var(--c-shadow); font-family:'Inter',system-ui,sans-serif; color:var(--c-preview-text);
+    }
+    .todo-demo-paper h3 { margin:0 0 14px; font-size:1.15rem; color:var(--c-preview-btn); }
+    .todo-demo-form { display:flex; gap:8px; margin-bottom:14px; }
+    .todo-demo-form input {
+      flex:1; padding:9px 12px; border:1px solid var(--c-preview-border);
+      border-radius:8px; font-size:.85rem; background:var(--c-preview-bg); color:var(--c-preview-text);
+    }
+    .todo-demo-form button {
+      padding:9px 16px; background:var(--c-preview-btn); color:var(--c-preview-btn-text); border:none;
+      border-radius:8px; font-weight:600; cursor:pointer; font-size:.85rem;
+    }
+    .todo-demo-form button:hover { background:var(--c-preview-btn-hover); }
+    .todo-demo-list { list-style:none; padding:0; margin:0; }
+    .todo-demo-list li {
+      display:flex; align-items:center; gap:10px; padding:10px 12px;
+      border-radius:8px; cursor:pointer; margin-bottom:6px; font-size:.88rem;
+      background:var(--c-preview-item); color:var(--c-preview-text);
+      transition:background .15s;
+    }
+    .todo-demo-list li:hover { background:var(--c-preview-item-hover); }
+    .todo-demo-list li.hotovo { opacity:.65; text-decoration:line-through; }
+    .todo-demo-empty { color:var(--c-preview-muted); font-size:.84rem; margin:0; }
+
+    .code-notes { text-align:left; margin-top:10px; }
+    .code-notes li { font-size:.8rem; color:var(--c-muted); padding:3px 0; line-height:1.5; }
+    .code-notes strong { color:var(--c-text); font-weight:600; }
+    .code-notes code { font-size:.78rem; }
+    .redux-steps-list {
+      flex:1; min-height:0; max-height:min(50vh,380px);
+      overflow-y:auto; margin-top:4px; padding-right:4px;
+    }
+    .redux-step {
+      display:flex; gap:10px; align-items:flex-start; margin:6px 0;
+      padding:8px 10px; border-radius:8px; border:1px solid transparent;
+      transition:opacity .2s, border-color .2s, background .2s;
+    }
+    .redux-step-num {
+      flex-shrink:0; width:24px; height:24px; border-radius:50%;
+      background:color-mix(in srgb, var(--c-redux) 25%, transparent); color:var(--c-redux);
+      font-size:.75rem; font-weight:800; display:flex; align-items:center; justify-content:center;
+    }
+
+    .qopts { display:flex; flex-direction:column; gap:9px; margin-top:12px; }
+    .qopt { padding:11px 17px; border-radius:var(--r);
+      border:1px solid var(--c-border); background:var(--c-surface);
+      cursor:pointer; font-family:'Inter',sans-serif; font-size:.9rem;
+      color:var(--c-text); transition:border-color .15s,background .15s; text-align:left; }
+    .qopt:hover { border-color:var(--c-acc); background:var(--c-qopt-hover); }
+    .qopt.ok   { border-color:var(--c-green); background:var(--c-success-bg); color:var(--c-green); }
+    .qopt.nope { border-color:var(--c-danger); background:var(--c-danger-bg); color:var(--c-danger); }
+    .qfb { margin-top:9px; font-size:.84rem; min-height:1.4em; }
+
+    .checklist { list-style:none; padding:0; text-align:left; }
+    .checklist li { padding:4px 0; font-size:.85rem; display:flex; align-items:center; gap:8px; }
+    .checklist li::before { content:"✓"; color:var(--c-green); font-weight:700; }
+
+
+    .btn-primary, .react-demo-btn {
+      padding:8px 16px; border:none; border-radius:8px;
+      background:var(--c-preview-btn); color:var(--c-preview-btn-text); font-weight:600; cursor:pointer; font-size:.85rem;
+    }
+    .btn-primary:hover, .react-demo-btn:hover { background:var(--c-preview-btn-hover); }
+    .react-demo-btn.secondary { background:var(--c-preview-muted); margin-left:8px; }
+    .react-demo-btn.secondary:hover { filter:brightness(0.9); }
+    .react-demo-card {
+      background:var(--c-preview-bg); border:1px solid var(--c-preview-border); border-radius:10px;
+      padding:14px 16px; max-width:280px; box-shadow:0 2px 8px var(--c-shadow);
+    }
+    .react-demo-card h4 { margin:0 0 6px; font-size:1rem; color:var(--c-preview-text); }
+    .react-demo-card p { margin:0; font-size:.85rem; color:var(--c-preview-muted); }
+    .react-demo-title { margin:0 0 4px; font-size:1.35rem; color:var(--c-preview-text); }
+    .react-demo-muted { margin:0; color:var(--c-preview-muted); font-size:.9rem; }
+    .react-demo-counter { font-size:1rem; margin-bottom:10px; color:var(--c-preview-text); }
+    .react-demo-list { list-style:none; padding:0; margin:0; }
+    .react-demo-list li { padding:6px 0; font-size:.88rem; border-bottom:1px solid var(--c-preview-border); color:var(--c-preview-text); }
+    .react-demo-loading { color:var(--c-preview-muted); font-style:italic; font-size:.9rem; }
+    .style-demo-card {
+      background:var(--c-preview-bg); border-radius:10px; padding:14px 16px;
+      max-width:100%; border-left:4px solid var(--c-preview-btn);
+      box-shadow:0 2px 10px var(--c-shadow); color:var(--c-preview-text);
+      font-size:.9rem;
+    }
+    .style-demo-card.done { border-left-color:var(--c-green); opacity:.8; }
+    .style-demo-card.done span { text-decoration:line-through; }
+    .mod-item {
+      list-style:none; padding:10px 12px; margin:0 0 8px;
+      border-radius:8px; background:var(--c-preview-item); border-left:4px solid var(--c-preview-btn);
+      color:var(--c-preview-text);
+    }
+    .mod-item.done { border-left-color:var(--c-green); opacity:.75; text-decoration:line-through; }
+    .style-preview-page {
+      background:linear-gradient(160deg, var(--c-preview-page-start), var(--c-preview-page-end));
+      min-height:180px; display:flex; justify-content:center;
+      align-items:flex-start; padding:24px; box-sizing:border-box;
+    }
+    .todo-card {
+      background:var(--c-preview-bg); border-radius:12px; padding:20px;
+      max-width:400px; width:100%; box-shadow:0 4px 20px var(--c-shadow);
+      color:var(--c-preview-text);
+    }
+    .todo-card h2 { margin:0 0 14px; font-size:1.2rem; color:var(--c-preview-btn); }
+    .todo-card p { color:var(--c-preview-muted); }
+    .progress-demo-label { margin:0 0 8px; font-size:.85rem; color:var(--c-preview-muted); }
+    .progress-track {
+      height:10px; border-radius:6px; background:var(--c-progress-track);
+      overflow:hidden; max-width:280px;
+    }
+    .progress-fill {
+      height:100%; background:var(--c-preview-btn); border-radius:6px;
+      transition:width .35s ease;
+    }
+    .style-form-preview {
+      display:flex; gap:8px; margin-top:12px; max-width:320px;
+    }
+    .style-form-preview input {
+      flex:1; padding:8px 12px; border:1px solid var(--c-preview-border);
+      border-radius:8px; font-size:.85rem;
+    }
+    .style-form-preview button {
+      padding:8px 14px; background:var(--c-preview-btn); color:var(--c-preview-btn-text);
+      border:none; border-radius:8px; font-weight:600; cursor:pointer;
+    }
+    .style-form-preview input { background:var(--c-preview-bg); color:var(--c-preview-text); }
+    .style-list-preview { list-style:none; padding:0; margin:12px 0 0; }
+    .style-list-preview li {
+      display:flex; align-items:center; gap:8px; padding:8px 10px;
+      border-radius:8px; background:var(--c-preview-item); margin-bottom:6px; font-size:.85rem;
+      color:var(--c-preview-text);
+    }
+    .tag-pill {
+      display:inline-block; padding:6px 12px; border-radius:8px; font-size:.8rem;
+      border-left:3px solid var(--c-preview-btn); background:var(--c-preview-item);
+      color:var(--c-preview-text);
+    }
+    .tag-pill.tag-ok { border-left-color:var(--c-green); }
+    .tag-pill.tag-err { border-left-color:var(--c-danger); }
+    pre code.no-highlight {
+      display:block; white-space:pre-wrap;
+      font-family:'JetBrains Mono',monospace;
+      background:transparent; padding:0;
+    }
+    .terminal-mock {
+      margin:0; padding:12px 14px; border-radius:8px;
+      background:#1e293b; color:#86efac;
+      font-family:'JetBrains Mono',monospace;
+      font-size:.78rem; line-height:1.55;
+      border:1px solid var(--c-border);
+    }
+    .style-live .flow { color:var(--c-preview-text); background:var(--c-preview-item); border-color:var(--c-preview-border); }
+    .import-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+    .import-card {
+      background:var(--c-surface); border:1px solid var(--c-border);
+      border-radius:var(--r); padding:12px 14px;
+    }
+    .import-card h4 { margin:0 0 6px; font-size:.85rem; color:var(--c-react); }
+    .import-card pre {
+      margin:0 !important; max-height:none !important; font-size:.68rem !important;
+      box-shadow:none !important; border:none !important;
+    }
+    .import-card pre code { padding:8px 10px !important; }
+    .import-tree {
+      font-family:'JetBrains Mono',monospace; font-size:.74rem;
+      line-height:1.7; color:var(--c-preview-text);
+    }
+    .import-tree .it-file { color:var(--c-react); font-weight:600; }
+    .import-tree .it-npm { color:var(--c-js); }
+    .import-tree .it-css { color:var(--c-sc); }
+    .import-tree .it-arrow { color:var(--c-preview-muted); }
+
+    .demo-interactive-hint {
+      font-size:.72rem; color:var(--c-preview-muted); margin:0 0 8px;
+      display:flex; align-items:center; gap:6px;
+    }
+    .demo-btn-row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+    .demo-btn-sm {
+      padding:6px 12px; font-size:.74rem; border-radius:8px;
+      border:1px solid var(--c-preview-border); background:var(--c-preview-item);
+      color:var(--c-preview-text); cursor:pointer; font-weight:600;
+      transition:background .15s, border-color .15s, color .15s;
+    }
+    .demo-btn-sm:hover { border-color:var(--c-preview-btn); }
+    .demo-btn-sm.active {
+      background:var(--c-preview-btn); color:var(--c-preview-btn-text);
+      border-color:var(--c-preview-btn);
+    }
+    .demo-input-inline {
+      width:100%; max-width:220px; padding:8px 12px; margin-bottom:8px;
+      border:1px solid var(--c-preview-border); border-radius:8px;
+      font-size:.85rem; background:var(--c-preview-bg); color:var(--c-preview-text);
+      box-sizing:border-box;
+    }
+    .demo-toast {
+      font-size:.8rem; color:var(--c-green); margin-top:6px; min-height:1.3em;
+      font-weight:500;
+    }
+    .demo-range {
+      width:100%; max-width:280px; margin:6px 0 4px; accent-color:var(--c-preview-btn);
+    }
+    .mod-item { cursor:pointer; user-select:none; transition:opacity .15s, background .15s; }
+    .mod-item:hover { background:var(--c-preview-item-hover); }
+
+    .explain-box {
+      background:color-mix(in srgb, var(--c-acc) 7%, var(--c-surface));
+      border:1px solid color-mix(in srgb, var(--c-acc) 22%, transparent);
+      border-radius:var(--r); padding:10px 14px; margin:6px 0 10px;
+      font-size:.82rem; line-height:1.55; color:var(--c-text); flex-shrink:0;
+    }
+    .explain-box ul { margin:6px 0 0; padding-left:18px; }
+    .explain-box li { font-size:.8rem; margin:3px 0; }
+    .explain-label {
+      font-size:.68rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:.06em; color:var(--c-acc); margin-bottom:4px;
+      font-family:'JetBrains Mono',monospace;
+    }
+    .ts-terminal {
+      margin-top:8px; padding:10px 12px; border-radius:8px;
+      background:var(--c-code-bg); border:1px solid var(--c-border);
+      font-family:'JetBrains Mono',monospace; font-size:.68rem;
+      line-height:1.6; max-height:120px; overflow-y:auto; white-space:pre-wrap;
+    }
+    .ts-terminal .ok { color:var(--c-green); }
+    .ts-terminal .err { color:var(--c-danger); }
+    .ts-type-pill {
+      display:inline-block; padding:2px 8px; border-radius:4px;
+      font-family:'JetBrains Mono',monospace; font-size:.72rem;
+      background:color-mix(in srgb, var(--c-ts) 18%, transparent); color:var(--c-ts);
+    }
+    .example-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+    @media (max-width:900px) { .example-grid { grid-template-columns:1fr; } }
+    .example-card {
+      background:var(--c-surface); border:1px solid var(--c-border);
+      border-radius:var(--r); padding:12px 14px;
+    }
+    .example-card h4 { margin:0 0 6px; font-size:.85rem; color:var(--c-ts); }
+    .example-card pre { margin:0 !important; max-height:min(14vh,110px) !important; font-size:.65rem !important; }
+    section.ts-bg:not(.slide-center) h2 { margin-bottom:4px; }
+    section.ts-bg .div-ts { margin:6px 0 10px; }
+    .style-demo-card { cursor:pointer; user-select:none; transition:opacity .15s; }
+    .style-demo-card:hover { filter:brightness(0.98); }
+    .redux-flow-steps { display:flex; flex-direction:column; gap:8px; }
+    .redux-flow-step {
+      padding:10px 12px; border-radius:8px; border:1px solid var(--c-border);
+      background:var(--c-surface); font-size:.8rem; opacity:.45;
+      transition:opacity .2s, border-color .2s, transform .2s;
+    }
+    .redux-flow-step.active {
+      opacity:1; border-color:var(--c-redux);
+      box-shadow:0 0 0 1px color-mix(in srgb, var(--c-redux) 30%, transparent);
+      transform:translateX(4px);
+    }
+    .redux-step.krok-active {
+      border-color:var(--c-redux);
+      background:color-mix(in srgb, var(--c-redux) 8%, var(--c-surface));
+    }
+    .redux-mini-store {
+      margin:10px 0 0; padding:10px; border-radius:8px;
+      background:var(--c-code-bg); border:1px solid var(--c-border);
+      font-family:'JetBrains Mono',monospace; font-size:.7rem;
+      color:var(--c-text); max-height:80px; overflow:auto;
+    }
+    .redux-mini-list { list-style:none; padding:0; margin:8px 0 0; }
+    .redux-mini-list li {
+      padding:8px 10px; border-radius:6px; background:var(--c-preview-item);
+      margin-bottom:4px; font-size:.82rem; cursor:pointer; color:var(--c-preview-text);
+    }
+    .redux-mini-list li.hotovo { opacity:.65; text-decoration:line-through; }
+    .redux-mini-form { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+    .redux-mini-form input {
+      flex:1; min-width:100px; padding:7px 10px; border-radius:8px;
+      border:1px solid var(--c-preview-border); font-size:.82rem;
+    }
+    .style-list-preview li.done { opacity:.7; text-decoration:line-through; }
+
+    .chap-num {
+      font-size:7rem; font-weight:800; opacity:.05;
+      position:absolute; bottom:5px; right:20px;
+      font-family:'JetBrains Mono',monospace;
+      pointer-events:none; z-index:0;
+    }
+    .reveal .slides > section > :not(.chap-num):not(.slabel) {
+      position:relative; z-index:1;
+    }
+
+    .slide-dense .react-pair { max-height:min(50vh,380px); }
+    .slide-dense .card { flex-shrink:0; }
+
+    /* ── Doplňkové štýly (prvky bez vlastných pravidiel) ── */
+    .div-js {
+      width:44px; height:3px; border-radius:3px;
+      background:var(--c-js); margin:10px 0;
+    }
+    .vite-bg .div-acc { background:var(--c-js); }
+
+    .neutral-bg {
+      background:radial-gradient(ellipse at 48% 35%, color-mix(in srgb, var(--c-acc) 7%, transparent) 0%, var(--c-bg) 68%);
+    }
+    .app-bg {
+      background:radial-gradient(ellipse at 52% 42%, color-mix(in srgb, var(--c-acc) 8%, transparent) 0%, var(--c-bg) 70%);
+    }
+    .program-slide {
+      background:radial-gradient(ellipse at 42% 22%, color-mix(in srgb, var(--c-acc) 9%, transparent) 0%, var(--c-bg) 72%);
+    }
+
+    .ft { color:var(--c-ts); font-weight:600; }
+
+    .compare-head.ch-react {
+      color:var(--c-react);
+      background:color-mix(in srgb, var(--c-react) 12%, transparent);
+    }
+    .compare-head.ch-js {
+      color:var(--c-js);
+      background:color-mix(in srgb, var(--c-js) 12%, transparent);
+    }
+    .compare-head.ch-ts {
+      color:var(--c-ts);
+      background:color-mix(in srgb, var(--c-ts) 12%, transparent);
+    }
+
+    .redux-step > div {
+      flex:1; min-width:0; font-size:.82rem; line-height:1.45;
+    }
+    .redux-step > div code { font-size:.78rem; }
+
+    .card ul { margin:6px 0 0; padding-left:18px; }
+    .card ul li { font-size:.82rem; margin:4px 0; line-height:1.45; }
+
+    .explain-box code {
+      font-size:.78rem; background:var(--c-inline-code-bg);
+      padding:1px 6px; border-radius:4px; color:var(--c-acc);
+    }
+    .explain-box pre,
+    .explain-box .code-block {
+      display:block; margin:6px 0 0; padding:8px 10px;
+      border-radius:6px; background:var(--c-code-bg);
+      border:1px solid var(--c-border);
+      font-family:'JetBrains Mono',monospace;
+      font-size:.72rem; line-height:1.5; overflow-x:auto;
+    }
+    .explain-box strong { color:var(--c-text); font-weight:600; }
+    .explain-box--spaced { margin-bottom:14px; }
+
+    .qopt:disabled {
+      opacity:.55; cursor:not-allowed;
+    }
+    .qopt:disabled:hover {
+      border-color:var(--c-border); background:var(--c-surface);
+    }
+
+    .demo-toast.err { color:var(--c-danger); }
+    .demo-toast.ok { color:var(--c-green); }
+
+    .sp-ts {
+      background:color-mix(in srgb, var(--c-ts) 8%, transparent);
+      border:1px solid color-mix(in srgb, var(--c-ts) 28%, transparent);
+    }
+    .sp-hist {
+      background:color-mix(in srgb, var(--c-hist) 8%, transparent);
+      border:1px solid color-mix(in srgb, var(--c-hist) 28%, transparent);
+    }
+
+    .slide-note {
+      margin-top:12px; font-size:.84rem;
+      color:var(--c-muted); line-height:1.5;
+    }
+    .slide-note strong { color:var(--c-text); }
+
+    .title-emoji-row {
+      display:flex; justify-content:center;
+      gap:18px; margin-bottom:26px;
+    }
+    .title-emoji-row span { font-size:3rem; line-height:1; }
+
+    .title-badges {
+      display:flex; justify-content:center;
+      gap:10px; flex-wrap:wrap;
+    }
+
+    .react-demo-list.indented {
+      padding-left:18px; list-style:disc;
+    }
+    .react-demo-list.indented li {
+      border-bottom:none; list-style:inherit;
+    }
+
+    .redux-mini-form input {
+      background:var(--c-preview-bg);
+      color:var(--c-preview-text);
+      border:1px solid var(--c-preview-border);
+    }
+    .redux-mini-form input:focus {
+      outline:2px solid var(--c-preview-btn);
+      outline-offset:1px;
+    }
+
+    .style-live .react-demo-btn.secondary {
+      background:var(--c-preview-border);
+      color:var(--c-preview-text);
+    }
+    .style-live .react-demo-btn.secondary:hover {
+      filter:brightness(0.95);
+    }
+
+    [data-theme="light"] .terminal-mock {
+      background:#0f172a; color:#86efac;
+      border-color:var(--c-border);
+    }
+
+    section.hist-bg:not(.slide-center) h2,
+    section.redux-bg:not(.slide-center) h2,
+    section.ts-bg:not(.slide-center) h2,
+    section.vite-bg:not(.slide-center) h2 { margin-bottom:4px; }
+
+    section.hist-bg .div-hist,
+    section.redux-bg .div-redux,
+    section.ts-bg .div-ts,
+    section.vite-bg .div-js { margin:6px 0 10px; }
+
+    .import-card p {
+      font-size:.78rem; color:var(--c-muted);
+      margin:6px 0 0; line-height:1.4;
+    }
+
+    .hist-era > div {
+      flex:1; min-width:0; font-size:.85rem; line-height:1.5;
+    }
+
+    .chapter-slide > div > p:not(.nav-hint) {
+      max-width:520px; margin-left:auto; margin-right:auto;
+    }
+
+    .card pre code.hljs { background:transparent; padding:0; }
+
+    .card-redux pre,
+    .card-redux pre code { color:var(--c-text); }
+
+    .style-form-preview button:hover {
+      background:var(--c-preview-btn-hover);
+    }
+    .style-form-preview input:focus {
+      outline:2px solid var(--c-preview-btn);
+      outline-offset:1px;
+      border-color:var(--c-preview-btn);
+    }
+
+    .demo-input-inline:focus {
+      outline:2px solid var(--c-preview-btn);
+      outline-offset:1px;
+      border-color:var(--c-preview-btn);
+    }
+
+    .preview-box .flow {
+      margin:0; max-height:none;
+    }
+
+    .g2.auto-fill {
+      grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    }
+
+    .program-card.pc-wide .program-body p { font-size:.85rem; }
+
+    .explain-box .code-block {
+      color:var(--c-text);
+    }
+
+    [data-theme="light"] .style-live .flow {
+      background:var(--c-preview-item);
+      color:var(--c-preview-text);
+    }
+
+    [data-theme="light"] .redux-mini-store {
+      background:var(--c-code-bg);
+      color:var(--c-text);
+    }
+
+    .slide-dense .example-grid { max-height:min(48vh,360px); overflow-y:auto; }
+
+    .compare-col pre code { color:inherit; }
+
+    @media (max-width:1100px) {
+      .css-pair { grid-template-columns:1fr; }
+      .demo-row { grid-template-columns:1fr; max-height:none; }
+      .demo-row > pre { max-height:min(32vh,240px) !important; }
+      .demo-code-col pre { max-height:min(22vh,160px) !important; }
+      .demo-row .preview-box { max-height:min(36vh,280px); min-height:160px; }
+      .demo-compare, .react-pair { grid-template-columns:1fr; max-height:none; }
+      .compare-col pre, .react-pair pre { max-height:min(30vh,220px) !important; }
+    }
+
+  </style>
+</head>
+<body>
+
+<button type="button" class="theme-toggle" id="theme-toggle" title="Světlý režim" aria-label="Světlý režim">☀️</button>
+<button type="button" class="nav-start" id="nav-start" aria-label="Zpět na úvodní snímek">← Začátek</button>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- 1. TITUL -->
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <div class="title-emoji-row">
+      <span>⚛️</span>
+      <span>🎨</span>
+      <span>📜</span>
+      <span>🔷</span>
+    </div>
+    <h1 style="line-height:1.15;margin-bottom:14px;">
+      <span class="hl-react">React</span>,
+      <span class="hl-ts">TypeScript</span>,
+      <span class="hl-sc">styly</span>
+      &amp; <span class="hl-redux">Redux</span>
+    </h1>
+    <p style="color:var(--c-muted);font-size:1.05rem;margin-bottom:28px;">
+      npm · Vite · React · TypeScript · historie · styly · Redux · Todo app
+    </p>
+    <div class="title-badges">
+      <span class="badge b-react">React</span>
+      <span class="badge b-sc">Styly</span>
+      <span class="badge b-hist">Historie</span>
+      <span class="badge b-ts">TypeScript</span>
+      <span class="badge b-redux">Redux</span>
+    </div>
+    <p class="nav-hint" style="margin-top:28px;font-size:.78rem;color:var(--c-muted);line-height:1.9;">
+      ⏱ ~85 minut<br/>
+      <kbd>→</kbd> nebo <kbd>Mezerník</kbd> — další &nbsp;·&nbsp;
+      <kbd>←</kbd> — zpět &nbsp;·&nbsp; ☀️ vlevo — světlý/tmavý režim
+    </p>
+  </div>
+</section>
+
+<!-- 2. PROGRAM -->
+<section class="program-slide">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Program</div>
+  <h2>Co se dnes naučíme?</h2>
+  <div class="div-acc"></div>
+  <p class="program-intro">~90 minut · React ekosystém od nuly po komplexní Todo app (TypeScript, filtry, Redux selectory)</p>
+  <div class="explain-box explain-box--spaced">
+    <div class="explain-label">Lokálně</div>
+    V repozitáři je hotová aplikace <strong>moje-todo-app/</strong> — spustíš:
+    <code class="code-block">cd moje-todo-app && npm install && npm run dev</code>
+    → <strong>http://localhost:5173</strong> (viz README v projektu)
+  </div>
+  <div class="program-grid">
+    <div class="program-card">
+      <div class="program-num pn-vite">0</div>
+      <div class="program-body">
+        <h4>npm + Vite</h4>
+        <p>Projekt, příkazy, struktura složek</p>
+        <div class="program-tags"><span class="program-tag">npm install</span><span class="program-tag">dev</span></div>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="program-num pn-react">1</div>
+      <div class="program-body">
+        <h4 class="hl-react">React</h4>
+        <p>Komponenty, import/export, hooks</p>
+        <div class="program-tags"><span class="program-tag">import</span><span class="program-tag">useState</span></div>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="program-num pn-ts">2</div>
+      <div class="program-body">
+        <h4 class="hl-ts">TypeScript</h4>
+        <p>Typy, interface, props, .tsx soubory</p>
+        <div class="program-tags"><span class="program-tag">interface</span><span class="program-tag">.tsx</span></div>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="program-num pn-hist">3</div>
+      <div class="program-body">
+        <h4 class="hl-hist">Historie</h4>
+        <p>Class komponenty → funkce + hooks</p>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="program-num pn-sc">4</div>
+      <div class="program-body">
+        <h4 class="hl-sc">Styly</h4>
+        <p>App.css, CSS moduly, className, inline</p>
+        <div class="program-tags"><span class="program-tag">.module.css</span><span class="program-tag">className</span></div>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="program-num pn-redux">5</div>
+      <div class="program-body">
+        <h4 class="hl-redux">Redux</h4>
+        <p>Store, slice, dispatch, useSelector</p>
+      </div>
+    </div>
+    <div class="program-card pc-wide">
+      <div class="program-num pn-acc">✓</div>
+      <div class="program-body">
+        <h4>Todo aplikace + živá ukázka</h4>
+        <p>Spojíme React, styly a Redux v jednom projektu</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PŘEDPOKLADY -->
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-js">Předpoklady</div>
+  <h2>Co už bys měl znát?</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>JavaScript</h4>
+      <p>Proměnné, funkce, pole, objekty, podmínky, cykly, události.</p>
+    </div>
+    <div class="card card-react">
+      <h4>Logika v kódu</h4>
+      <p>Umíš číst cizí JS — <code>if</code>, <code>map</code>, <code>=&gt;</code> (šipkové funkce).</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Terminál / příkazový řádek</h4>
+      <p>Otevřeš složku projektu a spustíš příkazy — na Mac <kbd>Terminal</kbd>, na Windows <kbd>cmd</kbd> nebo PowerShell.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Node.js nainstalovaný</h4>
+      <p>Stáhni z <code>nodejs.org</code> (LTS verze) — bez Node nefunguje <strong>npm</strong>.</p>
+    </div>
+  </div>
+  <p class="fragment slide-note">
+    Tato lekce staví přímo na <strong>React ekosystému</strong> — npm, Vite a knihovny si vysvětlíme tady.
+  </p>
+</section>
+
+<!-- 4. STACK ANALOGIE -->
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Analogie</div>
+  <h2>React + styly + Redux jako tým</h2>
+  <div class="div-acc"></div>
+  <p style="color:var(--c-muted);font-size:.88rem;">Představ si webovou aplikaci jako restauraci 🍽️</p>
+  <div class="g3">
+    <div class="sp sp-react" style="margin:0;">
+      <div class="icon">⚛️</div>
+      <h4 class="hl-react">React</h4>
+      <p>Logika a komponenty</p>
+    </div>
+    <div class="sp sp-sc" style="margin:0;">
+      <div class="icon">🎨</div>
+      <h4 class="hl-sc">Styly</h4>
+      <p>CSS soubor · moduly · className</p>
+    </div>
+    <div class="sp sp-redux" style="margin:0;">
+      <div class="icon">📦</div>
+      <h4 class="hl-redux">Redux</h4>
+      <p>Globální stav aplikace</p>
+    </div>
+  </div>
+</section>
+
+<!-- VITE KAPITOLA -->
+<section class="vite-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:36px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">⚡</span>
+    <span class="badge b-js" style="font-size:.78rem;">Kapitola 0</span>
+    <h1 class="hl-js" style="margin-top:10px;">npm + Vite</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Nástroje a založení React projektu</p>
+    <div class="div-js" style="margin:16px auto;"></div>
+    <div class="chap-num">00</div>
+  </div>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">npm</div>
+  <div class="badge b-js">npm</div>
+  <h2>Co je npm?</h2>
+  <div class="div-js"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>Node Package Manager</h4>
+      <p>Součást <strong>Node.js</strong>. Stahuje a spravuje knihovny (balíčky) pro JavaScript projekty.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Analogie</h4>
+      <p>Jako <strong>obchod s aplikacemi</strong> pro kód — React, Redux Toolkit jsou balíčky z npm.</p>
+    </div>
+  </div>
+  <pre><code class="language-json">{
+  "name": "moje-todo-app",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "@vitejs/plugin-react": "^4.0.0"
+  }
+}</code></pre>
+  <ul class="code-notes">
+    <li><strong>dependencies</strong> — potřebné za běhu aplikace</li>
+    <li><strong>devDependencies</strong> — jen při vývoji (Vite)</li>
+    <li><strong>scripts.dev</strong> — spustíš přes <code>npm run dev</code></li>
+  </ul>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">npm</div>
+  <div class="badge b-js">Příkazy</div>
+  <h2>Základní npm příkazy</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-bash">npm install              # stáhne balíčky z package.json → node_modules/
+npm install react        # přidá „react“ do dependencies
+npm install -D eslint    # -D = pouze devDependency
+
+npm run dev              # spustí skript „dev“ → vite server
+npm run build            # složí produkční verzi do dist/</code></pre>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-js">Vite</div>
+  <h2>Co je Vite?</h2>
+  <div class="div-js"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>Build tool + dev server</h4>
+      <p>Spustí lokální server, překládá JSX, po uložení souboru hned obnoví stránku (HMR).</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Proč Vite</h4>
+      <p>Rychlý start projektu, minimální konfigurace, standard pro nové React aplikace.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-js">Krok 1</div>
+  <h2>Vytvoření projektu</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-bash">npm create vite@latest moje-todo-app
+# Framework: React → Variant: TypeScript (doporučeno)
+# nebo JavaScript — obojí funguje</code></pre>
+  <div class="card card-ok fragment" style="margin-top:10px;">
+    <p>✅ <strong>Už připraveno:</strong> složka <code>moje-todo-app/</code> vedle této prezentace — nemusíš generovat, stačí <code>npm install</code> a <code>npm run dev</code>.</p>
+  </div>
+  <ul class="code-notes">
+    <li><strong>npm create</strong> — spustí generátor šablony</li>
+    <li><strong>vite@latest</strong> — aktuální Vite</li>
+    <li><strong>moje-todo-app</strong> — název složky (libovolný)</li>
+  </ul>
+  <pre><code class="language-bash"># Vyber: Framework → React, Variant → JavaScript
+
+cd moje-todo-app
+npm install
+npm run dev</code></pre>
+  <ul class="code-notes">
+    <li><strong>cd</strong> — vstoupíš do složky projektu</li>
+    <li><strong>npm install</strong> — stáhne React + Vite do <code>node_modules/</code></li>
+    <li><strong>npm run dev</strong> — spustí <code>http://localhost:5173</code></li>
+  </ul>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-js">index.html</div>
+  <h2>index.html — první soubor v prohlížeči</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="cs"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8" /&gt;
+    &lt;title&gt;Moje Todo App&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id="root"&gt;&lt;/div&gt;
+    &lt;script type="module" src="/src/main.jsx"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  <ul class="code-notes">
+    <li><strong>id="root"</strong> — sem React „přimountuje“ celou aplikaci</li>
+    <li><strong>type="module"</strong> — povolí <code>import</code> v JS</li>
+    <li><strong>/src/main.jsx</strong> — vstupní JavaScript</li>
+  </ul>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-js">main.jsx</div>
+  <h2>main.jsx — čerstvý Vite + React</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-javascript">import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App.jsx';
+import './index.css';
+
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+  <ul class="code-notes">
+    <li><strong>import App</strong> — hlavní komponenta ze <code>./App.jsx</code></li>
+    <li><strong>createRoot(…).render</strong> — vykreslí React do <code>#root</code></li>
+    <li><strong>StrictMode</strong> — v dev hlídá problémy (volitelné, doporučené)</li>
+  </ul>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-react">App.jsx</div>
+  <h2>App.jsx — výchozí šablona</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-javascript">import { useState } from 'react';
+
+function App() {
+  const [pocet, setPocet] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Vite + React&lt;/h1&gt;
+      &lt;p&gt;Počet: {pocet}&lt;/p&gt;
+      &lt;button onClick={() =&gt; setPocet(pocet + 1)}&gt;+1&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-js">Příkazy</div>
+  <h2>package.json — skripty</h2>
+  <div class="div-js"></div>
+  <div class="demo-row">
+    <pre><code class="language-json">{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">terminál</div>
+      </div>
+      <div class="style-live">
+        <pre class="terminal-mock"><code class="no-highlight">$ npm run dev
+  VITE v5.x  ready in 320 ms
+  ➜  Local: http://localhost:5173/</code></pre>
+      </div>
+    </div>
+  </div>
+  <ul class="code-notes demo-foot fragment">
+    <li><code>dev</code> — vývoj s hot reload (změna souboru → hned v prohlížeči)</li>
+    <li><code>build</code> — produkční složka <code>dist/</code></li>
+  </ul>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-js">Struktura</div>
+  <h2>Složky projektu</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-text">moje-todo-app/
+├── index.html       → jediná HTML stránka
+├── package.json     → balíčky + npm skripty
+├── vite.config.js   → plugin React pro JSX
+├── node_modules/    → stažené knihovny (npm install)
+├── public/          → favicon — kopie 1:1
+└── src/
+    ├── main.jsx     → start aplikace
+    ├── App.jsx      → hlavní UI
+    └── index.css    → globální styly</code></pre>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-js">vite.config.js</div>
+  <h2>vite.config.js</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-javascript">import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+});</code></pre>
+  <ul class="code-notes">
+    <li><strong>plugins: [react()]</strong> — bez toho nejde JSX v <code>.jsx</code> souborech</li>
+  </ul>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-js">Knihovny</div>
+  <h2>Instalace Redux (až budeš ho potřebovat)</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-bash">npm install @reduxjs/toolkit react-redux</code></pre>
+  <ul class="code-notes">
+    <li><strong>@reduxjs/toolkit</strong> — moderní Redux (slice, configureStore)</li>
+    <li><strong>react-redux</strong> — propojí store s React komponentami</li>
+    <li>Pro styly stačí obyčejné <code>.css</code> soubory — žádná extra knihovna</li>
+    <li>V <code>moje-todo-app</code> je Redux už nainstalovaný v <code>package.json</code></li>
+  </ul>
+</section>
+
+<section class="vite-bg">
+  <div class="slabel">Vite</div>
+  <div class="badge b-redux">main.jsx</div>
+  <h2>main.jsx — s Redux Provider</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-javascript">import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { store } from './store';
+import App from './App.jsx';
+import './index.css';
+
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;
+    &lt;Provider store={store}&gt;
+      &lt;App /&gt;
+    &lt;/Provider&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+  <ul class="code-notes">
+    <li><strong>Provider</strong> — celá aplikace má přístup ke store</li>
+    <li><strong>App</strong> — layout + komponenty, styly z <code>App.css</code></li>
+  </ul>
+</section>
+
+<!-- REACT KAPITOLA -->
+<section class="react-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:36px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">⚛️</span>
+    <span class="badge b-react" style="font-size:.78rem;">Kapitola 1</span>
+    <h1 class="hl-react" style="margin-top:10px;">React</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Knihovna pro stavbu UI z komponent</p>
+    <div class="div-react" style="margin:16px auto;"></div>
+    <p style="font-size:.9rem;">Píšeš <strong>komponenty</strong> — znovupoužitelné kousky rozhraní.</p>
+    <div class="chap-num">01</div>
+  </div>
+</section>
+
+<!-- REACT: IMPORTY -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Moduly</div>
+  <h2>import a export — jak se propojují soubory</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <strong>ES moduly</strong> — každý soubor je samostatný modul. <code>import</code> načte kód z jiného souboru,
+    <code>export</code> ho zpřístupní. Vite to přeloží do jednoho balíčku pro prohlížeč.
+    Soubory komponent: <code>.jsx</code> (JavaScript) nebo <code>.tsx</code> (TypeScript).
+  </div>
+  <div class="import-grid">
+    <div class="import-card">
+      <h4>1. Komponenta (default)</h4>
+      <pre><code class="language-javascript">// App.jsx
+import TodoList from './components/TodoList';
+
+// TodoList.jsx
+export default function TodoList() { … }</code></pre>
+    </div>
+    <div class="import-card">
+      <h4>2. Pojmenovaný import</h4>
+      <pre><code class="language-javascript">// z knihovny
+import { useState } from 'react';
+
+// z našeho souboru
+import { pridej } from './todoSlice';</code></pre>
+    </div>
+    <div class="import-card">
+      <h4>3. CSS soubor (bez proměnné)</h4>
+      <pre><code class="language-javascript">import './index.css';
+import './App.css';</code></pre>
+      <p style="font-size:.78rem;color:var(--c-muted);margin:6px 0 0;">Jen spustí styly — nic neukládáš do proměnné.</p>
+    </div>
+    <div class="import-card">
+      <h4>4. CSS modul (objekt tříd)</h4>
+      <pre><code class="language-javascript">import styles from './TodoForm.module.css';
+
+&lt;button className={styles.btn}&gt;</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- REACT: IMPORTY STROM -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Propojení</div>
+  <h2>Kdo koho importuje — Todo app</h2>
+  <div class="div-react"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">// main.jsx — vstup celé aplikace
+import App from './App.jsx';
+import './index.css';
+
+// App.jsx — skládá obrazovku
+import TodoHeader from './components/TodoHeader';
+import TodoForm from './components/TodoForm';
+import TodoList from './components/TodoList';
+import './App.css';
+
+// TodoForm.jsx — Redux akce
+import { useDispatch } from 'react-redux';
+import { pridej } from '../features/todos/todoSlice';
+import styles from './TodoForm.module.css';</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">strom importů</div>
+      </div>
+      <div class="style-live">
+        <div class="import-tree">
+          <div><span class="it-file">main.jsx</span></div>
+          <div><span class="it-arrow">└─</span> <span class="it-file">App.jsx</span> <span class="it-arrow">+</span> <span class="it-css">App.css</span></div>
+          <div><span class="it-arrow">&nbsp;&nbsp;&nbsp;├─</span> <span class="it-file">TodoHeader</span> <span class="it-arrow">+</span> <span class="it-css">.module.css</span></div>
+          <div><span class="it-arrow">&nbsp;&nbsp;&nbsp;├─</span> <span class="it-file">TodoForm</span> <span class="it-arrow">+</span> <span class="it-npm">redux</span> <span class="it-arrow">+</span> <span class="it-css">.module.css</span></div>
+          <div><span class="it-arrow">&nbsp;&nbsp;&nbsp;├─</span> <span class="it-file">TodoFilter</span> <span class="it-arrow">(lokální stav)</span></div>
+          <div><span class="it-arrow">&nbsp;&nbsp;&nbsp;└─</span> <span class="it-file">TodoList</span> <span class="it-arrow">+</span> <span class="it-npm">selectors</span></div>
+          <div><span class="it-arrow">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="it-file">todoSlice</span> <span class="it-arrow">+</span> <span class="it-file">todoSelectors</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="checklist demo-foot fragment">
+    <li><code>./</code> nebo <code>../</code> — relativní cesta v projektu</li>
+    <li><code>'react'</code> — balíček z <code>node_modules</code> (bez <code>./</code>)</li>
+    <li>Jedna komponenta = jeden soubor, typicky <code>export default</code></li>
+  </ul>
+</section>
+
+<!-- REACT: EXPORT -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Export</div>
+  <h2>export default vs export { }</h2>
+  <div class="div-react"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-react">export default</div>
+      <pre><code class="language-javascript">// TodoHeader.jsx
+export default function TodoHeader() {
+  return &lt;h1&gt;…&lt;/h1&gt;;
+}
+
+// import — libovolný název:
+import Hlavicka from './TodoHeader';
+import TodoHeader from './TodoHeader';</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-js">export { pojmenované }</div>
+      <pre><code class="language-javascript">// todoSlice.js
+export const { pridej, prepni } = todoSlice.actions;
+
+// import — přesná jména:
+import { pridej, prepni } from './todoSlice';
+
+// ❌ nelze přejmenovat bez "as":
+import { pridej as addTodo } from '…';</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip demo-foot fragment">
+    <p>💡 Komponenty → většinou <strong>default export</strong>. Redux akce, hooky z knihoven → <strong>named export</strong>.</p>
+  </div>
+</section>
+
+<!-- REACT: KOMPONENTA -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Základy</div>
+  <h2>Komponenta — funkce, která vrací UI</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Definice</div>
+    Komponenta = <strong>funkce</strong>, která vrací popis UI (JSX). React ji zavolá při každém překreslení.
+    Když se změní <strong>stav</strong> nebo <strong>props</strong>, React znovu zavolá funkci a aktualizuje DOM.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">function Tlacitko() {
+  return (
+    &lt;button className="btn-primary"&gt;
+      Klikni
+    &lt;/button&gt;
+  );
+}
+
+export default Tlacitko;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <p class="demo-interactive-hint">✋ Klikni — událost onClick</p>
+        <button type="button" class="btn-primary" id="btn-demo-click" onclick="btnDemoClick()">Klikni (<span id="btn-demo-n">0</span>×)</button>
+      </div>
+    </div>
+  </div>
+  <div class="g2 demo-foot fragment">
+    <div class="card card-react"><p>Název začíná <strong>velkým písmenem</strong>.</p></div>
+    <div class="card card-react"><p>Vrací <strong>JSX</strong> — HTML v JavaScriptu.</p></div>
+  </div>
+</section>
+
+<!-- REACT: JSX -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">JSX</div>
+  <h2>JSX — HTML v JavaScriptu</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Co se děje pod kapotou</div>
+    JSX není HTML — je to <strong>syntaktický cukr</strong>. Překladač (Vite/Babel) ho změní na volání
+    <code>React.createElement(...)</code>. V <code>{ }</code> můžeš psát libovolný JavaScript výraz.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">const jmeno = "Anna";
+
+function Uvod() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Ahoj, {jmeno}!&lt;/h1&gt;
+      &lt;p&gt;Rok {new Date().getFullYear()}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Zkus změnit jméno</p>
+        <input type="text" class="demo-input-inline" id="jsx-demo-input" value="Anna"
+          oninput="jsxDemoSync()" placeholder="Tvé jméno" />
+        <h1 class="react-demo-title">Ahoj, <span id="jsx-demo-out">Anna</span>!</h1>
+        <p class="react-demo-muted">Rok <span id="jsx-demo-year"></span></p>
+      </div>
+    </div>
+  </div>
+  <ul class="checklist demo-foot fragment">
+    <li><code>className</code> místo <code>class</code></li>
+    <li>Výrazy v <code>{složených závorkách}</code></li>
+    <li>Jeden kořenový element (nebo <code>&lt;&gt; fragment &lt;/&gt;</code>)</li>
+  </ul>
+</section>
+
+<!-- REACT: FRAGMENT -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Fragment</div>
+  <h2>Fragment — více elementů bez extra &lt;div&gt;</h2>
+  <div class="div-react"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">function Menu() {
+  return (
+    &lt;&gt;
+      &lt;li&gt;Domů&lt;/li&gt;
+      &lt;li&gt;Úkoly&lt;/li&gt;
+      &lt;li&gt;Nastavení&lt;/li&gt;
+    &lt;/&gt;
+  );
+}
+
+// nebo: &lt;React.Fragment&gt;…&lt;/React.Fragment&gt;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <ul class="react-demo-list indented">
+          <li>Domů</li>
+          <li>Úkoly</li>
+          <li>Nastavení</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="demo-foot fragment" style="font-size:.82rem;color:var(--c-muted);">
+    Komponenta musí vracet <strong>jeden kořen</strong> — fragment to obejde bez zbytečného obalu.
+  </p>
+</section>
+
+<!-- REACT: UDÁLOSTI -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Události</div>
+  <h2>onClick, onChange — reakce na uživatele</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    V JSX píšeš <strong>camelCase</strong> názvy: <code>onClick</code>, <code>onChange</code>, <code>onSubmit</code>.
+    Předáváš <strong>funkci</strong> (callback), ne výsledek volání — proto <code>onClick={() => …}</code> nebo <code>onClick={handleKlik}</code>.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">function Pocitadlo() {
+  const [pocet, setPocet] = useState(0);
+
+  const handleKlik = () => {
+    setPocet(pocet + 1);  // nový stav → překreslení
+  };
+
+  return (
+    &lt;button onClick={handleKlik}&gt;
+      Kliknuto {pocet}×
+    &lt;/button&gt;
+  );
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">náhled</div></div>
+      <div class="style-live" style="text-align:center;">
+        <p class="demo-interactive-hint">✋ onClick volá setState</p>
+        <button type="button" class="react-demo-btn" onclick="eventDemoInc()">Kliknuto <span id="event-demo-n">0</span>×</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REACT: CHILDREN -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Children</div>
+  <h2>children — obsah mezi značkami</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Vše mezi otevírací a zavírací značkou komponenty je v <code>props.children</code>.
+    Typický vzor: <strong>Card</strong>, <strong>Modal</strong>, <strong>Layout</strong> — obal + vlastní obsah uvnitř.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">function Karta({ children, titul }) {
+  return (
+    &lt;article className="karta"&gt;
+      &lt;h4&gt;{titul}&lt;/h4&gt;
+      &lt;div className="karta-telo"&gt;{children}&lt;/div&gt;
+    &lt;/article&gt;
+  );
+}
+
+&lt;Karta titul="Tip"&gt;
+  &lt;p&gt;Toto je children — libovolný JSX.&lt;/p&gt;
+&lt;/Karta&gt;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">náhled</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Vyber obsah children</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm active" onclick="childrenDemoPick(0)">Text</button>
+          <button type="button" class="demo-btn-sm" onclick="childrenDemoPick(1)">Seznam</button>
+          <button type="button" class="demo-btn-sm" onclick="childrenDemoPick(2)">Tlačítko</button>
+        </div>
+        <article class="react-demo-card">
+          <h4>Tip dne</h4>
+          <div id="children-demo-body"><p style="margin:0;font-size:.85rem;">Toto je children — libovolný JSX.</p></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REACT: PROPS -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Props</div>
+  <h2>Props — data z rodiče do dítěte</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Rodič píše atributy jako u HTML: <code>&lt;InfoKarta titul="React" /&gt;</code>.
+    Dítě je dostane jako objekt <code>props</code> (nebo destructuring <code>{ titul, popis }</code>).
+    Změna props u rodiče → dítě se <strong>překreslí</strong> s novými hodnotami.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">function InfoKarta({ titul, popis }) {
+  return (
+    &lt;article className="info-karta"&gt;
+      &lt;h4&gt;{titul}&lt;/h4&gt;
+      &lt;p&gt;{popis}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}
+
+// Použití:
+&lt;InfoKarta titul="React" popis="UI knihovna" /&gt;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Klikni — změní se props</p>
+        <div class="demo-btn-row" id="props-demo-btns">
+          <button type="button" class="demo-btn-sm active" onclick="propsDemoPick(0)">React</button>
+          <button type="button" class="demo-btn-sm" onclick="propsDemoPick(1)">Vite</button>
+          <button type="button" class="demo-btn-sm" onclick="propsDemoPick(2)">Redux</button>
+        </div>
+        <article class="react-demo-card" id="props-demo-card">
+          <h4 id="props-demo-titul">React</h4>
+          <p id="props-demo-popis">UI knihovna</p>
+        </article>
+      </div>
+    </div>
+  </div>
+  <div class="card card-tip demo-foot fragment">
+    <p>💡 Props jsou <strong>read-only</strong> — komponenta je nemění, jen zobrazí.</p>
+  </div>
+</section>
+
+<!-- REACT: FORMULAR -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Formulář</div>
+  <h2>Kontrolovaný input — stav + onChange</h2>
+  <div class="div-react"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">function Vstup() {
+  const [text, setText] = useState("");
+
+  return (
+    &lt;form onSubmit={(e) =&gt; { e.preventDefault(); alert(text); }}&gt;
+      &lt;input
+        value={text}
+        onChange={(e) =&gt; setText(e.target.value)}
+        placeholder="Napiš úkol…"
+      /&gt;
+      &lt;button type="submit"&gt;Odeslat&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Piš do inputu — React drží stav</p>
+        <form class="style-form-preview" id="form-demo-form" onsubmit="formDemoSubmit(event)">
+          <input type="text" id="form-demo-input" placeholder="Napiš úkol…"
+            oninput="formDemoSync()" autocomplete="off" />
+          <button type="submit">Odeslat</button>
+        </form>
+        <p class="demo-toast" id="form-demo-echo">Stav: ""</p>
+        <p class="demo-toast" id="form-demo-msg"></p>
+      </div>
+    </div>
+  </div>
+  <p class="demo-foot fragment" style="font-size:.82rem;color:var(--c-muted);">
+    React drží hodnotu inputu ve stavu — stejný princip jako <strong>TodoForm</strong> v projektu.
+  </p>
+</section>
+
+<!-- REACT: STATE -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Stav</div>
+  <h2>useState — lokální stav komponenty</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <code>useState(výchozí)</code> vrací pole: <code>[hodnota, setter]</code>. Volání <code>setter(nová)</code> řekne Reactu „překresli tuto komponentu“.
+    Stav je <strong>vázaný na jednu komponentu</strong> — sourozenec ho nevidí (proto později Redux).
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">import { useState } from "react";
+
+function Pocitadlo() {
+  const [pocet, setPocet] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Počet: {pocet}&lt;/p&gt;
+      &lt;button onClick={() => setPocet(pocet + 1)}&gt;+1&lt;/button&gt;
+      &lt;button onClick={() => setPocet(0)}&gt;Reset&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live" id="react-counter-demo">
+        <p class="demo-interactive-hint">✋ Klikni — simulace setState</p>
+        <p class="react-demo-counter">Počet: <span id="rc-count">0</span></p>
+        <button type="button" class="react-demo-btn" onclick="rcInc()">+1</button>
+        <button type="button" class="react-demo-btn secondary" onclick="rcReset()">Reset</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REACT: EFFECT -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Efekty</div>
+  <h2>useEffect — vedlejší efekty</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <code>useEffect</code> spustí funkci <strong>po vykreslení</strong> — typicky fetch dat, timer, odběr DOM.
+    Druhý argument <code>[závislosti]</code> říká, kdy efekt znovu spustit (např. při změně <code>id</code>).
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">import { useState, useEffect } from "react";
+
+function Uzivatel({ id }) {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    fetch(`/api/users/${id}`)
+      .then(res => res.json())
+      .then(json => setData(json));
+  }, [id]);
+
+  if (!data) return &lt;p&gt;Načítám…&lt;/p&gt;;
+  return &lt;h2&gt;{data.name}&lt;/h2&gt;;
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Simulace načítání dat</p>
+        <button type="button" class="react-demo-btn" id="effect-demo-btn" onclick="effectDemoLoad()">
+          Načíst uživatele (id=1)
+        </button>
+        <p class="react-demo-loading" id="effect-demo-status">Klikni na tlačítko…</p>
+        <p class="react-demo-title" id="effect-demo-name" style="display:none;margin-top:10px;"></p>
+      </div>
+    </div>
+  </div>
+  <ul class="code-notes demo-foot fragment">
+    <li>Stáhni data, timer, odběr událostí — mimo samotné vykreslení</li>
+    <li><code>[závislosti]</code> — efekt znovu při změně <code>id</code></li>
+  </ul>
+</section>
+
+<!-- REACT: SEZNAM -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Seznamy</div>
+  <h2>map() — vykreslení seznamu</h2>
+  <div class="div-react"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">// Každá položka = objekt (ne jen string)
+const ukoly = [
+  { id: 1, text: "Naučit React", hotovo: true, priorita: "vysoka" },
+  { id: 2, text: "Nastylovat CSS", hotovo: false, priorita: "stredni" },
+];
+
+function Seznam({ filtr }) {
+  const zobrazene = ukoly.filter(u => {
+    if (filtr === "aktivni") return !u.hotovo;
+    if (filtr === "hotove") return u.hotovo;
+    return true;
+  });
+
+  return (
+    &lt;ul&gt;
+      {zobrazene.map(ukol => (
+        &lt;li key={ukol.id} className={ukol.priorita}&gt;
+          {ukol.hotovo ? "✅" : "⬜"} {ukol.text}
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Filtr + přidání — jako v projektu</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm active" data-list-f="vse" onclick="listDemoFilterPick('vse')">Vše</button>
+          <button type="button" class="demo-btn-sm" data-list-f="aktivni" onclick="listDemoFilterPick('aktivni')">Aktivní</button>
+          <button type="button" class="demo-btn-sm" data-list-f="hotove" onclick="listDemoFilterPick('hotove')">Hotové</button>
+        </div>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="listDemoAdd()">+ Přidat úkol</button>
+          <button type="button" class="demo-btn-sm" onclick="listDemoReset()">Reset</button>
+        </div>
+        <ul class="react-demo-list" id="list-demo-ul"></ul>
+      </div>
+    </div>
+  </div>
+  <div class="card card-tip demo-foot fragment">
+    <p>💡 <code>key={ukol.id}</code> — stabilní ID. Filtr je <strong>lokální stav</strong> (<code>useState</code>), úkoly v <strong>Redux</strong>.</p>
+  </div>
+</section>
+
+<!-- REACT: LOKÁLNÍ VS GLOBÁLNÍ -->
+<section class="react-bg">
+  <div class="slabel">React</div>
+  <div class="badge b-react">Architektura</div>
+  <h2>Co patří kam? — lokální vs globální stav</h2>
+  <div class="div-react"></div>
+  <div class="explain-box">
+    <div class="explain-label">Pravidlo v Todo app</div>
+    <strong>Redux (store):</strong> seznam úkolů — přidat, hotovo, smazat, priorita.<br/>
+    <strong>useState v App:</strong> aktivní filtr („Vše / Aktivní / Hotové“) — týká se jen zobrazení, ostatní komponenty ho nepotřebují.
+  </div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-react">Globální — Redux</div>
+      <pre><code class="language-typescript">// store — zdroj pravdy
+polozky: [
+  { id: 1, text: "Nakoupit", hotovo: false,
+    priorita: "vysoka", vytvoreno: 1710000000 },
+]
+
+dispatch(pridej({ text, priorita }))
+dispatch(prepni(id))
+dispatch(odeber(id))</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-js">Lokální — useState</div>
+      <pre><code class="language-typescript">// App.tsx — jen UI filtr
+const [filtr, setFiltr] = useState&lt;"vse" | "aktivni" | "hotove"&gt;("vse");
+
+&lt;TodoFilter filtr={filtr} onChange={setFiltr} /&gt;
+&lt;TodoList filtr={filtr} /&gt;</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- KVÍZ REACT -->
+<section class="react-bg">
+  <div class="slabel">React — Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — React</h2>
+  <div class="div-react"></div>
+  <p style="font-size:.9rem;">Který hook použijeme pro lokální stav v komponentě?</p>
+  <div class="qopts" id="q1">
+    <button class="qopt" onclick="quiz(this,'q1',false)">A) &nbsp;<code>useEffect</code></button>
+    <button class="qopt" onclick="quiz(this,'q1',true)">B) &nbsp;<code>useState</code></button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">C) &nbsp;<code>useReducer</code></button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">D) &nbsp;<code>useContext</code></button>
+  </div>
+  <p class="qfb" id="q1-fb"></p>
+</section>
+
+<!-- TYPESCRIPT KAPITOLA -->
+<section class="ts-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:36px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🔷</span>
+    <span class="badge b-ts" style="font-size:.78rem;">Kapitola 2</span>
+    <h1 class="hl-ts" style="margin-top:10px;">TypeScript</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Typy v JavaScriptu — méně chyb, lepší nápověda v editoru</p>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <p style="font-size:.9rem;">Stejný React kód — navíc <strong>kontrola typů</strong> před spuštěním.</p>
+    <div class="chap-num">02</div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Úvod</div>
+  <h2>Co je TypeScript?</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Definice</div>
+    TypeScript = <strong>JavaScript + statické typy</strong>. Kód píšeš do <code>.ts</code> / <code>.tsx</code>,
+    kompilátor (<code>tsc</code> / Vite) ho zkontroluje a přeloží na čistý <code>.js</code> pro prohlížeč.
+    V runtime <strong>žádné typy neexistují</strong> — jsou jen pro vývojáře a nástroje.
+  </div>
+  <div class="g2">
+    <div class="card card-ts">
+      <h4>✅ Výhody</h4>
+      <ul>
+        <li>Chyby vidíš v editoru, ne až v prohlížeči</li>
+        <li>Autocomplete — props, stav, Redux store</li>
+        <li>Refaktoring — přejmenování bez „hledání v celém projektu“</li>
+      </ul>
+    </div>
+    <div class="card card-js">
+      <h4>📌 Pamatuj</h4>
+      <p>Typy jsou <strong>volitelné</strong> na začátku — můžeš přidávat postupně. V našem kurzu ukazujeme oba zápisy: <code>.jsx</code> i <code>.tsx</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">JS vs TS</div>
+  <h2>Stejná logika — navíc typy</h2>
+  <div class="div-ts"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-js">JavaScript</div>
+      <pre><code class="language-javascript">function secti(a, b) {
+  return a + b;
+}
+
+secti(2, 3);       // 5
+secti(2, "3");     // "23" — tichá chyba</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">TypeScript</div>
+      <pre><code class="language-typescript">function secti(a: number, b: number): number {
+  return a + b;
+}
+
+secti(2, 3);       // OK
+secti(2, "3");     // ❌ chyba v editoru</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip demo-foot fragment">
+    <p>💡 TypeScript <strong>nezmění běh</strong> programu — jen ti řekne, kde typy nesedí.</p>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Základní typy</div>
+  <h2>string, number, boolean</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Typ u proměnné nebo parametru říká, <strong>jaký tvar dat očekáváš</strong>.
+    Literály: <code>"text"</code> → <span class="ts-type-pill">string</span>,
+    <code>42</code> → <span class="ts-type-pill">number</span>,
+    <code>true</code> → <span class="ts-type-pill">boolean</span>.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">let jmeno: string = "Anna";
+let vek: number = 20;
+let aktivni: boolean = true;
+
+// TypeScript odvodí typ sám (často stačí):
+const rok = new Date().getFullYear();  // number</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">kontrola typu</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Zkus hodnotu — TS simulace</p>
+        <div class="demo-btn-row" id="ts-type-btns">
+          <button type="button" class="demo-btn-sm active" onclick="tsTypePick('string')">string</button>
+          <button type="button" class="demo-btn-sm" onclick="tsTypePick('number')">number</button>
+          <button type="button" class="demo-btn-sm" onclick="tsTypePick('boolean')">boolean</button>
+        </div>
+        <input type="text" class="demo-input-inline" id="ts-type-input" placeholder="hodnota…"
+          oninput="tsTypeCheck()" style="max-width:100%;" />
+        <p class="demo-toast" id="ts-type-msg">Zadej hodnotu pro typ string</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Objekty</div>
+  <h2>interface — tvar objektu</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <code>interface</code> popisuje <strong>jaká pole objekt má</strong> a jakého jsou typu.
+    V Todo app: jeden úkol = objekt s <code>id</code>, <code>text</code>, <code>hotovo</code>.
+  </div>
+  <pre><code class="language-typescript">type Priorita = "nizka" | "stredni" | "vysoka";
+
+interface TodoPolozka {
+  id: number;
+  text: string;
+  hotovo: boolean;
+  priorita: Priorita;
+  vytvoreno: number;  // timestamp
+}
+
+interface PridejPayload {
+  text: string;
+  priorita: Priorita;
+}
+
+const ukol: TodoPolozka = {
+  id: 1,
+  text: "Nakoupit",
+  hotovo: false,
+  priorita: "vysoka",
+  vytvoreno: Date.now(),
+};
+
+// ❌ dispatch(pridej("text"));  — chybí priorita v payloadu</code></pre>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">React props</div>
+  <h2>Typování props komponenty</h2>
+  <div class="div-ts"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">interface InfoKartaProps {
+  titul: string;
+  popis: string;
+}
+
+function InfoKarta({ titul, popis }: InfoKartaProps) {
+  return (
+    &lt;article&gt;
+      &lt;h4&gt;{titul}&lt;/h4&gt;
+      &lt;p&gt;{popis}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}
+
+// ❌ &lt;InfoKarta titul={42} /&gt; — titul musí být string</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">náhled</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Typované props (TS)</p>
+        <div class="demo-btn-row" id="ts-props-btns">
+          <button type="button" class="demo-btn-sm active" onclick="tsPropsPick(0)">React</button>
+          <button type="button" class="demo-btn-sm" onclick="tsPropsPick(1)">Vite</button>
+          <button type="button" class="demo-btn-sm" onclick="tsPropsPick(2)">Redux</button>
+        </div>
+        <article class="react-demo-card">
+          <h4 id="ts-props-titul">React</h4>
+          <p id="ts-props-popis">UI knihovna</p>
+        </article>
+        <p class="demo-toast" id="ts-props-log">✓ typy: titul string, popis string</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Stav</div>
+  <h2>useState s generikem</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <code>useState&lt;TodoPolozka[]&gt;([])</code> říká: stav je <strong>pole úkolů</strong>, ne „cokoliv“.
+    Setter pak nepustí např. <code>setPolozky("text")</code>.
+  </div>
+  <pre><code class="language-typescript">interface TodoPolozka {
+  id: number;
+  text: string;
+  hotovo: boolean;
+}
+
+function TodoList() {
+  const [polozky, setPolozky] = useState&lt;TodoPolozka[]&gt;([]);
+
+  const pridej = (text: string) => {
+    setPolozky([
+      ...polozky,
+      { id: Date.now(), text, hotovo: false },
+    ]);
+  };
+}</code></pre>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Pokročilejší</div>
+  <h2>Union, optional, pole</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">// Union — jedna z možností
+type Stav = "idle" | "loading" | "error";
+
+// Optional — pole nemusí být
+interface Uzivatel {
+  id: number;
+  jmeno: string;
+  email?: string;   // ? = volitelné
+}
+
+// Pole
+const ids: number[] = [1, 2, 3];
+const tagy: Array&lt;string&gt; = ["react", "vite"];</code></pre>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 <code>"a" | "b"</code> = union. <code>?</code> u property = nemusí být v objektu.</p>
+  </div>
+</section>
+
+<section class="ts-bg slide-dense">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Příklady</div>
+  <h2>Časté vzory v projektu</h2>
+  <div class="div-ts"></div>
+  <div class="example-grid">
+    <div class="example-card">
+      <h4>1. Props komponenty</h4>
+      <pre><code class="language-typescript">interface Props {
+  titul: string;
+}
+function H({ titul }: Props) { … }</code></pre>
+    </div>
+    <div class="example-card">
+      <h4>2. Seznam v state</h4>
+      <pre><code class="language-typescript">const [items, setItems] =
+  useState&lt;Item[]&gt;([]);</code></pre>
+    </div>
+    <div class="example-card">
+      <h4>3. Událost formuláře</h4>
+      <pre><code class="language-typescript">const onSubmit = (
+  e: FormEvent&lt;HTMLFormElement&gt;
+) => { e.preventDefault(); };</code></pre>
+    </div>
+    <div class="example-card">
+      <h4>4. Redux selector</h4>
+      <pre><code class="language-typescript">const ukoly = useSelector(
+  (s: RootState) => s.todos.polozky
+);</code></pre>
+    </div>
+    <div class="example-card">
+      <h4>5. Dispatch s objektem</h4>
+      <pre><code class="language-typescript">dispatch(pridej({
+  text: "Nakoupit",
+  priorita: "vysoka",
+}));</code></pre>
+    </div>
+    <div class="example-card">
+      <h4>6. CSS modul</h4>
+      <pre><code class="language-typescript">import styles from "./X.module.css";
+// styles: Record&lt;string, string&gt;</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Vite</div>
+  <h2>Projekt s TypeScriptem</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Při <code>npm create vite@latest</code> zvol šablonu <strong>React + TypeScript</strong>.
+    Soubory komponent: <code>.tsx</code>, konfigurace: <code>tsconfig.json</code>, <code>tsconfig.app.json</code>.
+  </div>
+  <pre><code class="language-bash">npm create vite@latest muj-projekt
+# → React → TypeScript
+
+src/
+├── main.tsx
+├── App.tsx
+└── components/TodoList.tsx</code></pre>
+  <div class="demo-row fragment" style="margin-top:10px;">
+    <div class="preview-box" style="flex:1;">
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Simulace kompilace</p>
+        <button type="button" class="react-demo-btn" onclick="tsCompileRun()">Spustit tsc --noEmit</button>
+        <div class="ts-terminal" id="ts-compile-out">Čekám na kontrolu…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Redux</div>
+  <h2>Typy ve slice a store</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">interface TodoPolozka {
+  id: number;
+  text: string;
+  hotovo: boolean;
+}
+
+interface TodosState {
+  polozky: TodoPolozka[];
+}
+
+const initialState: TodosState = { polozky: [] };
+
+// RTK odvodí typy z createSlice — payload u pridej je string</code></pre>
+  <div class="card card-redux fragment" style="margin-top:8px;">
+    <p>Redux Toolkit + TypeScript: typ store lze exportovat jako <code>RootState</code> pro <code>useSelector</code>.</p>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript — Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — TypeScript</h2>
+  <div class="div-ts"></div>
+  <p style="font-size:.9rem;">Jaký příponu mají React komponenty s TypeScriptem?</p>
+  <div class="qopts" id="q-ts">
+    <button class="qopt" onclick="quiz(this,'q-ts',false)">A) &nbsp;<code>.jsx</code></button>
+    <button class="qopt" onclick="quiz(this,'q-ts',true)">B) &nbsp;<code>.tsx</code></button>
+    <button class="qopt" onclick="quiz(this,'q-ts',false)">C) &nbsp;<code>.ts</code> (bez X)</button>
+    <button class="qopt" onclick="quiz(this,'q-ts',false)">D) &nbsp;<code>.typescript</code></button>
+  </div>
+  <p class="qfb" id="q-ts-fb"></p>
+</section>
+
+<!-- HISTORIE KAPITOLA -->
+<section class="hist-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:36px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">📜</span>
+    <span class="badge b-hist" style="font-size:.78rem;">Kapitola 3</span>
+    <h1 class="hl-hist" style="margin-top:10px;">Historie Reactu</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Od class komponent k hookům</p>
+    <div class="div-hist" style="margin:16px auto;"></div>
+    <div class="chap-num">03</div>
+  </div>
+</section>
+
+<section class="hist-bg">
+  <div class="slabel">Historie</div>
+  <div class="badge b-hist">Časová osa</div>
+  <h2>Jak se React vyvíjel</h2>
+  <div class="div-hist"></div>
+  <div class="hist-timeline">
+    <div class="hist-era">
+      <span class="hist-era-year">2013</span>
+      <div><strong>Class komponenty</strong> — <code>extends React.Component</code>, <code>this.state</code>, <code>render()</code></div>
+    </div>
+    <div class="hist-era">
+      <span class="hist-era-year">2018</span>
+      <div><strong>Hooks</strong> — funkční komponenty + <code>useState</code>, <code>useEffect</code> (React 16.8)</div>
+    </div>
+    <div class="hist-era">
+      <span class="hist-era-year">dnes</span>
+      <div><strong>Standard</strong> — nový kód píšeme funkčně; class komponenty jen v legacy projektech</div>
+    </div>
+  </div>
+</section>
+
+<section class="hist-bg slide-dense">
+  <div class="slabel">Historie</div>
+  <div class="badge b-hist">Class vs funkce</div>
+  <h2>Stejná komponenta — dva zápisy</h2>
+  <div class="div-hist"></div>
+  <div class="react-pair">
+    <div class="react-pair-block">
+      <div class="react-pair-label lbl-old">Class (starší)</div>
+      <pre><code class="language-javascript">class Pocitadlo extends React.Component {
+  state = { pocet: 0 };
+
+  render() {
+    return (
+      &lt;div&gt;
+        &lt;p&gt;{this.state.pocet}&lt;/p&gt;
+        &lt;button onClick={() =&gt;
+          this.setState({ pocet: this.state.pocet + 1 })
+        }&gt;+1&lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+}</code></pre>
+    </div>
+    <div class="react-pair-block">
+      <div class="react-pair-label lbl-new">Funkce + hooks (dnes)</div>
+      <pre><code class="language-javascript">function Pocitadlo() {
+  const [pocet, setPocet] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;{pocet}&lt;/p&gt;
+      &lt;button onClick={() =&gt;
+        setPocet(pocet + 1)
+      }&gt;+1&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+    </div>
+  </div>
+  <div class="preview-box fragment" style="margin-top:12px;max-width:420px;">
+    <div class="preview-bar">
+      <div class="pb-dot dot-red"></div>
+      <div class="pb-dot dot-js"></div>
+      <div class="pb-dot dot-green"></div>
+      <div class="pb-url">oba zápisy — stejný výsledek</div>
+    </div>
+    <div class="style-live" style="text-align:center;">
+      <p class="demo-interactive-hint">✋ +1 funguje v class i hooks verzi</p>
+      <p class="react-demo-counter">Počet: <span id="hist-counter">0</span></p>
+      <button type="button" class="react-demo-btn" onclick="histCounterInc()">+1</button>
+      <button type="button" class="react-demo-btn secondary" onclick="histCounterReset()">Reset</button>
+    </div>
+  </div>
+  <div class="card card-hist fragment" style="margin-top:10px;">
+    <p>💡 Hooks zjednodušily sdílení logiky — nemusíš dědit z třídy ani používat HOC.</p>
+  </div>
+</section>
+
+<section class="hist-bg">
+  <div class="slabel">Historie</div>
+  <div class="badge b-hist">Redux v kontextu</div>
+  <h2>Redux — proč vznikl</h2>
+  <div class="div-hist"></div>
+  <div class="g2">
+    <div class="card card-hist">
+      <h4>Problém (cca 2015)</h4>
+      <p>Velké aplikace — stav všude, props se předávají 5 úrovní dolů (<strong>prop drilling</strong>).</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Řešení</h4>
+      <p><strong>Redux</strong> — jeden store, předvídatelný tok: action → reducer → UI.</p>
+    </div>
+  </div>
+  <p class="fragment" style="font-size:.85rem;color:var(--c-muted);margin-top:10px;">
+    Dnes: <strong>Redux Toolkit</strong> + <code>react-redux</code> — méně boilerplate než původní Redux.
+  </p>
+</section>
+
+<!-- KVÍZ HISTORIE -->
+<section class="hist-bg">
+  <div class="slabel">Historie — Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — historie</h2>
+  <div class="div-hist"></div>
+  <p style="font-size:.9rem;">Kdy přibyly hooks (<code>useState</code>, <code>useEffect</code>)?</p>
+  <div class="qopts" id="q1b">
+    <button class="qopt" onclick="quiz(this,'q1b',false)">A) React 15 (2016)</button>
+    <button class="qopt" onclick="quiz(this,'q1b',true)">B) React 16.8 (2019)</button>
+    <button class="qopt" onclick="quiz(this,'q1b',false)">C) React 18 (2022)</button>
+    <button class="qopt" onclick="quiz(this,'q1b',false)">D) Od první verze Reactu</button>
+  </div>
+  <p class="qfb" id="q1b-fb"></p>
+</section>
+
+<!-- STYLY KAPITOLA -->
+<section class="style-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:36px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🎨</span>
+    <span class="badge b-sc" style="font-size:.78rem;">Kapitola 4</span>
+    <h1 class="hl-sc" style="margin-top:10px;">Styly v Reactu</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">className · App.css · CSS moduly · inline · Todo komponenty</p>
+    <div class="div-sc" style="margin:16px auto;"></div>
+    <div class="chap-num">04</div>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-tip">Přehled</div>
+  <h2>Jak v Reactu stylovat?</h2>
+  <div class="div-sc"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    V Reactu nepíšeš <code>style="..."</code> jako hlavní způsob — používáš <code>className</code> a CSS soubory.
+    <strong>App.css</strong> = globální vzhled stránky. <strong>*.module.css</strong> = třídy jen pro jednu komponentu (bez kolizí jmen).
+  </div>
+  <div class="g2">
+    <div class="card card-sc">
+      <h4>1. Globální CSS</h4>
+      <p><code>App.css</code>, <code>index.css</code> — layout celé aplikace</p>
+    </div>
+    <div class="card card-sc">
+      <h4>2. CSS moduly</h4>
+      <p><code>Button.module.css</code> — styly jen pro jednu komponentu</p>
+    </div>
+    <div class="card card-sc">
+      <h4>3. className</h4>
+      <p>Místo HTML atributu <code>class</code> (rezervované v JS)</p>
+    </div>
+    <div class="card card-sc">
+      <h4>4. Inline <code>style</code></h4>
+      <p>Dynamické hodnoty z props — objekt, ne řetězec CSS</p>
+    </div>
+  </div>
+  <div class="card card-tip demo-foot fragment">
+    <p>💡 V našem kurzu stačí <strong>obyčejné CSS soubory</strong> — žádná knihovna navíc (MUI, styled-components…).</p>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">className</div>
+  <h2>className — CSS třídy v JSX</h2>
+  <div class="div-sc"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">// ❌ class je rezervované slovo v JavaScriptu
+// &lt;div class="karta"&gt;
+
+// ✅ v Reactu:
+&lt;div className="karta"&gt;
+&lt;div className={`polozka ${hotovo ? 'hotovo' : ''}`}&gt;
+&lt;div className={[styles.item, hotovo && styles.done].filter(Boolean).join(' ')}&gt;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Klikni na kartu — přepne className</p>
+        <div class="style-demo-card" onclick="classDemoToggle(this)"><span>Aktivní úkol</span></div>
+        <div class="style-demo-card done" onclick="classDemoToggle(this)"><span>Hotový úkol</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">Soubory</div>
+  <h2>index.css vs App.css</h2>
+  <div class="div-sc"></div>
+  <div class="g2">
+    <div class="card card-sc">
+      <h4>src/index.css</h4>
+      <p>Import v <code>main.jsx</code> — reset, font, <code>box-sizing</code> pro celou stránku.</p>
+    </div>
+    <div class="card card-sc">
+      <h4>src/App.css</h4>
+      <p>Import v <code>App.jsx</code> — layout aplikace, pozadí, centrování karty.</p>
+    </div>
+  </div>
+  <pre class="fragment"><code class="language-javascript">// main.jsx
+import './index.css';
+
+// App.jsx
+import './App.css';</code></pre>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">Globální CSS</div>
+  <h2>App.css — layout aplikace</h2>
+  <div class="div-sc"></div>
+  <div class="demo-row">
+    <div class="css-pair">
+      <div class="css-pair-block">
+        <div class="css-pair-label lbl-css">App.css</div>
+        <pre><code class="language-css">.todo-app-wrap {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+  background: linear-gradient(160deg, #e0f2fe, #f8fafc);
+}
+
+.todo-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.1);
+}</code></pre>
+      </div>
+      <div class="css-pair-block">
+        <div class="css-pair-label lbl-js">App.jsx</div>
+        <pre><code class="language-javascript">import './App.css';
+
+function App() {
+  return (
+    &lt;div className="todo-app-wrap"&gt;
+      &lt;main className="todo-card"&gt;…&lt;/main&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live style-preview-page">
+        <div class="todo-card">
+          <h2>📝 Moje úkoly</h2>
+          <p>Karta uprostřed stránky — styly z App.css</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">CSS moduly</div>
+  <h2>*.module.css — styly pro jednu komponentu</h2>
+  <div class="div-sc"></div>
+  <div class="demo-row">
+    <div class="css-pair">
+      <div class="css-pair-block">
+        <div class="css-pair-label lbl-css">TodoItem.module.css</div>
+        <pre><code class="language-css">.item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 4px solid #0891b2;
+  background: #f1f5f9;
+}
+.done {
+  opacity: 0.75;
+  text-decoration: line-through;
+  border-left-color: #22c55e;
+}</code></pre>
+      </div>
+      <div class="css-pair-block">
+        <div class="css-pair-label lbl-js">TodoItem.jsx</div>
+        <pre><code class="language-javascript">import styles from './TodoItem.module.css';
+
+function TodoItem({ text, hotovo }) {
+  const trida = hotovo
+    ? `${styles.item} ${styles.done}`
+    : styles.item;
+
+  return &lt;li className={trida}&gt;{text}&lt;/li&gt;;
+}</code></pre>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Klikni na položku — přepne hotovo</p>
+        <ul style="list-style:none;padding:0;margin:0;" id="mod-demo-list">
+          <li class="mod-item" onclick="modDemoToggle(this)">Nakoupit</li>
+          <li class="mod-item" onclick="modDemoToggle(this)">Naučit React</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="demo-foot fragment" style="font-size:.82rem;color:var(--c-muted);">
+    Vite při buildu přejmenuje třídy (např. <code>item_x7f2a</code>) — žádná kolize mezi komponentami.
+  </p>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">Podmíněné třídy</div>
+  <h2>Dynamický className z props</h2>
+  <div class="div-sc"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">function Tag({ typ, children }) {
+  // typ: 'info' | 'ok' | 'err'
+  return (
+    &lt;span className={`tag tag-${typ}`}&gt;
+      {children}
+    &lt;/span&gt;
+  );
+}
+
+// CSS modul + podmínka:
+&lt;li className={hotovo ? styles.done : styles.item}&gt;</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Vyber typ tagu</p>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm active" onclick="tagDemoPick('info')">info</button>
+          <button type="button" class="demo-btn-sm" onclick="tagDemoPick('ok')">ok</button>
+          <button type="button" class="demo-btn-sm" onclick="tagDemoPick('err')">err</button>
+        </div>
+        <span class="tag-pill" id="tag-demo-preview">náhled: info</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">Inline</div>
+  <h2>style={{ }} — hodnoty z props</h2>
+  <div class="div-sc"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">function ProgressBar({ procent }) {
+  return (
+    &lt;div style={{
+      height: 8,
+      borderRadius: 4,
+      background: '#e2e8f0',
+    }}&gt;
+      &lt;div style={{
+        width: `${procent}%`,
+        height: '100%',
+        background: '#0891b2',
+      }} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Posuň slider — mění se inline šířka</p>
+        <p class="progress-demo-label" id="progress-demo-label">Hotovo: 65 %</p>
+        <input type="range" class="demo-range" id="progress-demo-range"
+          min="0" max="100" value="65" oninput="progressDemoSync(this)" />
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-demo-fill" style="width:65%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card card-tip demo-foot fragment">
+    <p>💡 Inline jen pro <strong>čísla/barvy z dat</strong>. Vše ostatní drž v <code>.css</code> / <code>.module.css</code>.</p>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-tip">Rozhodování</div>
+  <h2>Kdy použít který způsob?</h2>
+  <div class="div-sc"></div>
+  <div class="g2">
+    <div class="card card-sc"><h4>App.css / index.css</h4><p>Pozadí stránky, centrování, globální font</p></div>
+    <div class="card card-sc"><h4>*.module.css</h4><p>TodoList, TodoForm, TodoHeader — vzhled komponent</p></div>
+    <div class="card card-sc"><h4>className + šablona</h4><p>Stav hotovo / aktivní — podmíněné třídy</p></div>
+    <div class="card card-sc"><h4>style={{ }}</h4><p>Šířka progress baru, barva z API</p></div>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">Todo projekt</div>
+  <h2>TodoHeader + formulář — v praxi</h2>
+  <div class="div-sc"></div>
+  <div class="demo-row">
+    <div class="css-pair">
+      <div class="css-pair-block">
+        <div class="css-pair-label lbl-css">TodoHeader.module.css</div>
+        <pre><code class="language-css">.title { color: #0891b2; font-size: 1.35rem; margin: 0 0 12px; }
+.count { font-size: 0.85rem; color: #64748b; margin-left: 8px; }</code></pre>
+      </div>
+      <div class="css-pair-block">
+        <div class="css-pair-label lbl-js">TodoHeader.jsx</div>
+        <pre><code class="language-javascript">import styles from './TodoHeader.module.css';
+
+export default function TodoHeader({ pocet }) {
+  return (
+    &lt;h1 className={styles.title}&gt;
+      📝 Moje úkoly
+      &lt;span className={styles.count}&gt;({pocet})&lt;/span&gt;
+    &lt;/h1&gt;
+  );
+}</code></pre>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <h2 class="react-demo-title">📝 Moje úkoly <span class="react-demo-muted" style="font-size:.8rem;">(2)</span></h2>
+        <div class="style-form-preview">
+          <input type="text" placeholder="Nový úkol…" readonly />
+          <button type="button">Přidat</button>
+        </div>
+        <ul class="style-list-preview">
+          <li>⬜ Nakoupit</li>
+          <li class="done fragment">✅ Naučit React</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">TodoForm</div>
+  <h2>TodoForm — CSS modul + layout</h2>
+  <div class="div-sc"></div>
+  <div class="demo-row">
+    <div class="css-pair">
+      <div class="css-pair-block">
+        <div class="css-pair-label lbl-css">TodoForm.module.css</div>
+        <pre><code class="language-css">.form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+.btn {
+  padding: 9px 16px;
+  background: #0891b2;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+}</code></pre>
+      </div>
+      <div class="css-pair-block">
+        <div class="css-pair-label lbl-js">TodoForm.jsx</div>
+        <pre><code class="language-javascript">import styles from './TodoForm.module.css';
+
+return (
+  &lt;form className={styles.form} onSubmit={odeslat}&gt;
+    &lt;input className={styles.input} … /&gt;
+    &lt;button className={styles.btn}&gt;Přidat&lt;/button&gt;
+  &lt;/form&gt;
+);</code></pre>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">náhled</div>
+      </div>
+      <div class="style-live">
+        <form class="style-form-preview" onsubmit="event.preventDefault()">
+          <input type="text" placeholder="Nový úkol…" />
+          <button type="submit">Přidat</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="style-bg">
+  <div class="slabel">Styly</div>
+  <div class="badge b-sc">Struktura</div>
+  <h2>CSS soubory v Todo projektu</h2>
+  <div class="div-sc"></div>
+  <pre><code class="language-text">src/
+├── index.css              # globální reset / font
+├── App.css                # .todo-app-wrap, .todo-card
+└── components/
+    ├── TodoHeader.module.css
+    ├── TodoForm.module.css
+    ├── TodoList.module.css
+    └── …jsx u každého modulu</code></pre>
+  <div class="card card-tip demo-foot fragment">
+    <p>📁 Jeden <code>.module.css</code> vedle každé komponenty, která potřebuje vlastní vzhled.</p>
+  </div>
+</section>
+
+<!-- KVÍZ STYLY -->
+<section class="style-bg">
+  <div class="slabel">Styly — Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — styly</h2>
+  <div class="div-sc"></div>
+  <p style="font-size:.9rem;">Proč v JSX píšeme <code>className</code> místo <code>class</code>?</p>
+  <div class="qopts" id="q2">
+    <button class="qopt" onclick="quiz(this,'q2',false)">A) React neumí HTML</button>
+    <button class="qopt" onclick="quiz(this,'q2',true)">B) <code>class</code> je rezervované slovo v JavaScriptu</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">C) CSS moduly to vyžadují</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">D) Kvůli Reduxu</button>
+  </div>
+  <p class="qfb" id="q2-fb"></p>
+</section>
+
+<!-- KVÍZ STYLY 2 -->
+<section class="style-bg">
+  <div class="slabel">Styly — Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>CSS moduly — co importuješ?</h2>
+  <div class="div-sc"></div>
+  <p style="font-size:.9rem;">Co vrací <code>import styles from './Btn.module.css'</code>?</p>
+  <div class="qopts" id="q2b">
+    <button class="qopt" onclick="quiz(this,'q2b',false)">A) &nbsp;Hotový JSX element</button>
+    <button class="qopt" onclick="quiz(this,'q2b',true)">B) &nbsp;Objekt s mapováním názvů tříd</button>
+    <button class="qopt" onclick="quiz(this,'q2b',false)">C) &nbsp;Celý CSS soubor jako řetězec</button>
+    <button class="qopt" onclick="quiz(this,'q2b',false)">D) &nbsp;Redux reducer</button>
+  </div>
+  <p class="qfb" id="q2b-fb"></p>
+</section>
+
+<!-- REDUX KAPITOLA -->
+<section class="redux-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:36px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">📦</span>
+    <span class="badge b-redux" style="font-size:.78rem;">Kapitola 5</span>
+    <h1 class="hl-redux" style="margin-top:10px;">Redux</h1>
+    <p style="color:var(--c-muted);font-size:1rem;margin-top:6px;">Předvídatelný globální stav</p>
+    <div class="div-redux" style="margin:16px auto;"></div>
+    <div class="chap-num">05</div>
+  </div>
+</section>
+
+<!-- REDUX: PROČ -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Proč Redux?</div>
+  <h2>Problém: prop drilling</h2>
+  <div class="div-redux"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+  <strong>Prop drilling</strong> = stav a funkce se předávají přes komponenty, které je samy nepoužívají — jen „přeposílají“ dál.
+  Redux dává <strong>jedno místo pravdy</strong> (store); komponenta si data vezme přes <code>useSelector</code>.
+  </div>
+  <div class="g2">
+    <div class="card card-redux">
+      <h4>Bez Reduxu</h4>
+      <p>Stav v rodiči → props do dítěte → do vnuka. Nepřehledné.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>S Reduxem</h4>
+      <p>Jedna <strong>store</strong> — každá komponenta si vezme, co potřebuje.</p>
+    </div>
+  </div>
+  <div class="flow fragment">
+    <span class="fx">Action</span> → <span class="fx">Reducer</span> → <span class="fx">Store</span> → <span class="fr">React UI</span>
+  </div>
+</section>
+
+
+<!-- REDUX: BEZ VS S -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Srovnání</div>
+  <h2>Bez Reduxu vs s Reduxem</h2>
+  <div class="div-redux"></div>
+  <div class="demo-compare">
+    <div class="compare-col bad">
+      <div class="compare-head bad">Bez Reduxu — prop drilling</div>
+      <pre><code class="language-javascript">// App drží stav, předává dolů
+function App() {
+  const [ukoly, setUkoly] = useState([]);
+  return (
+    &lt;Layout ukoly={ukoly} setUkoly={setUkoly}&gt;
+      &lt;Sidebar ukoly={ukoly} /&gt;
+      &lt;TodoList ukoly={ukoly} setUkoly={setUkoly} /&gt;
+    &lt;/Layout&gt;
+  );
+}
+
+// TodoList jen předává dál…
+function TodoList({ ukoly, setUkoly }) {
+  return ukoly.map(u =&gt; (
+    &lt;Row key={u.id} ukol={u} setUkoly={setUkoly} /&gt;
+  ));
+}</code></pre>
+    </div>
+    <div class="compare-col good">
+      <div class="compare-head good">S Reduxem — store</div>
+      <pre><code class="language-javascript">// TodoList si vezme data ze store
+import { useSelector, useDispatch } from 'react-redux';
+import { prepni } from './todoSlice';
+
+function TodoList() {
+  const ukoly = useSelector(s =&gt; s.todos.polozky);
+  const dispatch = useDispatch();
+
+  return ukoly.map(u =&gt; (
+    &lt;li key={u.id}
+      onClick={() =&gt; dispatch(prepni(u.id))}&gt;
+      {u.text}
+    &lt;/li&gt;
+  ));
+}</code></pre>
+    </div>
+  </div>
+  <div class="demo-row fragment" style="margin-top:12px;">
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">bez Redux</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Prop drilling — stav jde dolů</p>
+        <button type="button" class="demo-btn-sm" onclick="drillDemoNext()">Poslat props níž →</button>
+        <p class="demo-toast" id="drill-demo-path" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;">
+          App [ukoly, setUkoly]
+        </p>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">s Redux</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ TodoList čte store přímo</p>
+        <button type="button" class="demo-btn-sm active" onclick="storeDemoRead()">useSelector()</button>
+        <p class="demo-toast" id="store-demo-msg">Žádné props mezi komponentami</p>
+      </div>
+    </div>
+  </div>
+  <p class="demo-foot fragment" style="font-size:.82rem;color:var(--c-muted);">
+    Komponenta uprostřed stromu nemusí znát props jen proto, aby je poslala dál.
+  </p>
+</section>
+
+<!-- REDUX: KONCEPTY -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Pojmy</div>
+  <h2>Store, Action, Reducer</h2>
+  <div class="div-redux"></div>
+  <div class="g3">
+    <div class="card card-redux">
+      <h4>Store</h4>
+      <p>Jediný objekt — „zdroj pravdy“. Celá aplikace čte odtud.</p>
+      <pre style="font-size:.68rem;margin:8px 0 0;"><code>{ todos: { polozky: [...] } }</code></pre>
+    </div>
+    <div class="card card-redux">
+      <h4>Action</h4>
+      <p>Popis události — musí mít <code>type</code>, volitelně <code>payload</code>.</p>
+      <pre style="font-size:.68rem;margin:8px 0 0;"><code>{ type: 'todos/pridej',
+  payload: 'Nakoupit' }</code></pre>
+    </div>
+    <div class="card card-redux">
+      <h4>Reducer</h4>
+      <p>Čistá funkce: <code>(state, action) =&gt; novýState</code>. Nikdy nemění state přímo mimo RTK.</p>
+    </div>
+  </div>
+</section>
+
+<!-- REDUX: TOK DAT -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Tok dat</div>
+  <h2>Jednosměrný tok — vždy stejně</h2>
+  <div class="div-redux"></div>
+  <div class="demo-row">
+    <div>
+      <div class="flow">
+        <strong>1.</strong> Uživatel klikne → komponenta zavolá <span class="fx">dispatch(action)</span><br/>
+        <strong>2.</strong> <span class="fx">Reducer</span> spočítá nový stav ze starého + action<br/>
+        <strong>3.</strong> <span class="fx">Store</span> uloží nový stav<br/>
+        <strong>4.</strong> <span class="fr">useSelector</span> v komponentách → React překreslí UI
+      </div>
+      <div class="card card-tip fragment" style="margin-top:10px;">
+        <p>💡 Data <strong>nikdy nejdou</strong> přímo z komponenty A do B — vždy přes store.</p>
+      </div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">animace</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Spusť animaci toku</p>
+        <div class="redux-flow-steps" id="redux-anim-steps">
+          <div class="redux-flow-step">1. dispatch(action)</div>
+          <div class="redux-flow-step">2. reducer → nový state</div>
+          <div class="redux-flow-step">3. store uloží stav</div>
+          <div class="redux-flow-step">4. useSelector → překreslení UI</div>
+        </div>
+        <button type="button" class="react-demo-btn" style="margin-top:10px;" onclick="reduxAnimRun()">▶ Ukázat tok</button>
+        <p class="demo-toast" id="redux-anim-msg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REDUX: KROK ZA KROKEM -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Příklad</div>
+  <h2>Přidání úkolu — krok za krokem</h2>
+  <div class="div-redux"></div>
+  <div class="demo-row">
+    <div class="redux-steps-list" id="redux-krok-list">
+      <div class="redux-step" data-krok="0"><span class="redux-step-num">1</span><div><strong>TodoForm</strong> — uživatel napíše „Nakoupit“ a odešle formulář</div></div>
+      <div class="redux-step" data-krok="1"><span class="redux-step-num">2</span><div><code>dispatch(pridej("Nakoupit"))</code> — pošle action do store</div></div>
+      <div class="redux-step" data-krok="2"><span class="redux-step-num">3</span><div>Reducer <code>pridej</code> přidá položku do <code>state.polozky</code></div></div>
+      <div class="redux-step" data-krok="3"><span class="redux-step-num">4</span><div>Store má nový stav — pole úkolů o jeden větší</div></div>
+      <div class="redux-step" data-krok="4"><span class="redux-step-num">5</span><div><strong>TodoList</strong> přes <code>useSelector</code> vidí nová data</div></div>
+      <div class="redux-step" data-krok="5"><span class="redux-step-num">6</span><div>React vykreslí aktualizovaný seznam</div></div>
+    </div>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">krok za krokem</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Procházej kroky</p>
+        <button type="button" class="react-demo-btn" onclick="reduxKrokNext()">Další krok →</button>
+        <button type="button" class="react-demo-btn secondary" onclick="reduxKrokReset()">↺ Od začátku</button>
+        <p class="demo-toast" id="redux-krok-msg">Krok 0 — připraveno</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REDUX: DISPATCH PRAKTICKY -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Prakticky</div>
+  <h2>dispatch v komponentě — kompletní příklad</h2>
+  <div class="div-redux"></div>
+  <div class="demo-row">
+    <pre><code class="language-javascript">import { useDispatch } from 'react-redux';
+import { pridej } from '../features/todos/todoSlice';
+
+function TodoForm() {
+  const dispatch = useDispatch();
+
+  const odeslat = (e) => {
+    e.preventDefault();
+    dispatch(pridej('Nakoupit'));  // → action do store
+  };
+
+  return &lt;form onSubmit={odeslat}&gt;…&lt;/form&gt;;
+}
+
+// TodoList jen čte:
+const polozky = useSelector(s => s.todos.polozky);</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar">
+        <div class="pb-dot dot-red"></div>
+        <div class="pb-dot dot-js"></div>
+        <div class="pb-dot dot-green"></div>
+        <div class="pb-url">Redux tok</div>
+      </div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Mini store — přidej úkol</p>
+        <div class="redux-mini-form">
+          <input type="text" id="redux-mini-input" placeholder="Nakoupit…" autocomplete="off" />
+          <button type="button" class="react-demo-btn" onclick="reduxMiniAdd()">dispatch(pridej)</button>
+        </div>
+        <pre class="redux-mini-store" id="redux-mini-store">store: { polozky: [] }</pre>
+        <ul class="redux-mini-list" id="redux-mini-list"></ul>
+        <p class="demo-toast" id="redux-mini-log"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REDUX: IMER -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Redux Toolkit</div>
+  <h2>Proč můžeme psát „state.push“?</h2>
+  <div class="div-redux"></div>
+  <pre><code class="language-javascript">// V createSlice reducers — vypadá jako mutace, ale není:
+pridej: (state, action) => {
+  state.polozky.push({   // ✅ RTK používá Immer
+    id: Date.now(),
+    text: action.payload,
+    hotovo: false,
+  });
+}</code></pre>
+  <div class="card card-redux fragment" style="margin-top:8px;">
+    <p><strong>Immer</strong> pod kapotou vytvoří nový immutable stav — nemusíš ručně kopírovat pole <code>[...state, nova]</code>.</p>
+  </div>
+</section>
+
+<!-- REDUX: SLICE -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Redux Toolkit</div>
+  <h2>createSlice</h2>
+  <div class="div-redux"></div>
+  <pre><code class="language-typescript">import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+
+const todoSlice = createSlice({
+  name: 'todos',
+  initialState: { polozky: [] as TodoPolozka[] },
+  reducers: {
+    pridej: (state, action: PayloadAction&lt;PridejPayload&gt;) => {
+      state.polozky.unshift({
+        id: Date.now(),
+        text: action.payload.text,
+        priorita: action.payload.priorita,
+        hotovo: false,
+        vytvoreno: Date.now(),
+      });
+    },
+    prepni: (state, action: PayloadAction&lt;number&gt;) => {
+      const t = state.polozky.find(x => x.id === action.payload);
+      if (t) t.hotovo = !t.hotovo;
+    },
+    odeber: (state, action: PayloadAction&lt;number&gt;) => {
+      state.polozky = state.polozky.filter(x => x.id !== action.payload);
+    },
+    vycistiHotove: (state) => {
+      state.polozky = state.polozky.filter(x => !x.hotovo);
+    },
+  },
+});
+
+export const { pridej, prepni, odeber, vycistiHotove } = todoSlice.actions;</code></pre>
+</section>
+
+<!-- REDUX: SELECTORS -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Selectory</div>
+  <h2>Odvozená data — selectory a čisté funkce</h2>
+  <div class="div-redux"></div>
+  <div class="explain-box">
+    <div class="explain-label">Proč ne vše do store?</div>
+    Statistiky (počet hotových, %) a filtrovaný seznam <strong>počítáš ze stavu</strong> — nemusíš je znovu ukládat do Reduxu.
+  </div>
+  <pre><code class="language-typescript">// todoSelectors.ts
+export function selectStatistiky(state: RootState) {
+  const polozky = state.todos.polozky;
+  const celkem = polozky.length;
+  const hotovo = polozky.filter(p => p.hotovo).length;
+  return {
+    celkem,
+    hotovo,
+    aktivni: celkem - hotovo,
+    procent: celkem ? Math.round((hotovo / celkem) * 100) : 0,
+  };
+}
+
+export function filtrujPolozky(polozky, filtr) {
+  if (filtr === "aktivni") return polozky.filter(p => !p.hotovo);
+  if (filtr === "hotove") return polozky.filter(p => p.hotovo);
+  return polozky;
+}</code></pre>
+  <div class="card card-redux fragment" style="margin-top:8px;">
+    <p><code>useSelector(selectStatistiky)</code> → hlavička + progress bar. <code>filtrujPolozky</code> → TodoList podle záložek.</p>
+  </div>
+</section>
+
+<!-- REDUX: STORE -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Konfigurace</div>
+  <h2>store.js + Provider</h2>
+  <div class="div-redux"></div>
+  <pre><code class="language-javascript">// store.js
+import { configureStore } from '@reduxjs/toolkit';
+import todoReducer from './features/todos/todoSlice';
+
+export const store = configureStore({
+  reducer: { todos: todoReducer },
+});
+
+// main.jsx — obalí celou aplikaci
+import { Provider } from 'react-redux';
+import { store } from './store';
+
+createRoot(document.getElementById('root')).render(
+  &lt;Provider store={store}&gt;
+    &lt;App /&gt;
+  &lt;/Provider&gt;
+);</code></pre>
+</section>
+
+<!-- REDUX: HOOKS -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Hooks</div>
+  <h2>useSelector &amp; useDispatch</h2>
+  <div class="div-redux"></div>
+  <pre><code class="language-javascript">import { useSelector, useDispatch } from 'react-redux';
+import { prepni } from './features/todos/todoSlice';
+import styles from './TodoList.module.css';
+
+function TodoList() {
+  const polozky = useSelector(s => s.todos.polozky);
+  const dispatch = useDispatch();
+
+  if (!polozky.length) {
+    return &lt;p className={styles.empty}&gt;Zatím žádné úkoly.&lt;/p&gt;;
+  }
+
+  return (
+    &lt;ul className={styles.list}&gt;
+      {polozky.map(t => (
+        &lt;li
+          key={t.id}
+          className={t.hotovo ? styles.done : ''}
+          onClick={() => dispatch(prepni(t.id))}
+        &gt;
+          &lt;input type="checkbox" readOnly checked={t.hotovo} /&gt;
+          {t.text}
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+</section>
+
+<!-- REDUX: store.js -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">store.js</div>
+  <h2>configureStore — sjednocení reducerů</h2>
+  <div class="div-redux"></div>
+  <pre><code class="language-javascript">// src/store.js
+import { configureStore } from '@reduxjs/toolkit';
+import todoReducer from './features/todos/todoSlice';
+
+export const store = configureStore({
+  reducer: {
+    todos: todoReducer,   // state.todos.polozky
+  },
+});
+
+// Typ stavu (volitelné, pro TypeScript později):
+// RootState = ReturnType&lt;typeof store.getState&gt;</code></pre>
+</section>
+
+<!-- REDUX: DEVTOOLS -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">DevTools</div>
+  <h2>Ladění — Redux DevTools</h2>
+  <div class="div-redux"></div>
+  <div class="g2">
+    <div class="card card-redux">
+      <h4>Rozšíření do prohlížeče</h4>
+      <p>„Redux DevTools“ — u každé action vidíš stav před a po změně.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Automaticky v dev módu</h4>
+      <p><code>configureStore</code> z Redux Toolkit DevTools zapne sám při <code>npm run dev</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- REDUX: KDY -->
+<section class="redux-bg">
+  <div class="slabel">Redux</div>
+  <div class="badge b-redux">Rozhodnutí</div>
+  <h2>Kdy Redux, kdy useState?</h2>
+  <div class="div-redux"></div>
+  <div class="g2">
+    <div class="card card-react">
+      <h4>useState stačí</h4>
+      <p>Text ve formuláři, otevřený modal, stav jen v jedné komponentě.</p>
+    </div>
+    <div class="card card-redux">
+      <h4>Redux se hodí</h4>
+      <p>Seznam úkolů (Form + List), přihlášený uživatel, košík e-shopu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- KVÍZ REDUX -->
+<section class="redux-bg">
+  <div class="slabel">Redux — Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — Redux</h2>
+  <div class="div-redux"></div>
+  <p style="font-size:.9rem;">Který hook čte data ze store?</p>
+  <div class="qopts" id="q3">
+    <button class="qopt" onclick="quiz(this,'q3',false)">A) &nbsp;<code>useDispatch</code></button>
+    <button class="qopt" onclick="quiz(this,'q3',true)">B) &nbsp;<code>useSelector</code></button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">C) &nbsp;<code>useState</code></button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">D) &nbsp;<code>useStyle</code></button>
+  </div>
+  <p class="qfb" id="q3-fb"></p>
+</section>
+
+<!-- SLOŽENÍ -->
+<section class="app-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:28px 0;">
+    <span style="font-size:3rem;display:block;margin-bottom:12px;">🏗️</span>
+    <span class="badge b-tip" style="font-size:.78rem;">Kapitola 6</span>
+    <h1 style="margin-top:10px;">Dáme to <span class="hl-acc">dohromady</span></h1>
+    <div class="div-acc" style="margin:14px auto;"></div>
+    <p style="font-size:.9rem;color:var(--c-muted);">Společně postavíme jednoduchou Todo aplikaci</p>
+    <p class="fragment" style="font-size:.82rem;color:var(--c-muted);margin-top:10px;">Na konci uvidíš <strong>živý výsledek</strong> — Todo app v prohlížeči.</p>
+  </div>
+</section>
+
+<!-- PROJEKT: POSTUP -->
+<section class="app-bg">
+  <div class="slabel">Aplikace</div>
+  <div class="badge b-tip">Postup</div>
+  <h2>Jak aplikaci postavíme — 8 kroků</h2>
+  <div class="div-acc"></div>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-dot td-vite">1</div><div class="tl-body"><strong>Vite projekt</strong><p><code>npm create vite</code> + <code>npm install</code> balíčků</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-redux">2</div><div class="tl-body"><strong>todoSlice + store</strong><p>Redux — přidání a přepnutí úkolu</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-sc">3</div><div class="tl-body"><strong>App.css</strong><p>Pozadí a centrování stránky</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-sc">4</div><div class="tl-body"><strong>TodoHeader</strong><p>CSS modul — nadpis a počet</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-react">5</div><div class="tl-body"><strong>TodoForm</strong><p>HTML formulář + dispatch</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-redux">6</div><div class="tl-body"><strong>TodoList</strong><p>useSelector + useDispatch</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-react">7</div><div class="tl-body"><strong>App.jsx</strong><p>Spojíme komponenty do karty</p></div></div>
+    <div class="tl-item"><div class="tl-dot td-acc">8</div><div class="tl-body"><strong>Test</strong><p><code>npm run dev</code> — přidávej a odklikávej úkoly</p></div></div>
+  </div>
+</section>
+
+<!-- PROJEKT: STRUKTURA -->
+<section class="app-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-tip">Struktura</div>
+  <h2>Složky projektu</h2>
+  <div class="div-acc"></div>
+  <pre><code class="language-text">moje-todo-app/src/
+├── main.tsx
+├── App.tsx                 # filtr (useState) + layout
+├── App.css
+├── store.ts
+├── components/
+│   ├── TodoHeader.tsx      # statistiky + progress
+│   ├── TodoForm.tsx        # text + priorita + dispatch
+│   ├── TodoFilter.tsx      # záložky Vše/Aktivní/Hotové
+│   ├── TodoList.tsx        # map + prepni + odeber
+│   └── *.module.css
+└── features/todos/
+    ├── todoSlice.ts        # pridej, prepni, odeber…
+    └── todoSelectors.ts    # statistiky, filtrujPolozky</code></pre>
+  <div class="explain-box fragment">
+    <div class="explain-label">Spuštění</div>
+    <code>cd moje-todo-app</code> → <code>npm install</code> → <code>npm run dev</code> → prohlížeč na portu <strong>5173</strong>.
+    Kód v projektu odpovídá slajdům (TypeScript + stejné názvy souborů).
+  </div>
+</section>
+
+<!-- PROJEKT: CSS -->
+<section class="app-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-sc">App.css</div>
+  <h2>Klasické CSS — obal aplikace</h2>
+  <div class="div-sc"></div>
+  <div class="demo-stack">
+    <pre><code class="language-css">/* App.css */
+.todo-app-wrap {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 16px;
+  background: linear-gradient(160deg, #e3f2fd 0%, #f5f5f5 100%);
+}</code></pre>
+    <pre><code class="language-javascript">// App.jsx
+import './App.css';
+
+function App() {
+  return (
+    &lt;div className="todo-app-wrap"&gt;
+      &lt;main className="todo-card"&gt;…&lt;/main&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+  </div>
+</section>
+
+<!-- PROJEKT: APP -->
+<section class="app-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-react">App.jsx</div>
+  <h2>Hlavní layout — CSS + komponenty</h2>
+  <div class="div-react"></div>
+  <pre><code class="language-typescript">import { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { selectStatistiky } from './features/todos/todoSelectors';
+import { vycistiHotove } from './features/todos/todoSlice';
+
+function App() {
+  const [filtr, setFiltr] = useState&lt;FiltrUkolu&gt;('vse');
+  const stats = useSelector(selectStatistiky);
+  const dispatch = useDispatch();
+
+  return (
+    &lt;main className="todo-card"&gt;
+      &lt;TodoHeader {...stats} /&gt;
+      &lt;TodoForm /&gt;
+      &lt;TodoFilter filtr={filtr} onChange={setFiltr} /&gt;
+      &lt;TodoList filtr={filtr} /&gt;
+      &lt;button onClick={() =&gt; dispatch(vycistiHotove())}&gt;
+        Smazat dokončené
+      &lt;/button&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+</section>
+
+<!-- PROJEKT: FORM -->
+<section class="app-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-react">TodoForm.jsx</div>
+  <h2>Formulář — HTML + Redux</h2>
+  <div class="div-react"></div>
+  <pre><code class="language-typescript">function TodoForm() {
+  const [text, setText] = useState('');
+  const [priorita, setPriorita] = useState&lt;Priorita&gt;('stredni');
+  const dispatch = useDispatch&lt;AppDispatch&gt;();
+
+  const odeslat = (e: FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    dispatch(pridej({ text: text.trim(), priorita }));
+    setText('');
+  };
+
+  return (
+    &lt;form className={styles.form} onSubmit={odeslat}&gt;
+      &lt;input value={text} onChange={e =&gt; setText(e.target.value)} /&gt;
+      &lt;select value={priorita} onChange={e =&gt; setPriorita(e.target.value)}&gt;
+        &lt;option value="nizka"&gt;Nízká&lt;/option&gt;
+        &lt;option value="stredni"&gt;Střední&lt;/option&gt;
+        &lt;option value="vysoka"&gt;Vysoká&lt;/option&gt;
+      &lt;/select&gt;
+      &lt;button type="submit"&gt;Přidat&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+</section>
+
+<!-- PROJEKT: LIST -->
+<section class="app-bg">
+  <div class="slabel">Projekt</div>
+  <div class="badge b-redux">TodoList.jsx</div>
+  <h2>Seznam — HTML + Redux</h2>
+  <div class="div-redux"></div>
+  <pre><code class="language-typescript">function TodoList({ filtr }: { filtr: FiltrUkolu }) {
+  const vsechny = useSelector(selectVsechnyPolozky);
+  const polozky = filtrujPolozky(vsechny, filtr);
+  const dispatch = useDispatch&lt;AppDispatch&gt;();
+
+  return (
+    &lt;ul className={styles.list}&gt;
+      {polozky.map(t => (
+        &lt;li key={t.id} className={styles[t.priorita]}&gt;
+          &lt;button onClick={() =&gt; dispatch(prepni(t.id))}&gt;
+            {t.hotovo ? "✅" : "⬜"}
+          &lt;/button&gt;
+          &lt;span&gt;{t.text}&lt;/span&gt;
+          &lt;button onClick={() =&gt; dispatch(odeber(t.id))}&gt;×&lt;/button&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>▶ Další snímek — <strong>živá ukázka</strong> stejné aplikace (Redux tok v mini verzi)</p>
+  </div>
+</section>
+
+<!-- ŽIVÁ UKÁZKA APLIKACE -->
+<section class="app-bg">
+  <div class="slabel">Aplikace — Výsledek</div>
+  <div class="badge b-quiz">Živá ukázka</div>
+  <h2>Todo app — vyzkoušej si ji</h2>
+  <div class="div-acc"></div>
+  <div class="explain-box">
+    <div class="explain-label">Lokální verze (doporučeno)</div>
+    V terminálu ve složce prezentace:
+    <code class="code-block">cd moje-todo-app && npm install && npm run dev</code>
+    Otevři <strong>http://localhost:5173</strong> — plná verze: priorita, filtry, statistiky, smazání hotových.
+  </div>
+  <p style="font-size:.88rem;color:var(--c-muted);margin-bottom:10px;">
+    Níže <strong>zjednodušený náhled</strong> v prezentaci. Princip: <strong>dispatch → reducer → nový seznam</strong>.
+  </p>
+  <div class="preview-box">
+    <div class="preview-bar">
+      <div class="pb-dot dot-red"></div>
+      <div class="pb-dot dot-js"></div>
+      <div class="pb-dot dot-green"></div>
+      <div class="pb-url">localhost:5173</div>
+    </div>
+    <div class="todo-demo-scene">
+      <div class="todo-demo-paper">
+        <h3>📝 Moje úkoly <span id="todo-demo-count" style="font-size:.75rem;color:#666;font-weight:500;"></span></h3>
+        <form class="todo-demo-form" onsubmit="todoDemoAdd(event)">
+          <input type="text" id="todo-demo-input" placeholder="Nový úkol…" autocomplete="off" />
+          <button type="submit">Přidat</button>
+        </form>
+        <ul class="todo-demo-list" id="todo-demo-list"></ul>
+        <p class="todo-demo-empty" id="todo-demo-empty">Zatím žádné úkoly — napiš první výše.</p>
+      </div>
+    </div>
+  </div>
+  <div class="g3 demo-foot fragment">
+    <div class="card card-react"><p><strong>React</strong> — formulář, seznam</p></div>
+    <div class="card card-sc"><p><strong>Styly</strong> — vzhled karty</p></div>
+    <div class="card card-redux"><p><strong>Redux</strong> — sdílený seznam úkolů</p></div>
+  </div>
+</section>
+
+<!-- KDY CO -->
+<section class="neutral-bg">
+  <div class="slabel">Shrnutí</div>
+  <div class="badge b-tip">Rozhodování</div>
+  <h2>Kdy použít co?</h2>
+  <div class="div-acc"></div>
+  <div class="g2 auto-fill">
+    <div class="card card-react"><h4>React</h4><p>Komponenty, lokální stav (formulář)</p></div>
+    <div class="card card-sc"><h4>CSS / moduly</h4><p>Vzhled komponent a layout</p></div>
+    <div class="card card-hist"><h4>Historie</h4><p>Class → hooks, kontext Reduxu</p></div>
+    <div class="card card-redux"><h4>Redux</h4><p>Seznam úkolů pro celou app</p></div>
+    <div class="card card-js"><h4>Vite</h4><p>Dev server, build, moduly</p></div>
+  </div>
+</section>
+
+<!-- NÁSTROJE -->
+<section class="neutral-bg">
+  <div class="slabel">Nástroje</div>
+  <div class="badge b-tip">Ekosystém</div>
+  <h2>Co nainstalovat?</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-react">
+      <h4>⚛️ React + Vite</h4>
+      <p><code>npm create vite@latest moje-app -- --template react</code></p>
+    </div>
+    <div class="card card-sc">
+      <h4>🎨 Styly</h4>
+      <p><code>App.css</code>, <code>index.css</code>, <code>*.module.css</code> — bez extra knihovny</p>
+    </div>
+    <div class="card card-redux">
+      <h4>📦 Redux Toolkit</h4>
+      <p><code>npm install @reduxjs/toolkit react-redux</code></p>
+    </div>
+    <div class="card card-ok">
+      <h4>📚 Dokumentace</h4>
+      <p>react.dev · typescriptlang.org · redux-toolkit.js.org · vitejs.dev</p>
+    </div>
+  </div>
+</section>
+
+<!-- REKAPITULACE -->
+<section class="neutral-bg">
+  <div class="slabel">Závěr</div>
+  <div class="badge b-tip">Rekapitulace</div>
+  <h2>Co jsme prošli</h2>
+  <div class="div-acc"></div>
+  <ul class="checklist">
+    <li><strong class="hl-js">Vite</strong> — vytvoření projektu, <code>npm run dev</code></li>
+    <li><strong class="hl-react">React</strong> — import/export, komponenty, JSX, události, hooks</li>
+    <li><strong class="hl-ts">TypeScript</strong> — typy, interface, props, .tsx, useState&lt;T&gt;</li>
+    <li><strong class="hl-hist">Historie</strong> — class komponenty → hooks</li>
+    <li><strong class="hl-sc">Styly</strong> — className, App.css, CSS moduly, inline, Todo CSS</li>
+    <li><strong class="hl-redux">Redux</strong> — tok dat, slice, dispatch, useSelector, DevTools</li>
+    <li><strong>Aplikace</strong> — Todo s prioritou, filtry, selectory (<code>moje-todo-app/</code>)</li>
+  </ul>
+</section>
+
+<!-- ZÁVĚR -->
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:16px;">🚀</span>
+    <h2 style="margin-bottom:12px;">Jsi připraven na moderní frontend!</h2>
+    <p style="color:var(--c-muted);font-size:.95rem;max-width:520px;margin:0 auto 24px;">
+      Spusť <code>moje-todo-app</code>, upravuj kód podle slajdů — první reálná aplikace v prohlížeči.
+    </p>
+    <div class="title-badges">
+      <span class="badge b-react">React</span>
+      <span class="badge b-ts">TypeScript</span>
+      <span class="badge b-sc">CSS</span>
+      <span class="badge b-hist">Historie</span>
+      <span class="badge b-redux">Redux</span>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+
+<script>
+  const HLJS_DARK = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css';
+  const HLJS_LIGHT = 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css';
+  const REVEAL_DARK = 'https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css';
+  const REVEAL_LIGHT = 'https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css';
+
+  function highlightCodeBlocks() {
+    if (typeof hljs === 'undefined') return;
+    document.querySelectorAll('pre code').forEach(el => {
+      delete el.dataset.highlighted;
+      hljs.highlightElement(el);
+    });
+  }
+
+  function applyTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('presentation-theme', next);
+    const hl = document.getElementById('hljs-theme');
+    if (hl) hl.href = next === 'light' ? HLJS_LIGHT : HLJS_DARK;
+    const reveal = document.getElementById('reveal-theme');
+    if (reveal) reveal.href = next === 'light' ? REVEAL_LIGHT : REVEAL_DARK;
+    const btn = document.getElementById('theme-toggle');
+    if (btn) {
+      btn.textContent = next === 'light' ? '🌙' : '☀️';
+      btn.title = next === 'light' ? 'Tmavý režim' : 'Světlý režim';
+      btn.setAttribute('aria-label', btn.title);
+    }
+    highlightCodeBlocks();
+  }
+
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    applyTheme(cur === 'light' ? 'dark' : 'light');
+  });
+
+  (function syncThemeUi() {
+    const t = document.documentElement.getAttribute('data-theme') || 'dark';
+    const reveal = document.getElementById('reveal-theme');
+    const hl = document.getElementById('hljs-theme');
+    if (reveal) reveal.href = t === 'light' ? REVEAL_LIGHT : REVEAL_DARK;
+    if (hl) hl.href = t === 'light' ? HLJS_LIGHT : HLJS_DARK;
+    const btn = document.getElementById('theme-toggle');
+    if (btn) {
+      btn.textContent = t === 'light' ? '🌙' : '☀️';
+      btn.title = t === 'light' ? 'Tmavý režim' : 'Světlý režim';
+    }
+  })();
+
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'fade',
+    backgroundTransition: 'fade',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+    width: 1280,
+    height: 720,
+    margin: 0.08,
+  });
+
+  const navStart = document.getElementById('nav-start');
+  function updateNavStart() {
+    const i = Reveal.getIndices();
+    navStart.classList.toggle('visible', i.h > 0 || i.v > 0);
+  }
+  navStart.addEventListener('click', () => Reveal.slide(0));
+  Reveal.on('ready', () => { updateNavStart(); highlightCodeBlocks(); });
+  Reveal.on('slidechanged', () => { updateNavStart(); highlightCodeBlocks(); });
+
+  function quiz(btn, groupId, correct) {
+    const group = document.getElementById(groupId);
+    if (group.dataset.answered) return;
+    group.dataset.answered = '1';
+    const fb = document.getElementById(groupId + '-fb');
+    Array.from(group.querySelectorAll('.qopt')).forEach(b => { b.disabled = true; });
+    if (correct) {
+      btn.classList.add('ok');
+      fb.innerHTML = '<span style="color:var(--c-green)">✅ Správně! Výborně!</span>';
+    } else {
+      btn.classList.add('nope');
+      fb.innerHTML = '<span style="color:var(--c-danger)">❌ Bohužel ne. Správná odpověď je tučně označená výše.</span>';
+      Array.from(group.querySelectorAll('.qopt')).forEach(b => {
+        if (b.onclick.toString().includes('true')) b.classList.add('ok');
+      });
+    }
+  }
+
+  // ── Interaktivní ukázky na slajdech ────────
+  const PROPS_DEMO = [
+    { titul: 'React', popis: 'UI knihovna' },
+    { titul: 'Vite', popis: 'Build tool & dev server' },
+    { titul: 'Redux', popis: 'Globální stav aplikace' },
+  ];
+
+  let rcCount = 0;
+  let histCount = 0;
+  let reduxKrokIdx = -1;
+  let effectDemoTimer = null;
+  let reduxMiniState = { polozky: [] };
+
+  function jsxDemoSync() {
+    const inp = document.getElementById('jsx-demo-input');
+    const out = document.getElementById('jsx-demo-out');
+    if (inp && out) out.textContent = inp.value.trim() || '…';
+  }
+
+  function jsxDemoInit() {
+    const y = document.getElementById('jsx-demo-year');
+    if (y) y.textContent = String(new Date().getFullYear());
+    jsxDemoSync();
+  }
+
+  function propsDemoPick(i) {
+    const d = PROPS_DEMO[i];
+    if (!d) return;
+    const tit = document.getElementById('props-demo-titul');
+    const pop = document.getElementById('props-demo-popis');
+    if (tit) tit.textContent = d.titul;
+    if (pop) pop.textContent = d.popis;
+    document.querySelectorAll('#props-demo-btns .demo-btn-sm').forEach((b, j) => {
+      b.classList.toggle('active', j === i);
+    });
+  }
+
+  function formDemoSync() {
+    const inp = document.getElementById('form-demo-input');
+    const echo = document.getElementById('form-demo-echo');
+    if (inp && echo) echo.textContent = 'Stav: "' + inp.value + '"';
+  }
+
+  function formDemoSubmit(e) {
+    e.preventDefault();
+    const inp = document.getElementById('form-demo-input');
+    const msg = document.getElementById('form-demo-msg');
+    if (!inp || !msg) return;
+    const t = inp.value.trim();
+    if (!t) {
+      msg.textContent = 'Nejdřív něco napiš do inputu';
+      return;
+    }
+    msg.textContent = '✓ Odesláno: „' + t + '“';
+    inp.value = '';
+    formDemoSync();
+  }
+
+  function effectDemoLoad() {
+    const status = document.getElementById('effect-demo-status');
+    const name = document.getElementById('effect-demo-name');
+    const btn = document.getElementById('effect-demo-btn');
+    if (!status) return;
+    if (effectDemoTimer) clearTimeout(effectDemoTimer);
+    if (btn) btn.disabled = true;
+    if (name) name.style.display = 'none';
+    status.textContent = 'Načítám…';
+    status.className = 'react-demo-loading';
+    effectDemoTimer = setTimeout(() => {
+      status.textContent = 'Data načtena ✓';
+      status.className = 'react-demo-muted';
+      if (name) {
+        name.textContent = 'Anna Nováková';
+        name.style.display = 'block';
+      }
+      if (btn) btn.disabled = false;
+    }, 1100);
+  }
+
+  function rcInc() {
+    rcCount += 1;
+    const el = document.getElementById('rc-count');
+    if (el) el.textContent = String(rcCount);
+  }
+
+  function rcReset() {
+    rcCount = 0;
+    const el = document.getElementById('rc-count');
+    if (el) el.textContent = '0';
+  }
+
+  function histCounterInc() {
+    histCount += 1;
+    const el = document.getElementById('hist-counter');
+    if (el) el.textContent = String(histCount);
+  }
+
+  function histCounterReset() {
+    histCount = 0;
+    const el = document.getElementById('hist-counter');
+    if (el) el.textContent = '0';
+  }
+
+  function classDemoToggle(el) {
+    if (el) el.classList.toggle('done');
+  }
+
+  function modDemoToggle(el) {
+    if (el) el.classList.toggle('done');
+  }
+
+  function tagDemoPick(typ) {
+    const el = document.getElementById('tag-demo-preview');
+    if (!el) return;
+    el.className = 'tag-pill' + (typ === 'info' ? '' : ' tag-' + typ);
+    el.textContent = 'náhled: ' + typ;
+    const row = el.closest('.style-live')?.querySelector('.demo-btn-row');
+    if (row) {
+      const types = ['info', 'ok', 'err'];
+      row.querySelectorAll('.demo-btn-sm').forEach((b, i) => {
+        b.classList.toggle('active', types[i] === typ);
+      });
+    }
+  }
+
+  function progressDemoSync(range) {
+    const v = range.value;
+    const lbl = document.getElementById('progress-demo-label');
+    const fill = document.getElementById('progress-demo-fill');
+    if (lbl) lbl.textContent = 'Hotovo: ' + v + ' %';
+    if (fill) fill.style.width = v + '%';
+  }
+
+  const REDUX_ANIM_MSGS = [
+    'Uživatel klikl — komponenta volá dispatch',
+    'Reducer vrací nový stav',
+    'Store je aktualizovaný',
+    'useSelector — React překreslí UI',
+  ];
+
+  function reduxAnimRun() {
+    const steps = document.querySelectorAll('#redux-anim-steps .redux-flow-step');
+    const msg = document.getElementById('redux-anim-msg');
+    if (!steps.length) return;
+    steps.forEach(s => s.classList.remove('active'));
+    let i = 0;
+    function tick() {
+      if (i > 0) steps[i - 1].classList.remove('active');
+      if (i >= steps.length) {
+        if (msg) msg.textContent = 'Hotovo — jednosměrný tok ✓';
+        return;
+      }
+      steps[i].classList.add('active');
+      if (msg) msg.textContent = REDUX_ANIM_MSGS[i];
+      i += 1;
+      setTimeout(tick, 750);
+    }
+    tick();
+  }
+
+  const REDUX_KROK_MSGS = [
+    'Krok 1 — formulář: uživatel píše úkol',
+    'Krok 2 — dispatch(pridej("…"))',
+    'Krok 3 — reducer přidá do polozky',
+    'Krok 4 — store má nový stav',
+    'Krok 5 — TodoList přes useSelector',
+    'Krok 6 — React vykreslí seznam',
+  ];
+
+  function reduxKrokPaint() {
+    const steps = document.querySelectorAll('#redux-krok-list .redux-step');
+    const msg = document.getElementById('redux-krok-msg');
+    steps.forEach((s, i) => {
+      s.classList.toggle('krok-active', i === reduxKrokIdx);
+      s.style.opacity = reduxKrokIdx < 0 ? '1' : (i <= reduxKrokIdx ? '1' : '0.45');
+    });
+    if (msg) {
+      msg.textContent = reduxKrokIdx < 0
+        ? 'Klikni „Další krok“'
+        : REDUX_KROK_MSGS[reduxKrokIdx];
+    }
+  }
+
+  function reduxKrokNext() {
+    const steps = document.querySelectorAll('#redux-krok-list .redux-step');
+    if (!steps.length) return;
+    reduxKrokIdx = reduxKrokIdx >= steps.length - 1 ? 0 : reduxKrokIdx + 1;
+    reduxKrokPaint();
+  }
+
+  function reduxKrokReset() {
+    reduxKrokIdx = -1;
+    reduxKrokPaint();
+  }
+
+  function reduxMiniReducer(state, action) {
+    switch (action.type) {
+      case 'PRIDEJ':
+        return {
+          polozky: state.polozky.concat({
+            id: Date.now(),
+            text: action.payload,
+            hotovo: false,
+          }),
+        };
+      case 'PREPNI':
+        return {
+          polozky: state.polozky.map(t =>
+            t.id === action.payload ? { ...t, hotovo: !t.hotovo } : t
+          ),
+        };
+      default:
+        return state;
+    }
+  }
+
+  function reduxMiniDispatch(action) {
+    reduxMiniState = reduxMiniReducer(reduxMiniState, action);
+    reduxMiniRender();
+  }
+
+  function reduxMiniRender() {
+    const storeEl = document.getElementById('redux-mini-store');
+    const list = document.getElementById('redux-mini-list');
+    if (storeEl) {
+      storeEl.textContent = 'store: ' + JSON.stringify(reduxMiniState, null, 2);
+    }
+    if (!list) return;
+    list.innerHTML = '';
+    reduxMiniState.polozky.forEach(t => {
+      const li = document.createElement('li');
+      if (t.hotovo) li.classList.add('hotovo');
+      li.textContent = (t.hotovo ? '✅ ' : '⬜ ') + t.text;
+      li.onclick = () => reduxMiniDispatch({ type: 'PREPNI', payload: t.id });
+      list.appendChild(li);
+    });
+  }
+
+  let btnDemoN = 0;
+  let eventDemoN = 0;
+  let tsTypeKind = 'string';
+  const CHILDREN_DEMO = [
+    '<p style="margin:0;font-size:.85rem;">Toto je children — libovolný JSX.</p>',
+    '<ul class="react-demo-list" style="margin:0;"><li>✅ První bod</li><li>⬜ Druhý bod</li></ul>',
+    '<button type="button" class="react-demo-btn" style="margin-top:4px;">Akce uvnitř children</button>',
+  ];
+  let listDemoFilter = 'vse';
+  let listDemoItems = [
+    { id: 1, text: 'Naučit React', hotovo: true, priorita: 'vysoka' },
+    { id: 2, text: 'Nastylovat CSS', hotovo: false, priorita: 'stredni' },
+    { id: 3, text: 'Redux selectors', hotovo: false, priorita: 'nizka' },
+  ];
+  let listDemoNextId = 4;
+
+  function btnDemoClick() {
+    btnDemoN += 1;
+    const el = document.getElementById('btn-demo-n');
+    if (el) el.textContent = String(btnDemoN);
+  }
+
+  function eventDemoInc() {
+    eventDemoN += 1;
+    const el = document.getElementById('event-demo-n');
+    if (el) el.textContent = String(eventDemoN);
+  }
+
+  function childrenDemoPick(i) {
+    const body = document.getElementById('children-demo-body');
+    if (body && CHILDREN_DEMO[i] != null) body.innerHTML = CHILDREN_DEMO[i];
+    const row = body?.closest('.style-live')?.querySelector('.demo-btn-row');
+    if (row) row.querySelectorAll('.demo-btn-sm').forEach((b, j) => b.classList.toggle('active', j === i));
+  }
+
+  function listDemoFiltered() {
+    if (listDemoFilter === 'aktivni') return listDemoItems.filter(u => !u.hotovo);
+    if (listDemoFilter === 'hotove') return listDemoItems.filter(u => u.hotovo);
+    return listDemoItems;
+  }
+
+  function listDemoRender() {
+    const ul = document.getElementById('list-demo-ul');
+    if (!ul) return;
+    ul.innerHTML = '';
+    const items = listDemoFiltered();
+    if (!items.length) {
+      const li = document.createElement('li');
+      li.style.opacity = '0.7';
+      li.textContent = '— prázdný filtr —';
+      ul.appendChild(li);
+      return;
+    }
+    items.forEach(u => {
+      const li = document.createElement('li');
+      li.style.cursor = 'pointer';
+      const prio = { nizka: '·nízká', stredni: '·střední', vysoka: '·vysoká' }[u.priorita] || '';
+      li.textContent = (u.hotovo ? '✅ ' : '⬜ ') + u.text + ' ' + prio;
+      li.onclick = () => {
+        u.hotovo = !u.hotovo;
+        listDemoRender();
+      };
+      ul.appendChild(li);
+    });
+  }
+
+  function listDemoFilterPick(f) {
+    listDemoFilter = f;
+    document.querySelectorAll('[data-list-f]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-list-f') === f);
+    });
+    listDemoRender();
+  }
+
+  function listDemoAdd() {
+    const texts = ['Napsat testy', 'Code review', 'Nasadit na server', 'Dokumentace'];
+    const prios = ['nizka', 'stredni', 'vysoka'];
+    const text = texts[listDemoItems.length % texts.length];
+    listDemoItems.unshift({
+      id: listDemoNextId++,
+      text,
+      hotovo: false,
+      priorita: prios[listDemoItems.length % prios.length],
+    });
+    listDemoRender();
+  }
+
+  function listDemoReset() {
+    listDemoFilter = 'vse';
+    listDemoItems = [
+      { id: 1, text: 'Naučit React', hotovo: true, priorita: 'vysoka' },
+      { id: 2, text: 'Nastylovat CSS', hotovo: false, priorita: 'stredni' },
+      { id: 3, text: 'Redux selectors', hotovo: false, priorita: 'nizka' },
+    ];
+    listDemoNextId = 4;
+    document.querySelectorAll('[data-list-f]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-list-f') === 'vse');
+    });
+    listDemoRender();
+  }
+
+  function tsTypePick(kind) {
+    tsTypeKind = kind;
+    document.querySelectorAll('#ts-type-btns .demo-btn-sm').forEach(b => {
+      b.classList.toggle('active', b.textContent === kind);
+    });
+    const msg = document.getElementById('ts-type-msg');
+    if (msg) msg.textContent = 'Zadej hodnotu pro typ ' + kind;
+    tsTypeCheck();
+  }
+
+  function tsTypeCheck() {
+    const inp = document.getElementById('ts-type-input');
+    const msg = document.getElementById('ts-type-msg');
+    if (!inp || !msg) return;
+    const v = inp.value;
+    let ok = false;
+    if (tsTypeKind === 'string') ok = typeof v === 'string';
+    else if (tsTypeKind === 'number') ok = v.trim() !== '' && !Number.isNaN(Number(v));
+    else if (tsTypeKind === 'boolean') ok = /^(true|false)$/i.test(v.trim());
+    msg.textContent = ok
+      ? '✓ Hodnota sedí na typ ' + tsTypeKind
+      : '✗ TypeScript: typ ' + tsTypeKind + ' — hodnota nesedí';
+    msg.className = 'demo-toast ' + (ok ? 'ok' : 'err');
+  }
+
+  function tsPropsPick(i) {
+    const d = PROPS_DEMO[i];
+    if (!d) return;
+    const tit = document.getElementById('ts-props-titul');
+    const pop = document.getElementById('ts-props-popis');
+    const log = document.getElementById('ts-props-log');
+    if (tit) tit.textContent = d.titul;
+    if (pop) pop.textContent = d.popis;
+    if (log) log.textContent = '✓ typy: titul string, popis string — props OK';
+    document.querySelectorAll('#ts-props-btns .demo-btn-sm').forEach((b, j) => {
+      b.classList.toggle('active', j === i);
+    });
+  }
+
+  function tsCompileRun() {
+    const out = document.getElementById('ts-compile-out');
+    if (!out) return;
+    out.innerHTML = '<span class="ok">$ tsc --noEmit</span>\n'
+      + '<span class="ok">✓ src/App.tsx — OK</span>\n'
+      + '<span class="ok">✓ src/components/TodoList.tsx — OK</span>\n'
+      + '<span class="err">✗ src/utils.ts(12,5): Type \'string\' is not assignable to type \'number\'.</span>\n'
+      + '<span>→ Oprav typ nebo hodnotu — chyba ještě před npm run dev</span>';
+  }
+
+  const DRILL_PATHS = [
+    'App [ukoly, setUkoly]',
+    'App → Layout (props)',
+    'Layout → Sidebar (jen čte ukoly)',
+    'Layout → TodoList (props)',
+    'TodoList → Row (props) — zbytečné předávání',
+  ];
+  let drillIdx = 0;
+
+  function drillDemoNext() {
+    const el = document.getElementById('drill-demo-path');
+    if (!el) return;
+    drillIdx = (drillIdx + 1) % DRILL_PATHS.length;
+    el.textContent = DRILL_PATHS[drillIdx];
+  }
+
+  function storeDemoRead() {
+    const msg = document.getElementById('store-demo-msg');
+    const n = reduxMiniState.polozky.length;
+    if (msg) {
+      msg.textContent = n
+        ? 'useSelector → ' + n + ' úkol(ů) ze store (bez props)'
+        : 'useSelector → store.prázdné (zkus dispatch na dalším slajdu)';
+    }
+  }
+
+  function reduxMiniAdd() {
+    const inp = document.getElementById('redux-mini-input');
+    const log = document.getElementById('redux-mini-log');
+    const text = inp?.value.trim();
+    if (!text) {
+      if (log) log.textContent = 'Napiš text úkolu';
+      return;
+    }
+    reduxMiniDispatch({ type: 'PRIDEJ', payload: text });
+    if (inp) inp.value = '';
+    if (log) log.textContent = '✓ dispatch(pridej("' + text + '")) → reducer → store → UI';
+  }
+
+  Object.assign(window, {
+    jsxDemoSync, propsDemoPick, formDemoSync, formDemoSubmit, effectDemoLoad,
+    rcInc, rcReset, histCounterInc, histCounterReset, classDemoToggle,
+    modDemoToggle, tagDemoPick, progressDemoSync, reduxAnimRun, reduxKrokNext,
+    reduxKrokReset, reduxMiniAdd, drillDemoNext, storeDemoRead,
+    btnDemoClick, eventDemoInc, childrenDemoPick, listDemoAdd, listDemoReset, listDemoFilterPick,
+    tsTypePick, tsTypeCheck, tsPropsPick, tsCompileRun, quiz,
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    jsxDemoInit();
+    reduxMiniRender();
+    reduxKrokPaint();
+    formDemoSync();
+    listDemoRender();
+    tsTypePick('string');
+  });
+
+  // ── Živá Todo ukázka (Redux princip) ─────
+  let todoDemoState = { polozky: [] };
+
+  function todoDemoReducer(state, action) {
+    switch (action.type) {
+      case 'PRIDEJ':
+        return {
+          polozky: state.polozky.concat({
+            id: Date.now(),
+            text: action.payload,
+            hotovo: false,
+          }),
+        };
+      case 'PREPNI':
+        return {
+          polozky: state.polozky.map(t =>
+            t.id === action.payload ? { ...t, hotovo: !t.hotovo } : t
+          ),
+        };
+      default:
+        return state;
+    }
+  }
+
+  function todoDemoDispatch(action) {
+    todoDemoState = todoDemoReducer(todoDemoState, action);
+    todoDemoRender();
+  }
+
+  function todoDemoRender() {
+    const list = document.getElementById('todo-demo-list');
+    const empty = document.getElementById('todo-demo-empty');
+    const count = document.getElementById('todo-demo-count');
+    if (!list) return;
+
+    const { polozky } = todoDemoState;
+    if (count) count.textContent = polozky.length ? `(${polozky.length})` : '';
+
+    if (empty) empty.style.display = polozky.length ? 'none' : 'block';
+    list.innerHTML = '';
+
+    polozky.forEach(t => {
+      const li = document.createElement('li');
+      if (t.hotovo) li.classList.add('hotovo');
+      li.innerHTML = `<span>${t.hotovo ? '✅' : '⬜'}</span><span>${escapeHtml(t.text)}</span>`;
+      li.onclick = () => todoDemoDispatch({ type: 'PREPNI', payload: t.id });
+      list.appendChild(li);
+    });
+  }
+
+  function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  function todoDemoAdd(e) {
+    e.preventDefault();
+    const input = document.getElementById('todo-demo-input');
+    const text = input?.value.trim();
+    if (!text) return;
+    todoDemoDispatch({ type: 'PRIDEJ', payload: text });
+    input.value = '';
+  }
+
+  document.addEventListener('DOMContentLoaded', todoDemoRender);
+</script>
+</body>
+</html>
