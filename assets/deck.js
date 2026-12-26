@@ -61,6 +61,7 @@ Reveal.initialize({
   width: 1280,
   height: 720,
   margin: 0.08,
+  scrollActivationWidth: 0,
 });
 
 const navStart = document.getElementById('nav-start');

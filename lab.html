@@ -64,8 +64,57 @@
     }
     .proj-btn:hover, .proj-btn.active { border-color: var(--acc); color: var(--acc); }
     .lab-main { min-width: 0; padding: 12px; }
-    .lab-main .lab-embed { height: calc(100vh - 24px); }
+    .lab-main .lab-embed { height: calc(100vh - 24px); height: calc(100dvh - 24px); }
     .hint { font-family: 'IBM Plex Mono', monospace; font-size: .72rem; color: var(--muted); }
+    .lab-toggle {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      html, body { height: auto; min-height: 100%; }
+      .lab-page {
+        height: auto;
+        min-height: 100dvh;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .lab-side {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        max-height: none;
+        padding: 14px 14px 10px;
+      }
+      .lab-toggle { display: block; }
+      .lab-side.is-collapsed .lesson-group,
+      .lab-side.is-collapsed > p { display: none; }
+      .lab-main { padding: 10px; }
+      .lab-main .lab-embed {
+        height: calc(100dvh - 148px);
+        min-height: 480px;
+      }
+    }
+    @media (max-width: 900px) and (max-height: 520px) {
+      .lab-side { padding: 8px 10px 6px; }
+      .lab-side h1 { font-size: 1.15rem; margin: 0; }
+      .lab-toggle { margin-bottom: 6px; padding: 8px 10px; }
+      .lab-main { padding: 6px; }
+      .lab-main .lab-embed {
+        min-height: 220px;
+        height: calc(100dvh - 100px);
+      }
+    }
   </style>
   <script>
     (function () {
@@ -76,7 +125,8 @@
 </head>
 <body>
   <div class="lab-page">
-    <aside class="lab-side">
+    <aside class="lab-side" id="lab-side">
+      <button type="button" class="lab-toggle" id="lab-toggle" aria-expanded="true">Projekty ▾</button>
       <h1>Dílna kódu</h1>
       <p>Piš skutečné soubory ve složkách. Editor je Monaco — stejný základ jako VS Code. <kbd>Ctrl/⌘ + Enter</kbd> spustí projekt.</p>
       <p class="hint" id="server-hint">Kontroluji server…</p>
@@ -126,6 +176,22 @@
       renderList(id);
       if (window.CourseLab) window.CourseLab.boot();
     }
+
+    const side = document.getElementById('lab-side');
+    const toggle = document.getElementById('lab-toggle');
+    function syncToggle() {
+      const collapsed = side.classList.contains('is-collapsed');
+      toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      toggle.textContent = collapsed ? 'Projekty ▸' : 'Projekty ▾';
+    }
+    toggle.addEventListener('click', () => {
+      side.classList.toggle('is-collapsed');
+      syncToggle();
+    });
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      side.classList.add('is-collapsed');
+    }
+    syncToggle();
 
     const preferred = start || ((LESSONS.find((g) => g.file === lesson) || LESSONS[0]).ids[0]);
     document.getElementById('lab-root').setAttribute('data-lab', preferred);

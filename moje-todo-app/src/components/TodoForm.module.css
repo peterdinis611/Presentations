@@ -47,3 +47,16 @@
   outline: 2px solid #0891b2;
   outline-offset: 1px;
 }
+
+@media (max-width: 520px) {
+  .form {
+    flex-direction: column;
+  }
+  .input,
+  .select,
+  .btn {
+    width: 100%;
+    min-width: 0;
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,186 @@
+/* Responzivní režim kurzových prezentací */
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+img, video, iframe, canvas, svg {
+  max-width: 100%;
+}
+
+.reveal pre,
+.reveal code,
+.lab-shell,
+.demo-row,
+.css-pair,
+.program-grid,
+.g2, .g3 {
+  max-width: 100%;
+}
+
+@media (max-width: 1099px), (max-height: 619px) {
+  .reveal .slides > section,
+  .reveal .scroll-page-content > section {
+    padding: 96px 14px 72px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    height: 100% !important;
+  }
+
+  .reveal .slabel {
+    position: static !important;
+    display: block;
+    margin: 0 0 6px;
+    text-align: left;
+  }
+  .reveal .slides > section.title-slide .slabel,
+  .reveal .slides > section.slide-center .slabel {
+    text-align: center;
+  }
+
+  .reveal h1 { font-size: clamp(1.45rem, 7vw, 2.2rem) !important; }
+  .reveal h2 { font-size: clamp(1.15rem, 5.2vw, 1.7rem) !important; }
+  .reveal h3 { font-size: clamp(1rem, 4.2vw, 1.3rem) !important; }
+  .reveal p, .reveal li { font-size: clamp(0.9rem, 3.6vw, 1.02rem) !important; line-height: 1.55 !important; }
+
+  .reveal pre {
+    font-size: 0.72rem !important;
+    max-height: min(38vh, 280px) !important;
+    overflow-x: auto !important;
+    max-width: 100% !important;
+  }
+  .reveal pre code {
+    white-space: pre !important;
+  }
+  .reveal h1, .reveal h2, .reveal h3, .reveal p, .reveal li {
+    overflow-wrap: anywhere;
+  }
+  .nav-hint {
+    font-size: 0.78rem !important;
+    line-height: 1.6 !important;
+  }
+
+  .theme-toggle {
+    top: 8px !important;
+    left: 8px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .nav-start {
+    top: 50px !important;
+    left: 8px !important;
+    font-size: 0.68rem !important;
+    padding: 6px 10px !important;
+    max-width: calc(100vw - 120px);
+  }
+
+  .lab-open-btn {
+    top: 8px !important;
+    right: 8px !important;
+    padding: 8px 10px !important;
+    font-size: 0.62rem !important;
+  }
+
+  .reveal .slide-number {
+    right: 8px !important;
+    bottom: 10px !important;
+    padding: 4px 8px !important;
+  }
+
+  .reveal .controls {
+    right: 4px !important;
+    bottom: 36px !important;
+  }
+
+  .g2, .g3,
+  .program-grid,
+  .demo-row,
+  .demo-compare,
+  .css-pair,
+  .react-pair,
+  .import-grid,
+  .example-grid,
+  .web-flow-track,
+  .web-flow-roles,
+  .head-demo,
+  .html-attr-grid {
+    grid-template-columns: 1fr !important;
+    max-height: none !important;
+  }
+
+  .stack {
+    flex-direction: column !important;
+  }
+
+  .demo-row,
+  .demo-compare,
+  .css-pair,
+  .react-pair {
+    gap: 10px !important;
+  }
+
+  .demo-row .preview-box,
+  .demo-stack .preview-box {
+    min-height: 160px !important;
+    max-height: min(42vh, 280px) !important;
+  }
+
+  .program-card.pc-wide {
+    grid-column: auto !important;
+  }
+
+  .web-flow-connector {
+    min-height: 28px;
+  }
+  .web-flow-connector-arrow {
+    transform: rotate(90deg);
+  }
+
+  .reveal .slides > section.program-slide,
+  .reveal .slides section.lab-slide,
+  .reveal .scroll-page-content > section.program-slide,
+  .reveal .scroll-page-content section.lab-slide {
+    padding: 96px 10px 76px !important;
+  }
+
+  .lab-embed {
+    min-height: min(62vh, 520px);
+    height: auto !important;
+  }
+
+  .lab-shell:not(.is-full) {
+    min-height: min(62vh, 520px);
+  }
+
+  .reveal .slides > section.title-slide,
+  .reveal .slides > section.slide-center,
+  .reveal .scroll-page-content > section.title-slide,
+  .reveal .scroll-page-content > section.slide-center {
+    overflow-y: auto !important;
+    justify-content: flex-start !important;
+    padding-top: 100px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .reveal .slides > section,
+  .reveal .scroll-page-content > section {
+    padding: 96px 10px 76px !important;
+  }
+
+  .lab-open-btn {
+    letter-spacing: 0 !important;
+  }
+
+  .card { padding: 10px 12px !important; }
+  .program-card { padding: 10px 12px !important; }
+
+  .viewport-toggle,
+  .web-flow-actions {
+    justify-content: flex-start;
+  }
+}

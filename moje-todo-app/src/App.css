@@ -36,3 +36,13 @@
   border-color: #fca5a5;
   color: #dc2626;
 }
+
+@media (max-width: 640px) {
+  .todo-app-wrap {
+    padding: 20px 12px 32px;
+  }
+  .todo-card {
+    padding: 16px;
+    border-radius: 10px;
+  }
+}
