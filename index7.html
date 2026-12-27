@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps — Git, Docker a CI/CD</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+  <link id="reveal-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" />
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="assets/deck.css" />
+  <link rel="stylesheet" href="assets/responsive.css?v=5" />
+  <script src="scripts/index7/theme.js"></script>
+</head>
+<body>
+<button type="button" class="theme-toggle" id="theme-toggle" title="Světlý režim" aria-label="Světlý režim">☀️</button>
+<button type="button" class="nav-start" id="nav-start">↑ Začátek</button>
+
+<div class="reveal">
+<div class="slides">
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <div class="title-emoji-row"><span>🧭</span><span>🐳</span><span>🚦</span></div>
+    <h1 style="line-height:1.15;margin-bottom:14px;">
+      <span class="hl-ops">DevOps</span>
+      — Git, Docker &amp; CI/CD
+    </h1>
+    <p style="color:var(--c-muted);font-size:1.05rem;margin-bottom:28px;">
+      Od commitu po běžící kontejner · stejné API, jiné prostředí
+    </p>
+    <div class="title-badges">
+      <span class="badge b-ops">DevOps</span>
+      <span class="badge b-docker">Docker</span>
+      <span class="badge b-node">CI/CD</span>
+    </div>
+    <p class="nav-hint" style="margin-top:28px;font-size:.78rem;color:var(--c-muted);line-height:1.9;">
+      <kbd>→</kbd> nebo <kbd>Mezerník</kbd> — další &nbsp;·&nbsp;
+      <kbd>←</kbd> — zpět &nbsp;·&nbsp; ☀️ vlevo — světlý/tmavý režim
+    </p>
+  </div>
+</section>
+
+<section class="program-slide">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Program</div>
+  <h2>Co se dnes naučíme?</h2>
+  <div class="div-acc"></div>
+  <p class="program-intro">Aplikace už umíš napsat. Dnes ji dostaneš z notebooku do opakovatelného běhu: Git, Docker, pipeline a kontrola zdraví.</p>
+  <div class="program-grid">
+    <article class="program-card">
+      <div class="program-num pn-ops">1</div>
+      <div class="program-body">
+        <h4 class="hl-ops">Co je DevOps</h4>
+        <p>Vývoj a provoz jako jedna smyčka, ne dvě oddělené party.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">2</div>
+      <div class="program-body">
+        <h4>Git a spolupráce</h4>
+        <p>Větev, commit, pull request, <code>main</code> jako zdroj pravdy.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-node">3</div>
+      <div class="program-body">
+        <h4 class="hl-node">Konfigurace</h4>
+        <p><code>.env</code>, tajemství, stejný kód v jiném prostředí.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-docker">4</div>
+      <div class="program-body">
+        <h4 class="hl-docker">Docker</h4>
+        <p>Image, kontejner, Dockerfile, vrstvy, <code>.dockerignore</code>.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-db">5</div>
+      <div class="program-body">
+        <h4 class="hl-db">Compose</h4>
+        <p>API + databáze najednou, porty, volume, síť.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-ops">6</div>
+      <div class="program-body">
+        <h4 class="hl-ops">CI/CD</h4>
+        <p>GitHub Actions: test, build, kontrola před nasazením.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">7</div>
+      <div class="program-body">
+        <h4>Provoz</h4>
+        <p>Health check, logy, port z prostředí, co hlídat po deployi.</p>
+      </div>
+    </article>
+    <article class="program-card pc-wide">
+      <div class="program-num pn-docker">8</div>
+      <div class="program-body">
+        <h4>Laboratoř — piš Dockerfile a pipeline</h4>
+        <p>Složky <code>app/</code>, <code>compose/</code>, <code>.github/workflows/</code>. Kontrola souborů běží v Node.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-js">Předpoklady</div>
+  <h2>Co už bys měl znát?</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-node">
+      <h4>Node.js a API</h4>
+      <p>Umíš spustit server, znáš port, <code>process.env</code> a složku projektu.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Terminál</h4>
+      <p><code>cd</code>, <code>npm install</code>, <code>npm start</code>. Dnes přibudou <code>git</code> a <code>docker</code>.</p>
+    </div>
+    <div class="card card-db">
+      <h4>Databáze</h4>
+      <p>API čte data z DB. V Compose poběží databáze jako druhá služba vedle API.</p>
+    </div>
+    <div class="card card-ops">
+      <h4>Git aspoň základy</h4>
+      <p>Repozitář, commit, push. Dnes to složíme do větve a pull requestu.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ops-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">01</div>
+    <h1 class="hl-ops">DevOps</h1>
+    <p>Kód nestačí napsat. Musí jít zopakovat, zkontrolovat a spustit jinde.</p>
+  </div>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">DevOps</div>
+  <div class="badge b-ops">Smysl</div>
+  <h2>DevOps není jen „člověk od serverů“</h2>
+  <div class="div-ops"></div>
+  <div class="g2">
+    <div class="card card-ops">
+      <h4>Development</h4>
+      <p>Píšeš funkci, test, opravu. Chceš rychle vidět, že to funguje.</p>
+    </div>
+    <div class="card card-docker">
+      <h4>Operations</h4>
+      <p>Aplikace musí běžet: instalace, restart, logy, zálohy, bezpečnost.</p>
+    </div>
+  </div>
+  <div class="explain-box">
+    <p>DevOps spojuje obojí: <strong>stejný postup</strong> od commitu po běžící službu. Cíl je kratší cesta od změny k uživateli a méně překvapení typu „u mě to šlo“.</p>
+  </div>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">DevOps</div>
+  <div class="badge b-tip">Problém</div>
+  <h2>„U mě to funguje“</h2>
+  <div class="div-ops"></div>
+  <div class="g3">
+    <div class="card card-error">
+      <h4>Jiná verze Node</h4>
+      <p>U tebe 20, na serveru 16. Balíček spadne až při startu.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Chybí soubor</h4>
+      <p>Na disku máš <code>.env</code>, v gitu není. Server nezná heslo k DB.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Ruční kroky</h4>
+      <p>Někdo zapomene <code>npm install</code> nebo restart. Nikdo neví, co přesně běželo.</p>
+    </div>
+  </div>
+  <p class="slide-note">DevOps říká: popiš prostředí soubory, které jdou do gitu, a nech stroj opakovat stejné kroky.</p>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">DevOps</div>
+  <div class="badge b-ops">Smyčka</div>
+  <h2>Od nápadu k provozu</h2>
+  <div class="div-ops"></div>
+  <div class="g2">
+    <div class="card card-ops"><h4>1. Naplánuj</h4><p>Malá změna: třeba <code>GET /health</code>.</p></div>
+    <div class="card card-js"><h4>2. Napiš a commitni</h4><p>Kód + test ve větvi, ne rovnou na produkci.</p></div>
+    <div class="card card-docker"><h4>3. Ověř automaticky</h4><p>CI pustí testy a sestaví image.</p></div>
+    <div class="card card-ok"><h4>4. Nasaď a sleduj</h4><p>Stejný artefakt, health check, logy.</p></div>
+  </div>
+</section>
+
+<section class="ops-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">02</div>
+    <h1>Git</h1>
+    <p>Historie změn je základ opakovatelného nasazení.</p>
+  </div>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">Git</div>
+  <div class="badge b-ops">Základ</div>
+  <h2>Repozitář je zdroj pravdy</h2>
+  <div class="div-ops"></div>
+  <pre><code class="language-bash">git status
+git add server.js
+git commit -m "Přidat GET /health"
+git push</code></pre>
+  <div class="g2">
+    <div class="card card-ops">
+      <h4>Commit</h4>
+      <p>Snímek změny. Zpráva má říct <em>proč</em>, ne jen „fix“.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Co do gitu nepatří</h4>
+      <p><code>node_modules/</code>, <code>.env</code>, databázové soubory, tajné klíče. To patří do <code>.gitignore</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">Git</div>
+  <div class="badge b-ops">Větve</div>
+  <h2>main je chráněná, práce jde přes větev</h2>
+  <div class="div-ops"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="gitPick(1)">1 větev</button>
+    <button type="button" class="demo-btn-sm" onclick="gitPick(2)">2 commit</button>
+    <button type="button" class="demo-btn-sm" onclick="gitPick(3)">3 push</button>
+    <button type="button" class="demo-btn-sm" onclick="gitPick(4)">4 pull request</button>
+  </div>
+  <pre><code class="language-bash" id="git-msg">git checkout -b feature/health — nová větev z main</code></pre>
+  <div class="explain-box">
+    <p>Pull request (PR) je žádost: „tuhle větev slouč do <code>main</code>“. Kolega vidí diff, CI pustí testy, teprve potom merge.</p>
+  </div>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">Git</div>
+  <div class="badge b-js">Příkazy</div>
+  <h2>Minimální sada na každý den</h2>
+  <div class="div-ops"></div>
+  <div class="g2">
+    <div class="card card-ops"><h4><code>git checkout -b nazev</code></h4><p>Nová větev z aktuálního stavu.</p></div>
+    <div class="card card-ops"><h4><code>git pull</code></h4><p>Stáhne změny z remote, ať nepracuješ na starém main.</p></div>
+    <div class="card card-ops"><h4><code>git log --oneline</code></h4><p>Rychlý přehled commitů.</p></div>
+    <div class="card card-ops"><h4><code>git diff</code></h4><p>Co přesně se změnilo před commitem.</p></div>
+  </div>
+</section>
+
+<section class="ops-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">03</div>
+    <h1 class="hl-node">Konfigurace</h1>
+    <p>Stejný kód, jiné heslo, jiný port, jiné prostředí.</p>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Konfigurace</div>
+  <div class="badge b-node">process.env</div>
+  <h2>Tajemství nepatří do kódu</h2>
+  <div class="div-node"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="envPick('bad')">Špatně</button>
+    <button type="button" class="demo-btn-sm" onclick="envPick('good')">Správně</button>
+  </div>
+  <pre><code class="language-javascript" id="env-out">const password = process.env.DB_PASSWORD;</code></pre>
+  <div class="g2">
+    <div class="card card-error">
+      <h4>Špatně</h4>
+      <p>Heslo natvrdo v <code>server.js</code> nebo commitnutý <code>.env</code>.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Správně</h4>
+      <p><code>.env</code> jen lokálně. V gitu nech <code>.env.example</code> bez skutečných hesel.</p>
+    </div>
+  </div>
+</section>
+
+<section class="node-bg">
+  <div class="slabel">Konfigurace</div>
+  <div class="badge b-tip">Soubory</div>
+  <h2>.env.example říká, co server potřebuje</h2>
+  <div class="div-node"></div>
+  <pre><code class="language-bash"># .env.example — smí do gitu
+PORT=3000
+DB_FILE=todos.db
+DB_PASSWORD=zmen-me</code></pre>
+  <div class="explain-box">
+    <ul>
+      <li>Lokálně zkopíruješ na <code>.env</code> a doplníš skutečné hodnoty.</li>
+      <li>Na serveru stejné klíče nastavíš v prostředí, ne úpravou kódu.</li>
+      <li><code>PORT</code> musí jít změnit — hosting často přidělí jiný port než 3000.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="docker-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">04</div>
+    <h1 class="hl-docker">Docker</h1>
+    <p>Zabalíš aplikaci i s Node, ať běží stejně všude.</p>
+  </div>
+</section>
+
+<section class="docker-bg">
+  <div class="slabel">Docker</div>
+  <div class="badge b-docker">Pojmy</div>
+  <h2>Image není totéž co kontejner</h2>
+  <div class="div-docker"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="dockerPick('image')">Image</button>
+    <button type="button" class="demo-btn-sm" onclick="dockerPick('container')">Container</button>
+  </div>
+  <pre><code id="docker-out">Image = recept + zabalené soubory.</code></pre>
+  <div class="g2">
+    <div class="card card-docker">
+      <h4>Image</h4>
+      <p>Šablona jen ke čtení. Postavíš ji příkazem <code>docker build</code>.</p>
+    </div>
+    <div class="card card-ops">
+      <h4>Container</h4>
+      <p>Běžící proces z image. Můžeš jich mít víc ze stejného image.</p>
+    </div>
+  </div>
+</section>
+
+<section class="docker-bg">
+  <div class="slabel">Docker</div>
+  <div class="badge b-docker">Dockerfile</div>
+  <h2>Dockerfile je recept na image</h2>
+  <div class="div-docker"></div>
+  <pre><code class="language-dockerfile">FROM node:20-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY . .
+ENV PORT=3000
+EXPOSE 3000
+CMD ["node", "server.js"]</code></pre>
+  <div class="explain-box">
+    <ul>
+      <li><code>FROM</code> — výchozí image s Node.</li>
+      <li><code>WORKDIR</code> — složka uvnitř kontejneru.</li>
+      <li><code>COPY</code> + <code>RUN</code> — nejdřív závislosti, potom kód (lepší cache).</li>
+      <li><code>CMD</code> — co se spustí při startu kontejneru.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="docker-bg">
+  <div class="slabel">Docker</div>
+  <div class="badge b-tip">Pořadí</div>
+  <h2>Vrstvy a cache</h2>
+  <div class="div-docker"></div>
+  <p>Docker staví image po krocích. Když se vrstva nezměnila, použije cache.</p>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Dobré pořadí</h4>
+      <p>Nejdřív <code>package.json</code> a <code>npm ci</code>. Změna <code>server.js</code> nemusí znovu instalovat balíčky.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Špatné pořadí</h4>
+      <p><code>COPY . .</code> hned na začátku. Každá změna kódu zahodí cache instalace.</p>
+    </div>
+  </div>
+</section>
+
+<section class="docker-bg">
+  <div class="slabel">Docker</div>
+  <div class="badge b-docker">Ignore</div>
+  <h2>.dockerignore — co do image nepatří</h2>
+  <div class="div-docker"></div>
+  <pre><code class="language-bash">node_modules
+npm-debug.log
+.env
+.git
+todos.db</code></pre>
+  <div class="g2">
+    <div class="card card-tip">
+      <h4>Proč</h4>
+      <p>Menší image, žádné lokální heslo, žádné <code>node_modules</code> z Windows/Mac do Linux kontejneru.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Závislosti</h4>
+      <p>Uvnitř image je nainstaluje <code>npm ci</code> podle lockfile.</p>
+    </div>
+  </div>
+</section>
+
+<section class="docker-bg">
+  <div class="slabel">Docker</div>
+  <div class="badge b-js">Příkazy</div>
+  <h2>Build a run</h2>
+  <div class="div-docker"></div>
+  <pre><code class="language-bash">docker build -t todo-api .
+docker run --rm -p 3000:3000 --env-file .env todo-api
+docker ps
+docker logs &lt;id&gt;</code></pre>
+  <div class="explain-box">
+    <ul>
+      <li><code>-t todo-api</code> — jméno image.</li>
+      <li><code>-p 3000:3000</code> — port hostitele : port v kontejneru.</li>
+      <li><code>--env-file .env</code> — tajemství při startu, ne uvnitř image.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="db-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">05</div>
+    <h1 class="hl-db">Compose</h1>
+    <p>Víc kontejnerů popíšeš jedním souborem a pustíš jedním příkazem.</p>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">Compose</div>
+  <div class="badge b-db">Soubor</div>
+  <h2>docker-compose.yml</h2>
+  <div class="div-db"></div>
+  <pre><code class="language-yaml">services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_HOST: db
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+volumes:
+  pg-data:</code></pre>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">Compose</div>
+  <div class="badge b-tip">Služby</div>
+  <h2>API a databáze spolu</h2>
+  <div class="div-db"></div>
+  <div class="g3">
+    <div class="card card-db"><h4>services</h4><p>Každá služba je jeden kontejner: <code>api</code>, <code>db</code>.</p></div>
+    <div class="card card-db"><h4>ports</h4><p>Jen to, co má být vidět z tvého počítače.</p></div>
+    <div class="card card-db"><h4>volumes</h4><p>Data přežijí smazání kontejneru.</p></div>
+  </div>
+  <div class="explain-box">
+    <p>Uvnitř Compose sítě se služby volají jménem: API se připojí na host <code>db</code>, ne na <code>localhost</code>. <code>localhost</code> uvnitř kontejneru je ten kontejner sám.</p>
+  </div>
+</section>
+
+<section class="db-bg">
+  <div class="slabel">Compose</div>
+  <div class="badge b-js">Příkazy</div>
+  <h2>Up a down</h2>
+  <div class="div-db"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="composePick('up')">compose up</button>
+    <button type="button" class="demo-btn-sm" onclick="composePick('down')">compose down</button>
+  </div>
+  <pre><code class="language-bash" id="compose-out">$ docker compose up --build</code></pre>
+</section>
+
+<section class="ops-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">06</div>
+    <h1 class="hl-ops">CI/CD</h1>
+    <p>Počítač zkontroluje změnu dřív, než se dostane k uživateli.</p>
+  </div>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">CI/CD</div>
+  <div class="badge b-ops">Pojmy</div>
+  <h2>CI ověří, CD doručí</h2>
+  <div class="div-ops"></div>
+  <div class="g2">
+    <div class="card card-ops">
+      <h4>Continuous Integration</h4>
+      <p>Po pushi se automaticky nainstalují závislosti, pustí testy a build.</p>
+    </div>
+    <div class="card card-docker">
+      <h4>Continuous Delivery / Deployment</h4>
+      <p>Když je main zelený, připravíš nebo rovnou nasadíš novou verzi.</p>
+    </div>
+  </div>
+  <p class="slide-note">Začni CI. Automatické nasazení na produkci až ve chvíli, kdy testům věříš.</p>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">CI/CD</div>
+  <div class="badge b-ops">Actions</div>
+  <h2>GitHub Actions — workflow v YAML</h2>
+  <div class="div-ops"></div>
+  <pre><code class="language-yaml">name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test</code></pre>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">CI/CD</div>
+  <div class="badge b-js">Kroky</div>
+  <h2>Co pipeline hlídá</h2>
+  <div class="div-ops"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="ciPick('push')">on: push</button>
+    <button type="button" class="demo-btn-sm" onclick="ciPick('test')">test</button>
+    <button type="button" class="demo-btn-sm" onclick="ciPick('build')">build</button>
+  </div>
+  <pre><code class="language-yaml" id="ci-out">on: push</code></pre>
+  <div class="explain-box">
+    <p>Soubor patří do <code>.github/workflows/ci.yml</code>. GitHub ho najde sám. Červený běh = změna ještě není hotová.</p>
+  </div>
+</section>
+
+<section class="ops-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">07</div>
+    <h1>Provoz</h1>
+    <p>Po nasazení musíš poznat, že služba žije a co se pokazilo.</p>
+  </div>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">Provoz</div>
+  <div class="badge b-tip">Health</div>
+  <h2>GET /health</h2>
+  <div class="div-ops"></div>
+  <pre><code class="language-javascript">app.get("/health", (req, res) => {
+  res.json({ ok: true, uptime: process.uptime() });
+});</code></pre>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="healthPick(true)">200 OK</button>
+    <button type="button" class="demo-btn-sm" onclick="healthPick(false)">500 chyba</button>
+  </div>
+  <pre><code id="health-out">GET /health → 200</code></pre>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">Provoz</div>
+  <div class="badge b-tip">Logy</div>
+  <h2>Loguj na stdout, ne do tajného souboru</h2>
+  <div class="div-ops"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Dobře</h4>
+      <p><code>console.log</code> / strukturovaný JSON. Docker i hosting logy seberou samy: <code>docker logs</code>.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Špatně</h4>
+      <p>Log jen do <code>app.log</code> uvnitř kontejneru. Po restartu zmizí a nikdo ho neuvidí.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ops-bg">
+  <div class="slabel">Provoz</div>
+  <div class="badge b-ops">Checklist</div>
+  <h2>Než řekneš „je to venku“</h2>
+  <div class="div-ops"></div>
+  <ul class="checklist">
+    <li><code>main</code> prošel CI — testy i <code>docker build</code></li>
+    <li>Image neobsahuje <code>.env</code> ani <code>node_modules</code> z notebooku</li>
+    <li>Port bere z <code>process.env.PORT</code></li>
+    <li><code>GET /health</code> vrací 200</li>
+    <li>Data jsou ve volume nebo v externí databázi</li>
+    <li>Víš, jak se podívat na logy a jak službu restartovat</li>
+  </ul>
+</section>
+
+<section class="ops-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">08</div>
+    <h1 class="hl-docker">Laboratoř</h1>
+    <p>Napiš Dockerfile, Compose a workflow. Kontrola souborů běží v Node.</p>
+  </div>
+</section>
+
+<section class="lab-slide docker-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-docker">Piš kód</div>
+  <h2>Úkol: Dockerfile pro Node API</h2>
+  <p class="lab-task">Doplň <code>Dockerfile</code>: <code>FROM</code>, <code>WORKDIR</code>, cache závislostí, <code>EXPOSE</code>, <code>CMD</code>. Do <code>.dockerignore</code> dej <code>node_modules</code> a <code>.env</code>. Spustit zkontroluje recept.</p>
+  <div class="lab-embed" data-lab="docker-image"></div>
+</section>
+
+<section class="lab-slide db-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-db">Piš kód</div>
+  <h2>Úkol: Compose pro API a databázi</h2>
+  <p class="lab-task">V <code>compose/docker-compose.yml</code> měj služby <code>api</code> a <code>db</code>, porty, volume a <code>depends_on</code>. API ať volá databázi jménem služby, ne <code>localhost</code>.</p>
+  <div class="lab-embed" data-lab="docker-compose"></div>
+</section>
+
+<section class="lab-slide ops-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-ops">Piš kód</div>
+  <h2>Úkol: CI workflow</h2>
+  <p class="lab-task">V <code>.github/workflows/ci.yml</code> nastav <code>on: push</code> i <code>pull_request</code>, Node 20, <code>npm ci</code> a <code>npm test</code>.</p>
+  <div class="lab-embed" data-lab="ci-workflow"></div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — Docker</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Jaký je rozdíl mezi image a kontejnerem?</p>
+  <div class="qopts" id="q1">
+    <button class="qopt" onclick="quiz(this,'q1',false)">A) &nbsp;Image je běžící proces, kontejner je jen soubor</button>
+    <button class="qopt" onclick="quiz(this,'q1',true)">B) &nbsp;Image je šablona, kontejner je spuštěná instance image</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">C) &nbsp;Je to totéž, jen jiný název</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">D) &nbsp;Kontejner nahrazuje Git</button>
+  </div>
+  <p class="qfb" id="q1-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — tajemství</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Kam patří heslo k databázi?</p>
+  <div class="qopts" id="q2">
+    <button class="qopt" onclick="quiz(this,'q2',false)">A) &nbsp;Natvrdo do <code>server.js</code></button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">B) &nbsp;Do commitnutého <code>.env</code></button>
+    <button class="qopt" onclick="quiz(this,'q2',true)">C) &nbsp;Do prostředí / secretu, kód čte <code>process.env</code></button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">D) &nbsp;Do <code>Dockerfile</code> přes <code>ENV</code> s ostrým heslem</button>
+  </div>
+  <p class="qfb" id="q2-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — Compose</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Jak se API v Compose síti připojí k databázi?</p>
+  <div class="qopts" id="q3">
+    <button class="qopt" onclick="quiz(this,'q3',false)">A) &nbsp;Vždy přes <code>localhost</code></button>
+    <button class="qopt" onclick="quiz(this,'q3',true)">B) &nbsp;Jménem služby, třeba host <code>db</code></button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">C) &nbsp;Jen přes veřejnou IP GitHubu</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">D) &nbsp;Databáze musí běžet ve stejném procesu jako Node</button>
+  </div>
+  <p class="qfb" id="q3-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — CI</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">K čemu je Continuous Integration?</p>
+  <div class="qopts" id="q4">
+    <button class="qopt" onclick="quiz(this,'q4',false)">A) &nbsp;Aby se kód psal bez Gitu</button>
+    <button class="qopt" onclick="quiz(this,'q4',true)">B) &nbsp;Aby se změna automaticky otestovala a sestavila po pushi</button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">C) &nbsp;Aby Docker nahradil Node.js</button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">D) &nbsp;Jen kvůli hezčímu README</button>
+  </div>
+  <p class="qfb" id="q4-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — health</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Proč má API endpoint <code>GET /health</code>?</p>
+  <div class="qopts" id="q5">
+    <button class="qopt" onclick="quiz(this,'q5',false)">A) &nbsp;Aby vracel seznam úkolů rychleji</button>
+    <button class="qopt" onclick="quiz(this,'q5',true)">B) &nbsp;Aby šlo automaticky poznat, že služba žije</button>
+    <button class="qopt" onclick="quiz(this,'q5',false)">C) &nbsp;Protože Docker bez něj image nesestaví</button>
+    <button class="qopt" onclick="quiz(this,'q5',false)">D) &nbsp;Nahrazuje logy</button>
+  </div>
+  <p class="qfb" id="q5-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Shrnutí</div>
+  <div class="badge b-tip">Rekapitulace</div>
+  <h2>Co jsme prošli</h2>
+  <div class="div-acc"></div>
+  <ul class="checklist">
+    <li><strong class="hl-ops">DevOps</strong> — vývoj a provoz jako opakovatelná smyčka</li>
+    <li><strong>Git</strong> — větev, commit, pull request, <code>main</code></li>
+    <li><strong class="hl-node">Konfigurace</strong> — <code>.env</code>, <code>.env.example</code>, žádná hesla v gitu</li>
+    <li><strong class="hl-docker">Docker</strong> — image, kontejner, Dockerfile, cache, ignore</li>
+    <li><strong class="hl-db">Compose</strong> — API + DB, porty, volume, jméno služby</li>
+    <li><strong class="hl-ops">CI/CD</strong> — GitHub Actions, test a build po pushi</li>
+    <li><strong>Provoz</strong> — <code>/health</code>, logy na stdout, checklist před deployem</li>
+    <li><strong>Laboratoř</strong> — Dockerfile, Compose, workflow, kontrola v Node</li>
+  </ul>
+</section>
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:16px;">🚀</span>
+    <h2 style="margin-bottom:12px;">Stejný kód, stejný postup, jiný stroj</h2>
+    <div class="title-badges">
+      <span class="badge b-ops">DevOps</span>
+      <span class="badge b-docker">Docker</span>
+      <span class="badge b-node">CI/CD</span>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script src="assets/deck.js"></script>
+<script src="assets/lab-boot.js"></script>
+<script src="assets/responsive.js"></script>
+<script src="scripts/index7/main.js"></script>
+</body>
+</html>

@@ -897,5 +897,187 @@ export class CreateTodoDto {
     }),
   };
 
+  P['docker-image'] = {
+    title: 'Dockerfile pro Node API',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['app'],
+    files: {
+      'README.txt': `Doplň Dockerfile a .dockerignore.
+Kontrola běží přes check.js — nic v Dockeru instalovat nemusíš.
+`,
+      'Dockerfile': `# Úkol: napiš recept pro Node 20.
+# Nápověda je v README.txt a na slidu Dockerfile.
+`,
+      '.dockerignore': `# Úkol: node_modules a .env
+`,
+      'package.json': `{
+  "name": "lab-docker-api",
+  "private": true
+}
+`,
+      'package-lock.json': `{
+  "name": "lab-docker-api",
+  "lockfileVersion": 3
+}
+`,
+      'app/server.js': `const http = require('http');
+const port = Number(process.env.PORT || 3000);
+http.createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+    return;
+  }
+  res.end('todo api');
+}).listen(port);
+`,
+      'check.js': `const fs = require('fs');
+
+function read(file) {
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+}
+
+function uncomment(text) {
+  return text.split(/\\n/).map((line) => line.replace(/#.*/, '')).join('\\n');
+}
+
+const docker = uncomment(read('Dockerfile'));
+const ignore = uncomment(read('.dockerignore'));
+const need = [
+  ['FROM node:20', /FROM\\s+node:20/i],
+  ['WORKDIR', /WORKDIR\\s+\\/app/],
+  ['COPY package.json', /COPY\\s+package\\.json/],
+  ['RUN npm ci', /RUN\\s+npm ci/],
+  ['COPY . .', /COPY\\s+\\.\\s+\\./],
+  ['EXPOSE 3000', /EXPOSE\\s+3000/],
+  ['CMD node', /CMD\\s+\\[\\s*"node"/],
+];
+
+let ok = true;
+for (const [label, re] of need) {
+  const hit = re.test(docker);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' Dockerfile: ' + label);
+  if (!hit) ok = false;
+}
+
+const copyAt = docker.search(/COPY\\s+package\\.json/);
+const runAt = docker.search(/RUN\\s+npm ci/);
+const copyAll = docker.search(/COPY\\s+\\.\\s+\\./);
+if (copyAt === -1 || runAt === -1 || copyAll === -1 || !(copyAt < runAt && runAt < copyAll)) {
+  console.log('CHYBA pořadí: nejdřív package.json, potom npm ci, až potom COPY . .');
+  ok = false;
+} else {
+  console.log('OK  pořadí vrstev kvůli cache');
+}
+
+if (!/node_modules/.test(ignore) || !/\\.env/.test(ignore)) {
+  console.log('CHYBA .dockerignore musí obsahovat node_modules i .env');
+  ok = false;
+} else {
+  console.log('OK  .dockerignore');
+}
+
+if (!ok) {
+  console.error('Doplň Dockerfile a .dockerignore podle zadání.');
+  process.exit(1);
+}
+console.log('Dockerfile je připravený ke skutečnému docker build.');
+`,
+    },
+  };
+
+  P['docker-compose'] = {
+    title: 'Compose API + DB',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['compose'],
+    files: {
+      'README.txt': `Doplň compose/docker-compose.yml.
+Služby api a db, volume, depends_on, host db místo localhost.
+`,
+      'compose/docker-compose.yml': `# Úkol: services.api a services.db
+services:
+  api:
+    build: .
+`,
+      'check.js': `const fs = require('fs');
+const yaml = fs.readFileSync('compose/docker-compose.yml', 'utf8');
+const checks = [
+  ['služba api', /\\bapi\\s*:/],
+  ['služba db', /\\bdb\\s*:/],
+  ['ports', /ports\\s*:/],
+  ['volumes', /volumes\\s*:/],
+  ['depends_on', /depends_on\\s*:/],
+  ['host db', /DB_HOST\\s*[:=]\\s*['"]?db['"]?|@db[:/]|host:\\s*db/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yaml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/localhost/.test(yaml) && !/DB_HOST/.test(yaml)) {
+  console.log('CHYBA API nesmí hledat databázi na localhost uvnitř Compose');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav compose/docker-compose.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Compose soubor má API, databázi i volume.');
+`,
+    },
+  };
+
+  P['ci-workflow'] = {
+    title: 'GitHub Actions CI',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['.github', '.github/workflows'],
+    files: {
+      'README.txt': `Doplň .github/workflows/ci.yml
+Potřeba: push, pull_request, Node 20, npm ci, npm test.
+`,
+      'package.json': `{
+  "name": "lab-ci",
+  "private": true,
+  "scripts": { "test": "node -e \\"console.log('test ok')\\"" }
+}
+`,
+      '.github/workflows/ci.yml': `# Úkol: CI workflow
+name: CI
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
+const checks = [
+  ['on.push', /push\\s*:/],
+  ['on.pull_request', /pull_request\\s*:/],
+  ['node 20', /node-version:\\s*['"]?20/],
+  ['npm ci', /npm ci/],
+  ['npm test', /npm test/],
+  ['checkout', /actions\\/checkout@/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (!ok) {
+  console.error('Doplň .github/workflows/ci.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Workflow umí spustit testy po pushi i v pull requestu.');
+`,
+    },
+  };
+
   global.CourseProjects = P;
 })(window);

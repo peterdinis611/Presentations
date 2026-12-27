@@ -1,6 +1,6 @@
 # Kurz webového vývoje
 
-Šest navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné projekty. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
+Sedm navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné projekty. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
 
 Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html` píšeš skutečné soubory ve složkách, ukládají se do prohlížeče a po **Spustit** se kód opravdu provede.
 
@@ -16,18 +16,21 @@ Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html`
 | `index4.html` | Lekce 4 — TypeScript: typy, třídy, guardy, moduly |
 | `index5.html` | Lekce 5 — SQL do hloubky, JOIN, Node, MongoDB, Redis |
 | `index6.html` | Lekce 6 — NestJS, DTO, TypeORM, SQLite |
+| `index7.html` | Lekce 7 — DevOps: Git, Docker, Compose, CI/CD |
 | `lab.html` | Celá dílna: strom projektů, Monaco, náhled, konzole |
+| `scripts/` | Skripty přednášek a laboratoře, každá stránka má svou složku |
 | `assets/ide.js` | Editor, souborový systém, běh kódu |
 | `assets/projects.js` | Startovní projekty laboratoře (složky + soubory) |
-| `assets/deck.css`, `assets/deck.js` | Společný vzhled lekcí 3–6 |
+| `assets/deck.css`, `assets/deck.js` | Společný vzhled lekcí 3–7 |
 | `lab-server/server.js` | Lokální server kurzu + spouštění Node / SQL / Nest |
 | `moje-todo-app/` | Hotová React + Redux aplikace z lekce 2 |
 | `todo-api/` | Hotové Express + SQLite API z lekce 3 |
 | `sql-lab/` | SQL ukázky: vztahy, JOIN, transakce |
 | `nosql-lab/` | MongoDB a Redis ukázky |
 | `nest-todo-api/` | Hotové NestJS + TypeORM API z lekce 6 |
+| `devops-lab/` | Dockerfile, Compose a CI ukázka z lekce 7 |
 
-Doporučené pořadí: `index.html` → `index2.html` → `index3.html` → `index4.html` → `index5.html` → `index6.html`.
+Doporučené pořadí: `index.html` → `index2.html` → `index3.html` → `index4.html` → `index5.html` → `index6.html` → `index7.html`.
 
 ---
 
@@ -288,6 +291,65 @@ Podrobnosti: [nest-todo-api/README.md](nest-todo-api/README.md)
 
 ---
 
+## Lekce 7 — `index7.html`
+
+DevOps pro aplikaci, kterou už umíš napsat.
+
+**Obsah**
+
+- DevOps jako smyčka vývoje a provozu
+- Git: větev, commit, pull request, co nepatří do gitu
+- Konfigurace: `.env`, `.env.example`, `process.env`
+- Docker: image vs kontejner, Dockerfile, cache, `.dockerignore`
+- Compose: API + databáze, porty, volume, jméno služby
+- CI/CD: GitHub Actions, test a build po pushi
+- Provoz: `GET /health`, logy, checklist před nasazením
+
+**Laboratoř v lekci**
+
+- `docker-image` — `Dockerfile` a `.dockerignore`
+- `docker-compose` — `compose/docker-compose.yml`
+- `ci-workflow` — `.github/workflows/ci.yml`
+
+Kontrola v laboratoři běží v Node a ověří povinné kroky v souborech. Skutečný Docker není nutný k odevzdání úkolu.
+
+Hotový vzor:
+
+```bash
+cd devops-lab
+npm start
+docker build -t devops-lab .
+docker run --rm -p 3000:3000 devops-lab
+cp .env.example .env
+docker compose up --build
+```
+
+→ [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health)
+
+Podrobnosti: [devops-lab/README.md](devops-lab/README.md)
+
+---
+
+## Skripty stránek
+
+Inline skripty z HTML jsou ve složkách:
+
+```text
+scripts/
+├── index/theme.js     index/main.js
+├── index2/theme.js    index2/main.js
+├── index3/theme.js    index3/main.js
+├── index4/theme.js    index4/main.js
+├── index5/theme.js    index5/main.js
+├── index6/theme.js    index6/main.js
+├── index7/theme.js    index7/main.js
+└── lab/theme.js       lab/main.js
+```
+
+`theme.js` nastaví světlý/tmavý režim ještě před vykreslením. `main.js` obsluhuje ukázky na slidech nebo seznam projektů v laboratoři.
+
+---
+
 ## Soubory laboratoře
 
 ```text
@@ -298,6 +360,7 @@ assets/
 ├── lab-boot.js      tlačítko Laboratoř v přednáškách
 ├── deck.css
 └── deck.js
+scripts/             JS vytažené z HTML stránek
 lab-server/
 └── server.js        statické soubory + /lab/health + /lab/run
 lab.html             celostránková dílna

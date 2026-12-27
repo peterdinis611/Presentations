@@ -1,0 +1,14 @@
+{
+  "name": "devops-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Docker a CI ukázka k lekci DevOps",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node -e \"console.log('devops-lab test ok')\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,4 +1,4 @@
-/* Shared Reveal deck styles — used by index3.html–index6.html */
+/* Shared Reveal deck styles — used by index3.html–index7.html */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
@@ -16,6 +16,8 @@
   --c-redis: #fb7185;
   --c-ts: #60a5fa;
   --c-nest: #fb7185;
+  --c-ops: #fb923c;
+  --c-docker: #38bdf8;
   --c-js: #facc15;
   --c-acc: #38bdf8;
   --c-green: #4ade80;
@@ -48,6 +50,8 @@
   --grad-nosql: #04140f;
   --grad-ts: #071018;
   --grad-nest: #1a060c;
+  --grad-ops: #1a0e04;
+  --grad-docker: #041018;
   --grad-js: #1a1600;
   --r: 10px;
 }
@@ -65,6 +69,8 @@
   --c-redis: #be123c;
   --c-ts: #1d4ed8;
   --c-nest: #be123c;
+  --c-ops: #c2410c;
+  --c-docker: #0369a1;
   --c-js: #a16207;
   --c-acc: #0284c7;
   --c-green: #15803d;
@@ -97,6 +103,8 @@
   --grad-nosql: #ecfdf5;
   --grad-ts: #eff6ff;
   --grad-nest: #fff1f2;
+  --grad-ops: #fff7ed;
+  --grad-docker: #e0f2fe;
   --grad-js: #fefce8;
 }
 
@@ -185,6 +193,8 @@
 .nosql-bg { background: radial-gradient(ellipse at 55% 45%, var(--grad-nosql) 0%, var(--c-bg) 70%); }
 .ts-bg { background: radial-gradient(ellipse at 45% 55%, var(--grad-ts) 0%, var(--c-bg) 70%); }
 .nest-bg { background: radial-gradient(ellipse at 35% 55%, var(--grad-nest) 0%, var(--c-bg) 70%); }
+.ops-bg { background: radial-gradient(ellipse at 40% 50%, var(--grad-ops) 0%, var(--c-bg) 70%); }
+.docker-bg { background: radial-gradient(ellipse at 55% 45%, var(--grad-docker) 0%, var(--c-bg) 70%); }
 .js-bg { background: radial-gradient(ellipse at 40% 50%, var(--grad-js) 0%, var(--c-bg) 70%); }
 .neutral-bg { background: var(--c-bg); }
 
@@ -199,6 +209,8 @@
 .b-redis { background: color-mix(in srgb, var(--c-redis) 16%, transparent); color: var(--c-redis); border: 1px solid color-mix(in srgb, var(--c-redis) 35%, transparent); }
 .b-ts { background: color-mix(in srgb, var(--c-ts) 16%, transparent); color: var(--c-ts); border: 1px solid color-mix(in srgb, var(--c-ts) 35%, transparent); }
 .b-nest { background: color-mix(in srgb, var(--c-nest) 16%, transparent); color: var(--c-nest); border: 1px solid color-mix(in srgb, var(--c-nest) 35%, transparent); }
+.b-ops { background: color-mix(in srgb, var(--c-ops) 16%, transparent); color: var(--c-ops); border: 1px solid color-mix(in srgb, var(--c-ops) 35%, transparent); }
+.b-docker { background: color-mix(in srgb, var(--c-docker) 16%, transparent); color: var(--c-docker); border: 1px solid color-mix(in srgb, var(--c-docker) 35%, transparent); }
 .b-js { background: color-mix(in srgb, var(--c-js) 18%, transparent); color: var(--c-js); border: 1px solid color-mix(in srgb, var(--c-js) 35%, transparent); }
 .b-tip { background: color-mix(in srgb, var(--c-acc) 14%, transparent); color: var(--c-acc); border: 1px solid color-mix(in srgb, var(--c-acc) 30%, transparent); }
 .b-quiz { background: color-mix(in srgb, var(--c-green) 18%, transparent); color: var(--c-green); border: 1px solid color-mix(in srgb, var(--c-green) 35%, transparent); }
@@ -212,6 +224,8 @@
 .card-redis { border-left: 3px solid var(--c-redis); }
 .card-ts { border-left: 3px solid var(--c-ts); }
 .card-nest { border-left: 3px solid var(--c-nest); }
+.card-ops { border-left: 3px solid var(--c-ops); }
+.card-docker { border-left: 3px solid var(--c-docker); }
 .card-js { border-left: 3px solid var(--c-js); }
 .card-tip { border-left: 3px solid var(--c-acc); }
 .card-ok { border-left: 3px solid var(--c-green); }
@@ -227,6 +241,8 @@
 .div-redis { width: 44px; height: 3px; border-radius: 3px; background: var(--c-redis); margin: 10px 0; }
 .div-ts { width: 44px; height: 3px; border-radius: 3px; background: var(--c-ts); margin: 10px 0; }
 .div-nest { width: 44px; height: 3px; border-radius: 3px; background: var(--c-nest); margin: 10px 0; }
+.div-ops { width: 44px; height: 3px; border-radius: 3px; background: var(--c-ops); margin: 10px 0; }
+.div-docker { width: 44px; height: 3px; border-radius: 3px; background: var(--c-docker); margin: 10px 0; }
 .div-js { width: 44px; height: 3px; border-radius: 3px; background: var(--c-js); margin: 10px 0; }
 .div-acc { width: 44px; height: 3px; border-radius: 3px; background: var(--c-acc); margin: 10px 0; }
 
@@ -236,6 +252,8 @@
 .hl-redis { color: var(--c-redis); font-weight: 700; }
 .hl-ts { color: var(--c-ts); font-weight: 700; }
 .hl-nest { color: var(--c-nest); font-weight: 700; }
+.hl-ops { color: var(--c-ops); font-weight: 700; }
+.hl-docker { color: var(--c-docker); font-weight: 700; }
 .hl-js { color: var(--c-js); font-weight: 700; }
 .hl-acc { color: var(--c-acc); font-weight: 700; }
 .hl-grn { color: var(--c-green); font-weight: 700; }
@@ -285,6 +303,8 @@
 .pn-nosql { background: color-mix(in srgb, var(--c-nosql) 18%, transparent); color: var(--c-nosql); }
 .pn-ts { background: color-mix(in srgb, var(--c-ts) 18%, transparent); color: var(--c-ts); }
 .pn-nest { background: color-mix(in srgb, var(--c-nest) 18%, transparent); color: var(--c-nest); }
+.pn-ops { background: color-mix(in srgb, var(--c-ops) 18%, transparent); color: var(--c-ops); }
+.pn-docker { background: color-mix(in srgb, var(--c-docker) 18%, transparent); color: var(--c-docker); }
 .pn-js { background: color-mix(in srgb, var(--c-js) 18%, transparent); color: var(--c-js); }
 .pn-acc { background: color-mix(in srgb, var(--c-acc) 18%, transparent); color: var(--c-acc); }
 .program-body h4 { margin: 0 0 4px; font-size: .92rem; }
@@ -479,12 +499,16 @@ section.node-bg:not(.slide-center) h2,
 section.db-bg:not(.slide-center) h2,
 section.nosql-bg:not(.slide-center) h2,
 section.ts-bg:not(.slide-center) h2,
-section.nest-bg:not(.slide-center) h2 { margin-bottom: 4px; }
+section.nest-bg:not(.slide-center) h2,
+section.ops-bg:not(.slide-center) h2,
+section.docker-bg:not(.slide-center) h2 { margin-bottom: 4px; }
 section.node-bg .div-node,
 section.db-bg .div-db,
 section.nosql-bg .div-nosql,
 section.ts-bg .div-ts,
-section.nest-bg .div-nest { margin: 6px 0 10px; }
+section.nest-bg .div-nest,
+section.ops-bg .div-ops,
+section.docker-bg .div-docker { margin: 6px 0 10px; }
 
 .doc-card {
   background: var(--c-preview-item); border: 1px solid var(--c-preview-border);
