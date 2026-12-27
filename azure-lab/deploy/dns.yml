@@ -1,0 +1,5 @@
+# Veřejné jméno. Certifikát visí na vstupu, ne v Node.
+domain: todo.example.cz
+record: container-app
+certificate: managed
+https: true

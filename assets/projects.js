@@ -1495,5 +1495,163 @@ console.log('Key Vault je popsaný bez hesla v gitu.');
     },
   };
 
+  P['aws-alb'] = {
+    title: 'ALB a health check',
+    lesson: 'index8.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/alb.yml.
+listener 443, target_port 3000, health /health.
+Heslo do souboru nepiš.
+`,
+      'deploy/alb.yml': `# Úkol: listener, target_port, health
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/alb.yml') ? fs.readFileSync('deploy/alb.yml', 'utf8') : '';
+const checks = [
+  ['listener 443', /listener:\\s*443\\b/],
+  ['target_port 3000', /target_port:\\s*3000\\b/],
+  ['health /health', /health:\\s*['"]?\\/health\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/password|AKIA|secret_value/i.test(yml)) {
+  console.log('CHYBA tajemství do deploy/alb.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/alb.yml podle zadání.');
+  process.exit(1);
+}
+console.log('ALB má HTTPS listener, port 3000 a /health.');
+`,
+    },
+  };
+
+  P['aws-pipeline'] = {
+    title: 'Pipeline do ECR',
+    lesson: 'index8.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/pipeline.yml.
+on push, region eu-central-1, repository, tag_from git_sha.
+Access key do YAML nepiš.
+`,
+      'deploy/pipeline.yml': `# Úkol: on, region, repository, tag_from
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/pipeline.yml') ? fs.readFileSync('deploy/pipeline.yml', 'utf8') : '';
+const checks = [
+  ['on push', /on:\\s*push\\b/],
+  ['region eu-central-1', /region:\\s*eu-central-1\\b/],
+  ['repository', /repository:\\s*\\S+/],
+  ['tag z commitu', /tag_from:\\s*git_sha\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/AKIA|aws_secret_access_key|password/i.test(yml)) {
+  console.log('CHYBA access key do deploy/pipeline.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/pipeline.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Pipeline umí nahrát image do ECR bez klíče v gitu.');
+`,
+    },
+  };
+
+  P['azure-db'] = {
+    title: 'Azure PostgreSQL',
+    lesson: 'index9.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/database.yml.
+engine postgres, server, public_network false, secret.
+Hodnotu hesla nepiš.
+`,
+      'deploy/database.yml': `# Úkol: engine, server, public_network, secret
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/database.yml') ? fs.readFileSync('deploy/database.yml', 'utf8') : '';
+const checks = [
+  ['engine postgres', /engine:\\s*postgres\\b/],
+  ['server', /server:\\s*\\S+/],
+  ['není veřejná', /public_network:\\s*false\\b/],
+  ['secret', /secret:\\s*\\S+/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/password\\s*:/i.test(yml) || /AccountKey=/i.test(yml)) {
+  console.log('CHYBA hodnota hesla do deploy/database.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/database.yml podle zadání.');
+  process.exit(1);
+}
+console.log('PostgreSQL je popsaná bez hesla v gitu.');
+`,
+    },
+  };
+
+  P['azure-scale'] = {
+    title: 'Škála Container Apps',
+    lesson: 'index9.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/scale.yml.
+min_replicas, max_replicas aspoň 2, health /health.
+Maximum nesmí být menší než minimum.
+`,
+      'deploy/scale.yml': `# Úkol: min_replicas, max_replicas, health
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/scale.yml') ? fs.readFileSync('deploy/scale.yml', 'utf8') : '';
+const min = Number((yml.match(/min_replicas:\\s*(\\d+)/) || [])[1]);
+const max = Number((yml.match(/max_replicas:\\s*(\\d+)/) || [])[1]);
+let ok = true;
+function need(label, hit) {
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+need('min_replicas', Number.isFinite(min) && min >= 0);
+need('max_replicas aspoň 2', Number.isFinite(max) && max >= 2);
+need('max není menší než min', Number.isFinite(min) && Number.isFinite(max) && max >= min);
+need('health /health', /health:\\s*['"]?\\/health\\b/.test(yml));
+if (!ok) {
+  console.error('Uprav deploy/scale.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Škála má minimum, maximum i /health.');
+`,
+    },
+  };
+
   global.CourseProjects = P;
 })(window);

@@ -69,8 +69,39 @@ function healthPick(ok) {
     : 'Ingress → GET /health → 500\nNová revize se nemá pustit k uživatelům, dokud health neprojde.';
 }
 
+function dnsPick(kind) {
+  const out = document.getElementById('dns-out');
+  if (!out) return;
+  if (kind === 'raw') {
+    out.textContent = 'https://todo-api.westeurope.azurecontainerapps.io\nFunguje, ale jméno patří Azure, ne tobě.';
+    return;
+  }
+  out.textContent = 'https://todo.example.cz\nDNS ukáže na ingress. Certifikát je managed. Node dál mluví HTTP uvnitř.';
+}
+
+function scalePick(kind) {
+  const out = document.getElementById('scale-out');
+  if (!out) return;
+  if (kind === 'load') {
+    out.textContent = 'Hodně požadavků\nContainer Apps přidá kopie až do max_replicas: 3.\nKaždá kopie musí projít /health.';
+    return;
+  }
+  out.textContent = 'Klid\nBěží min_replicas: 1.\nŠkálování na nulu ušetří peníze, ale první požadavek chvíli čeká.';
+}
+
+function pipePick(step) {
+  const STEPS = {
+    1: 'push do main\nGitHub Actions stáhne kód a pustí test.',
+    2: 'docker build -t todo-api:$GITHUB_SHA .\nTag je commit, ne jen latest.',
+    3: 'federovaná identita → docker push do ACR\nClient secret ve workflow není.',
+    4: 'Container Apps dostanou novou revizi\nKdyž /health spadne, vrať předchozí tag.',
+  };
+  const out = document.getElementById('pipe-out');
+  if (out) out.textContent = STEPS[step] || '';
+}
+
 Object.assign(window, {
-  groupPick, regionPick, idPick, acrPick, appPick, vaultPick, healthPick, quiz,
+  groupPick, regionPick, idPick, acrPick, appPick, vaultPick, healthPick, dnsPick, scalePick, pipePick, quiz,
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -81,4 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
   appPick('containerapps');
   vaultPick('good');
   healthPick(true);
+  dnsPick('name');
+  scalePick('idle');
+  pipePick(1);
 });

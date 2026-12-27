@@ -28,6 +28,10 @@ Skript zkontroluje, že v `deploy/` a `iam/` není heslo ani access key, a vypí
 | `deploy/task.yml` | Image, port 3000, `/health` |
 | `deploy/rds.yml` | PostgreSQL, jméno secretu, databáze není veřejná |
 | `deploy/alb.yml` | HTTPS vstup a health check |
+| `deploy/dns.yml` | Vlastní jméno a certifikát ACM |
+| `deploy/alarm.yml` | CloudWatch alarm na zdravé cíle |
+| `deploy/pipeline.yml` | Push do ECR po commitu, tag z gitu |
+| `.github/workflows/deploy.yml` | Ukázka workflow bez access key |
 
 Heslo k databázi patří do Secrets Manager a lokálně do `.env`, ne do gitu. `.env.example` ukazuje jen klíče.
 

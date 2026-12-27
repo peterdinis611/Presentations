@@ -46,7 +46,7 @@
   <div class="badge b-tip">Program</div>
   <h2>Co se dnes naučíme?</h2>
   <div class="div-aws"></div>
-  <p class="program-intro">Aplikaci už umíš zabalit do Dockeru. Dnes ji dostaneš na Amazon: účet, práva, image, databáze a veřejný vstup.</p>
+  <p class="program-intro">Aplikaci už umíš zabalit do Dockeru. Dnes ji dostaneš na Amazon: účet, práva, image, databáze, vlastní jméno a nasazení z pipeline.</p>
   <div class="program-grid">
     <article class="program-card">
       <div class="program-num pn-aws">1</div>
@@ -100,22 +100,22 @@
     <article class="program-card">
       <div class="program-num pn-nginx">8</div>
       <div class="program-body">
-        <h4>Síť a ALB</h4>
-        <p>VPC, security group, HTTPS a <code>/health</code>.</p>
+        <h4>Síť, ALB a DNS</h4>
+        <p>VPC, HTTPS, Route 53, certifikát a <code>/health</code>.</p>
       </div>
     </article>
     <article class="program-card">
       <div class="program-num pn-acc">9</div>
       <div class="program-body">
-        <h4>Provoz a účet</h4>
-        <p>S3, CloudWatch, náklady, co po cvičení vypnout.</p>
+        <h4>Provoz a pipeline</h4>
+        <p>S3, alarm, GitHub Actions, tag z commitu.</p>
       </div>
     </article>
     <article class="program-card pc-wide">
       <div class="program-num pn-docker">10</div>
       <div class="program-body">
-        <h4>Laboratoř — IAM, ECR, task i RDS</h4>
-        <p>Složky <code>iam/</code> a <code>deploy/</code>. Kontrola souborů běží v Node, cloud se nespouští.</p>
+        <h4>Laboratoř — IAM, ECR, RDS, ALB i pipeline</h4>
+        <p>Složky <code>iam/</code>, <code>deploy/</code> a workflow. Kontrola běží v Node, cloud se nespouští.</p>
       </div>
     </article>
   </div>
@@ -219,6 +219,26 @@
     </div>
   </div>
   <p class="slide-note">Když RDS spadne kvůli tvému špatnému heslu nebo veřejnému portu 5432, není to „chyba cloudu“.</p>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">AWS</div>
+  <div class="badge b-tip">Pořádek</div>
+  <h2>Tagy a strop útraty</h2>
+  <div class="div-aws"></div>
+  <div class="g2">
+    <div class="card card-aws">
+      <h4>Tagy</h4>
+      <p>Na každou službu dej <code>project=todo-lab</code> a <code>owner=...</code>. Pak v účtu poznáš, co je cvičení.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Budget</h4>
+      <p>Nastav alarm na útratu. Zapomenutá RDS a ALB umí účet zvednout i přes víkend.</p>
+    </div>
+  </div>
+  <div class="explain-box">
+    <p>Free tier není neomezený. Než něco založíš, podívej se na cenu v regionu <code>eu-central-1</code>. Po cvičení službu smaž, nestačí ji jen přestat používat.</p>
+  </div>
 </section>
 
 <section class="aws-bg slide-center">
@@ -373,6 +393,26 @@ aws configure get region
   </div>
 </section>
 
+<section class="aws-bg">
+  <div class="slabel">IAM</div>
+  <div class="badge b-ops">Role služby</div>
+  <h2>Task role čte secret bez klíče v kódu</h2>
+  <div class="div-aws"></div>
+  <div class="g2">
+    <div class="card card-ops">
+      <h4>Execution role</h4>
+      <p>ECS s ní stáhne image z ECR a zapíše log do CloudWatch. To je start kontejneru.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Task role</h4>
+      <p>Běžící aplikace s ní přečte Secrets Manager. V prostředí kontejneru není access key.</p>
+    </div>
+  </div>
+  <div class="explain-box">
+    <p>Trust policy říká, kdo smí roli převzít: třeba služba <code>ecs-tasks.amazonaws.com</code>. Člověk roli „nenosí v kapse“, převezme ji služba při startu.</p>
+  </div>
+</section>
+
 <section class="aws-bg slide-center">
   <div class="chapter-slide">
     <div class="chap-num">04</div>
@@ -429,6 +469,23 @@ tag: "1.0.0"</code></pre>
     <div class="card card-error">
       <h4>Pozor</h4>
       <p>Do image nepatří <code>.env</code>. Kdo image stáhne, uvidí soubory uvnitř, i když registry není veřejné.</p>
+    </div>
+  </div>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">ECR</div>
+  <div class="badge b-tip">Úklid</div>
+  <h2>Staré image nenechávej napořád</h2>
+  <div class="div-aws"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Lifecycle</h4>
+      <p>Pravidlo smaže image starší než pár verzí. Účet za uložené vrstvy jinak pomalu roste.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Scan</h4>
+      <p>ECR umí image proskenovat na známé díry v balíčcích. Červený nález řeš před nasazením, ne až v noci.</p>
     </div>
   </div>
 </section>
@@ -507,6 +564,19 @@ server.listen(port);</code></pre>
   </div>
 </section>
 
+<section class="aws-bg">
+  <div class="slabel">Compute</div>
+  <div class="badge b-aws">Fargate</div>
+  <h2>Fargate pustí task bez vlastního EC2</h2>
+  <div class="div-aws"></div>
+  <div class="g3">
+    <div class="card card-aws"><h4>CPU a paměť</h4><p>Task má limit, třeba 0.25 vCPU a 512 MB. Malé API to stačí, velký build ne.</p></div>
+    <div class="card card-aws"><h4>Bez serveru</h4><p>Neinstaluješ Docker na EC2. Popíšeš task a AWS ho spustí.</p></div>
+    <div class="card card-aws"><h4>Logy</h4><p>Ovladač <code>awslogs</code> pošle stdout do CloudWatch. Soubor v kontejneru nestačí.</p></div>
+  </div>
+  <p class="slide-note">App Runner je ještě kratší. Fargate dává víc kontroly nad sítí, rolí a počtem kopií.</p>
+</section>
+
 <section class="aws-bg slide-center">
   <div class="chapter-slide">
     <div class="chap-num">06</div>
@@ -564,6 +634,26 @@ publicly_accessible: false</code></pre>
   </div>
 </section>
 
+<section class="aws-bg">
+  <div class="slabel">RDS</div>
+  <div class="badge b-db">Dostupnost</div>
+  <h2>Multi-AZ je záložní kopie v druhé zóně</h2>
+  <div class="div-aws"></div>
+  <div class="g2">
+    <div class="card card-db">
+      <h4>Jedna zóna</h4>
+      <p>Levnější na cvičení. Když budova zóny spadne, databáze chvíli není.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Multi-AZ</h4>
+      <p>AWS drží synchronní kopii v jiné zóně. Při výpadku přepne endpoint. API se musí umět znovu připojit.</p>
+    </div>
+  </div>
+  <div class="explain-box">
+    <p>Subnet group říká, ve kterých subnetech RDS smí být. Patří do neveřejných subnetů, ne vedle ALB do internetu.</p>
+  </div>
+</section>
+
 <section class="aws-bg slide-center">
   <div class="chapter-slide">
     <div class="chap-num">07</div>
@@ -601,6 +691,24 @@ const host = process.env.DB_HOST;</code></pre>
       <p>Heslo můžeš vyměnit v Secrets Manager. Do image ani do gitu se nová hodnota nedostane.</p>
     </div>
   </div>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">Secret</div>
+  <div class="badge b-tip">Parameter Store</div>
+  <h2>Ne každá hodnota je tajemství</h2>
+  <div class="div-aws"></div>
+  <div class="g2">
+    <div class="card card-node">
+      <h4>Secrets Manager</h4>
+      <p>Heslo, token, klíč. Umí rotaci. Platíš za secret.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Parameter Store</h4>
+      <p>Běžná konfigurace: <code>AWS_REGION</code>, jméno bucketu. Tajemství sem dávej jen jako SecureString.</p>
+    </div>
+  </div>
+  <p class="slide-note">Kód pořád čte <code>process.env</code>. Mění se jen místo, odkud hodnota při startu přijde.</p>
 </section>
 
 <section class="aws-bg slide-center">
@@ -685,6 +793,68 @@ healthy_threshold: 2</code></pre>
 <section class="aws-bg slide-center">
   <div class="chapter-slide">
     <div class="chap-num">09</div>
+    <h1>DNS a HTTPS</h1>
+    <p>Uživatel si pamatuje jméno, ne dlouhou adresu load balanceru.</p>
+  </div>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">DNS</div>
+  <div class="badge b-aws">Route 53</div>
+  <h2>Vlastní jméno místo adresy ALB</h2>
+  <div class="div-aws"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="dnsPick('raw')">Jen ALB</button>
+    <button type="button" class="demo-btn-sm" onclick="dnsPick('name')">Vlastní jméno</button>
+  </div>
+  <pre><code id="dns-out">https://todo.example.cz</code></pre>
+  <div class="explain-box">
+    <p>Route 53 je DNS v AWS. Záznam typu alias ukáže <code>todo.example.cz</code> na ALB. Když ALB vyměníš, změníš záznam, ne kód API.</p>
+  </div>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">HTTPS</div>
+  <div class="badge b-ops">ACM</div>
+  <h2>Certifikát visí na ALB, ne v Node</h2>
+  <div class="div-aws"></div>
+  <pre><code class="language-yaml"># deploy/dns.yml
+domain: todo.example.cz
+record: alb
+certificate: acm
+https: true</code></pre>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>ACM</h4>
+      <p>AWS Certificate Manager vydá certifikát a hlídá obnovu. Privátní klíč do gitu nepatří.</p>
+    </div>
+    <div class="card card-aws">
+      <h4>Uvnitř</h4>
+      <p>ALB ukončí HTTPS. Na kontejner jde HTTP. Hlavička <code>X-Forwarded-Proto</code> řekne, že venku bylo HTTPS.</p>
+    </div>
+  </div>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">HTTPS</div>
+  <div class="badge b-tip">Kontrola</div>
+  <h2>Jméno musí sedět s certifikátem</h2>
+  <div class="div-aws"></div>
+  <div class="g2">
+    <div class="card card-error">
+      <h4>Častá chyba</h4>
+      <p>Certifikát je na <code>example.cz</code>, uživatel jde na <code>todo.example.cz</code>. Prohlížeč ukáže varování.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Ověření</h4>
+      <p>ACM certifikát potvrdíš DNS záznamem. Dokud záznam neexistuje, HTTPS na vlastním jméně nenaběhne.</p>
+    </div>
+  </div>
+</section>
+
+<section class="aws-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">10</div>
     <h1>Provoz a účet</h1>
     <p>Po nasazení musíš vidět logy a vědět, co po cvičení vypnout.</p>
   </div>
@@ -709,6 +879,23 @@ healthy_threshold: 2</code></pre>
 </section>
 
 <section class="aws-bg">
+  <div class="slabel">S3</div>
+  <div class="badge b-aws">Verze</div>
+  <h2>Verze objektu a zákaz veřejného čtení</h2>
+  <div class="div-aws"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Versioning</h4>
+      <p>Přepsaný soubor zůstane jako starší verze. Omylem smazaný objekt jde vrátit.</p>
+    </div>
+    <div class="card card-aws">
+      <h4>Block Public Access</h4>
+      <p>Účet i bucket můžou veřejný přístup zakázat. Zapni to, dokud opravdu nechceš veřejný web.</p>
+    </div>
+  </div>
+</section>
+
+<section class="aws-bg">
   <div class="slabel">Logy</div>
   <div class="badge b-tip">CloudWatch</div>
   <h2>Loguj na stdout, CloudWatch to sebere</h2>
@@ -729,6 +916,85 @@ healthy_threshold: 2</code></pre>
 </section>
 
 <section class="aws-bg">
+  <div class="slabel">Logy</div>
+  <div class="badge b-tip">Alarm</div>
+  <h2>CloudWatch řekne, že cíl zmizel</h2>
+  <div class="div-aws"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="alarmPick('ok')">Zdravé cíle</button>
+    <button type="button" class="demo-btn-sm" onclick="alarmPick('down')">Žádný cíl</button>
+  </div>
+  <pre><code id="alarm-out">HealthyHostCount = 2</code></pre>
+  <pre><code class="language-yaml"># deploy/alarm.yml
+name: todo-health
+metric: HealthyHostCount
+threshold: 1
+health: /health</code></pre>
+</section>
+
+<section class="aws-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">11</div>
+    <h1 class="hl-ops">Pipeline</h1>
+    <p>Ruční push z notebooku nejde zopakovat. Pipeline udělá stejné kroky po každém merge.</p>
+  </div>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">Pipeline</div>
+  <div class="badge b-ops">Tok</div>
+  <h2>Od commitu k novému image v ECR</h2>
+  <div class="div-aws"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="pipePick(1)">1 push</button>
+    <button type="button" class="demo-btn-sm" onclick="pipePick(2)">2 build</button>
+    <button type="button" class="demo-btn-sm" onclick="pipePick(3)">3 ECR</button>
+    <button type="button" class="demo-btn-sm" onclick="pipePick(4)">4 služba</button>
+  </div>
+  <pre><code id="pipe-out">push do main</code></pre>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">Pipeline</div>
+  <div class="badge b-js">OIDC</div>
+  <h2>GitHub dostane roli, ne trvalý klíč</h2>
+  <div class="div-aws"></div>
+  <pre><code class="language-yaml"># deploy/pipeline.yml
+on: push
+region: eu-central-1
+repository: todo-api
+tag_from: git_sha</code></pre>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>OIDC</h4>
+      <p>GitHub Actions převezme IAM roli na krátkou dobu. Access key ve workflow není.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Špatně</h4>
+      <p><code>AWS_SECRET_ACCESS_KEY</code> v YAML v gitu. Kdo má repozitář, má účet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="aws-bg">
+  <div class="slabel">Pipeline</div>
+  <div class="badge b-tip">Šablona</div>
+  <h2>CloudFormation popíše služby souborem</h2>
+  <div class="div-aws"></div>
+  <div class="g2">
+    <div class="card card-aws">
+      <h4>Šablona</h4>
+      <p>YAML nebo JSON řekne: ECR, služba, RDS, ALB. Stejný soubor založí cvičení znovu.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Dnes stačí</h4>
+      <p>Nejdřív rozumět službám. Šablona přijde, až budeš chtít celý účet popsat bez klikání.</p>
+    </div>
+  </div>
+  <p class="slide-note">CDK a Terraform dělají totéž jiným zápisem. Pravidlo je stejné: infrastruktura patří do gitu, hesla ne.</p>
+</section>
+
+<section class="aws-bg">
   <div class="slabel">Účet</div>
   <div class="badge b-ops">Checklist</div>
   <h2>Než řekneš „běží to na AWS“</h2>
@@ -739,6 +1005,9 @@ healthy_threshold: 2</code></pre>
     <li>Task bere <code>PORT</code> a hlásí <code>/health</code></li>
     <li>RDS není veřejná, heslo je v Secrets Manager</li>
     <li>ALB pouští jen zdravé cíle</li>
+    <li>Vlastní jméno má certifikát z ACM</li>
+    <li>Alarm hlídá <code>HealthyHostCount</code></li>
+    <li>Pipeline nahrává image bez access key v gitu</li>
     <li>IAM role nemá <code>AdministratorAccess</code></li>
     <li>Víš, kde jsou logy a co po cvičení smazat</li>
   </ul>
@@ -753,15 +1022,15 @@ healthy_threshold: 2</code></pre>
 npm start
 npm run plan</code></pre>
   <div class="explain-box">
-    <p><code>npm start</code> pustí stejné API s <code>/health</code>. <code>npm run plan</code> přečte <code>deploy/</code> a <code>iam/</code>, ověří, že tam není heslo, a vypíše kroky ECR → služba → RDS → ALB. Skutečný účet k tomu nepotřebuješ.</p>
+    <p><code>npm start</code> pustí stejné API s <code>/health</code>. <code>npm run plan</code> přečte <code>deploy/</code> a <code>iam/</code>, ověří, že tam není heslo, a vypíše kroky ECR → služba → RDS → ALB → DNS. Skutečný účet k tomu nepotřebuješ.</p>
   </div>
 </section>
 
 <section class="aws-bg slide-center">
   <div class="chapter-slide">
-    <div class="chap-num">10</div>
+    <div class="chap-num">12</div>
     <h1 class="hl-docker">Laboratoř</h1>
-    <p>Doplň policy, ECR, task a RDS. Kontrola souborů běží v Node.</p>
+    <p>Doplň policy, ECR, task, RDS, ALB i pipeline. Kontrola souborů běží v Node.</p>
   </div>
 </section>
 
@@ -795,6 +1064,22 @@ npm run plan</code></pre>
   <h2>Úkol: RDS bez veřejného hesla</h2>
   <p class="lab-task">V <code>deploy/rds.yml</code> nastav <code>engine: postgres</code>, <code>secret_name</code> a <code>publicly_accessible: false</code>. Hodnotu hesla nepiš.</p>
   <div class="lab-embed" data-lab="aws-rds"></div>
+</section>
+
+<section class="lab-slide aws-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-ops">Piš kód</div>
+  <h2>Úkol: ALB a health check</h2>
+  <p class="lab-task">V <code>deploy/alb.yml</code> nastav <code>listener: 443</code>, <code>target_port: 3000</code> a <code>health: /health</code>. Heslo do souboru nepiš.</p>
+  <div class="lab-embed" data-lab="aws-alb"></div>
+</section>
+
+<section class="lab-slide aws-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-aws">Piš kód</div>
+  <h2>Úkol: pipeline do ECR</h2>
+  <p class="lab-task">V <code>deploy/pipeline.yml</code> nastav <code>on: push</code>, region <code>eu-central-1</code>, repository a <code>tag_from: git_sha</code>. Access key do YAML nepatří.</p>
+  <div class="lab-embed" data-lab="aws-pipeline"></div>
 </section>
 
 <section class="neutral-bg">
@@ -873,27 +1158,58 @@ npm run plan</code></pre>
 </section>
 
 <section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — HTTPS</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Kde má viset certifikát pro <code>todo.example.cz</code>?</p>
+  <div class="qopts" id="q6">
+    <button class="qopt" onclick="quiz(this,'q6',false)">A) &nbsp;Uvnitř Node procesu v kontejneru</button>
+    <button class="qopt" onclick="quiz(this,'q6',true)">B) &nbsp;Na ALB, Node může dál mluvit HTTP</button>
+    <button class="qopt" onclick="quiz(this,'q6',false)">C) &nbsp;V souboru <code>.env</code> v gitu</button>
+    <button class="qopt" onclick="quiz(this,'q6',false)">D) &nbsp;Certifikát na AWS není potřeba</button>
+  </div>
+  <p class="qfb" id="q6-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — pipeline</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Jak má GitHub Actions nahrát image do ECR?</p>
+  <div class="qopts" id="q7">
+    <button class="qopt" onclick="quiz(this,'q7',false)">A) &nbsp;Access key natvrdo ve workflow v gitu</button>
+    <button class="qopt" onclick="quiz(this,'q7',true)">B) &nbsp;Krátkodobě převzít IAM roli přes OIDC</button>
+    <button class="qopt" onclick="quiz(this,'q7',false)">C) &nbsp;Poslat image e-mailem</button>
+    <button class="qopt" onclick="quiz(this,'q7',false)">D) &nbsp;ECR image z GitHubu nepřijímá</button>
+  </div>
+  <p class="qfb" id="q7-fb"></p>
+</section>
+
+<section class="neutral-bg">
   <div class="slabel">Shrnutí</div>
   <div class="badge b-tip">Rekapitulace</div>
   <h2>Co jsme prošli</h2>
   <div class="div-aws"></div>
   <ul class="checklist">
     <li><strong class="hl-aws">AWS</strong> — pronajaté služby v regionu, stejný Docker image</li>
-    <li><strong>Účet</strong> — root schovaný, region <code>eu-central-1</code></li>
-    <li><strong class="hl-ops">IAM</strong> — role a úzká policy, žádný access key v gitu</li>
-    <li><strong class="hl-docker">ECR</strong> — repository, tag verze, push</li>
-    <li><strong>Compute</strong> — App Runner nebo ECS, port z prostředí</li>
-    <li><strong class="hl-db">RDS</strong> — PostgreSQL mimo kontejner, neveřejný</li>
+    <li><strong>Účet</strong> — root schovaný, region <code>eu-central-1</code>, tagy a budget</li>
+    <li><strong class="hl-ops">IAM</strong> — role tasku, úzká policy, žádný access key v gitu</li>
+    <li><strong class="hl-docker">ECR</strong> — repository, tag verze, push, lifecycle</li>
+    <li><strong>Compute</strong> — App Runner, ECS, Fargate, port z prostředí</li>
+    <li><strong class="hl-db">RDS</strong> — PostgreSQL mimo kontejner, Multi-AZ</li>
     <li><strong class="hl-node">Secrets Manager</strong> — jméno v souboru, hodnota v AWS</li>
-    <li><strong>ALB</strong> — HTTPS, <code>/health</code>, security group</li>
-    <li><strong>Laboratoř</strong> — IAM, ECR, task, RDS, kontrola v Node</li>
+    <li><strong>ALB a DNS</strong> — HTTPS, ACM, Route 53, <code>/health</code></li>
+    <li><strong>Pipeline</strong> — OIDC, tag z commitu, alarm v CloudWatch</li>
+    <li><strong>Laboratoř</strong> — IAM, ECR, task, RDS, ALB, pipeline</li>
   </ul>
 </section>
 
 <section class="title-slide">
   <div style="text-align:center;padding:30px 0;">
     <span style="font-size:3.5rem;display:block;margin-bottom:16px;">🚀</span>
-    <h2 style="margin-bottom:12px;">Image v ECR, data v RDS, vstup přes ALB</h2>
+    <h2 style="margin-bottom:12px;">Image v ECR, data v RDS, jméno přes ALB</h2>
     <div class="title-badges">
       <span class="badge b-aws">AWS</span>
       <span class="badge b-docker">ECR</span>

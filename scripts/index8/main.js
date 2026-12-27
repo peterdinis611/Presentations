@@ -62,8 +62,39 @@ function albPick(ok) {
     : 'ALB → GET /health → 500\nCíl vypadne z rotace. Provoz jde na zdravou kopii, nebo služba hlásí chybu.';
 }
 
+function dnsPick(kind) {
+  const out = document.getElementById('dns-out');
+  if (!out) return;
+  if (kind === 'raw') {
+    out.textContent = 'http://todo-alb-123.eu-central-1.elb.amazonaws.com\nFunguje, ale jméno je dlouhé a bez vlastního certifikátu.';
+    return;
+  }
+  out.textContent = 'https://todo.example.cz\nRoute 53 ukáže na ALB. ACM drží certifikát. Node dál mluví HTTP uvnitř.';
+}
+
+function alarmPick(kind) {
+  const out = document.getElementById('alarm-out');
+  if (!out) return;
+  if (kind === 'down') {
+    out.textContent = 'HealthyHostCount = 0\nAlarm: služba nemá zdravý cíl. Podívej se na /health a logy v CloudWatch.';
+    return;
+  }
+  out.textContent = 'HealthyHostCount = 2\nObě kopie odpovídají na /health. Alarm mlčí.';
+}
+
+function pipePick(step) {
+  const STEPS = {
+    1: 'push do main\nGitHub Actions stáhne kód a pustí test.',
+    2: 'docker build -t todo-api:$GITHUB_SHA .\nTag je commit, ne jen latest.',
+    3: 'OIDC role → docker push do ECR\nAccess key ve workflow není.',
+    4: 'služba dostane nový image\nKdyž /health spadne, vrať předchozí tag.',
+  };
+  const out = document.getElementById('pipe-out');
+  if (out) out.textContent = STEPS[step] || '';
+}
+
 Object.assign(window, {
-  regionPick, iamPick, ecrPick, computePick, secretPick, albPick, quiz,
+  regionPick, iamPick, ecrPick, computePick, secretPick, albPick, dnsPick, alarmPick, pipePick, quiz,
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -73,4 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
   computePick('apprunner');
   secretPick('good');
   albPick(true);
+  dnsPick('name');
+  alarmPick('ok');
+  pipePick(1);
 });

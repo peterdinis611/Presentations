@@ -28,6 +28,11 @@ Skript ověří, že v `deploy/` není heslo ani client secret, a vypíše kroky
 | `deploy/container-app.yml` | Image, port 3000, veřejný ingress, `/health` |
 | `deploy/database.yml` | PostgreSQL, databáze není veřejná |
 | `deploy/keyvault.yml` | Jméno vaultu, secret a proměnná `DB_PASSWORD` |
+| `deploy/dns.yml` | Vlastní jméno a managed certifikát |
+| `deploy/scale.yml` | Minimum, maximum kopií a `/health` |
+| `deploy/pipeline.yml` | Push do ACR po commitu, tag z gitu |
+| `bicep/main.bicep` | Ukázka šablony, nic se z ní nespouští |
+| `.github/workflows/deploy.yml` | Ukázka workflow bez client secret |
 
 Heslo patří do Key Vault a lokálně do `.env`, ne do gitu.
 

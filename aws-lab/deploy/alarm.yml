@@ -1,0 +1,5 @@
+# Alarm hlídá, že služba žije. Heslo sem nepatří.
+name: todo-health
+metric: HealthyHostCount
+threshold: 1
+health: /health

@@ -6,14 +6,18 @@ function read(rel) {
 }
 
 function hasSecret(text) {
-  return /password\s*[:=]\s*\S+|client_secret\s*[:=]|AccountKey=/i.test(text);
+  return /password\s*[:=]\s*\S+|client_secret\s*[:=]|AccountKey=|BEGIN (RSA |EC )?PRIVATE KEY/i.test(text);
 }
 
 const files = [
   "deploy/resource-group.yml",
   "deploy/acr.yml",
   "deploy/container-app.yml",
+  "deploy/database.yml",
   "deploy/keyvault.yml",
+  "deploy/dns.yml",
+  "deploy/scale.yml",
+  "deploy/pipeline.yml",
 ];
 
 let ok = true;
@@ -38,6 +42,8 @@ const registry = (acr.match(/registry:\s*(\S+)/) || [])[1];
 const image = (app.match(/image:\s*(\S+)/) || [])[1];
 const health = (app.match(/health:\s*(\S+)/) || [])[1];
 const secret = (vault.match(/secret:\s*(\S+)/) || [])[1];
+const domain = (read("deploy/dns.yml").match(/domain:\s*(\S+)/) || [])[1];
+const maxReplicas = (read("deploy/scale.yml").match(/max_replicas:\s*(\S+)/) || [])[1];
 
 console.log("");
 console.log("Plán nasazení na Azure (jen výpis, nic se v cloudu nespouští):");
@@ -45,6 +51,7 @@ console.log("1. resource group " + rg + " v regionu " + location);
 console.log("2. image do ACR " + registry);
 console.log("3. Container Apps spustí " + image + ", health " + health);
 console.log("4. heslo k databázi přijde z Key Vault: " + secret);
-console.log("5. po cvičení smaž celou resource group");
+console.log("5. veřejné jméno " + domain + ", nejvýš " + maxReplicas + " kopie");
+console.log("6. po cvičení smaž celou resource group");
 
 if (!ok) process.exit(1);

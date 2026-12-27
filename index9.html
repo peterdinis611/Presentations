@@ -46,7 +46,7 @@
   <div class="badge b-tip">Program</div>
   <h2>Co se dnes naučíme?</h2>
   <div class="div-azure"></div>
-  <p class="program-intro">Aplikaci už umíš zabalit do Dockeru. Dnes ji dostaneš na Microsoft Azure: skupina, identita, image, databáze a trezor.</p>
+  <p class="program-intro">Aplikaci už umíš zabalit do Dockeru. Dnes ji dostaneš na Microsoft Azure: skupina, identita, image, databáze, vlastní jméno a nasazení z pipeline.</p>
   <div class="program-grid">
     <article class="program-card">
       <div class="program-num pn-azure">1</div>
@@ -100,21 +100,21 @@
     <article class="program-card">
       <div class="program-num pn-nginx">8</div>
       <div class="program-body">
-        <h4>Síť a vstup</h4>
-        <p>VNet, NSG, Application Gateway a <code>/health</code>.</p>
+        <h4>Síť, DNS a vstup</h4>
+        <p>VNet, HTTPS, vlastní jméno a <code>/health</code>.</p>
       </div>
     </article>
     <article class="program-card">
       <div class="program-num pn-acc">9</div>
       <div class="program-body">
-        <h4>Provoz a úklid</h4>
-        <p>Storage, Monitor, náklady, smazání skupiny.</p>
+        <h4>Provoz a pipeline</h4>
+        <p>Storage, Monitor, škálování, Bicep, smazání skupiny.</p>
       </div>
     </article>
     <article class="program-card pc-wide">
       <div class="program-num pn-docker">10</div>
       <div class="program-body">
-        <h4>Laboratoř — skupina, ACR, aplikace i vault</h4>
+        <h4>Laboratoř — skupina, ACR, databáze, vault i škála</h4>
         <p>Složka <code>deploy/</code>. Kontrola souborů běží v Node, cloud se nespouští.</p>
       </div>
     </article>
@@ -219,6 +219,26 @@
     </div>
   </div>
   <p class="slide-note">Když PostgreSQL spadne kvůli tvému špatnému heslu nebo otevřenému firewallu, není to „chyba cloudu“.</p>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">Azure</div>
+  <div class="badge b-tip">Pořádek</div>
+  <h2>Tagy, jména a strop útraty</h2>
+  <div class="div-azure"></div>
+  <div class="g2">
+    <div class="card card-azure">
+      <h4>Tagy</h4>
+      <p>Na skupinu i služby dej <code>project=todo-lab</code>. Pak v účtu poznáš, co je cvičení.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Budget</h4>
+      <p>Nastav upozornění na útratu. Zapomenutá databáze umí účet zvednout i přes víkend.</p>
+    </div>
+  </div>
+  <div class="explain-box">
+    <p>Některá jména jsou globální: ACR, Key Vault, storage. Překlep založí jiný prostředek, nebo příkaz spadne, protože jméno už někdo má.</p>
+  </div>
 </section>
 
 <section class="azure-bg slide-center">
@@ -360,6 +380,19 @@ az group list --output table</code></pre>
   </div>
 </section>
 
+<section class="azure-bg">
+  <div class="slabel">Identita</div>
+  <div class="badge b-ops">RBAC</div>
+  <h2>Role se přiřazuje na konkrétní rozsah</h2>
+  <div class="div-azure"></div>
+  <div class="g3">
+    <div class="card card-ops"><h4>Subscription</h4><p>Příliš široké pro cvičný deploy. Chyba zasáhne všechno v účtu.</p></div>
+    <div class="card card-ok"><h4>Resource group</h4><p>Pipeline smí měnit jen <code>rg-todo-lab</code>. Tohle je výchozí rozsah.</p></div>
+    <div class="card card-azure"><h4>Jeden prostředek</h4><p>Třeba jen Key Vault. Nejužší právo, když služba potřebuje číst secret.</p></div>
+  </div>
+  <p class="slide-note">Role <code>AcrPush</code> umí nahrát image. Role <code>Owner</code> umí skupinu smazat. Na push stačí to první.</p>
+</section>
+
 <section class="azure-bg slide-center">
   <div class="chapter-slide">
     <div class="chap-num">04</div>
@@ -417,6 +450,23 @@ login_server: todolabacr.azurecr.io</code></pre>
     <div class="card card-error">
       <h4>Pozor</h4>
       <p>Do image nepatří <code>.env</code>. Kdo image stáhne, uvidí soubory uvnitř.</p>
+    </div>
+  </div>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">ACR</div>
+  <div class="badge b-tip">Úklid</div>
+  <h2>Staré image a zámek registry</h2>
+  <div class="div-azure"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Retention</h4>
+      <p>Staré tagy smaž pravidlem. Jinak registry drží každou cvičnou verzi a účet roste.</p>
+    </div>
+    <div class="card card-azure">
+      <h4>Pull</h4>
+      <p>Container Apps stáhnou image managed identity. Admin heslo registry k tomu není potřeba.</p>
     </div>
   </div>
 </section>
@@ -494,6 +544,39 @@ server.listen(port);</code></pre>
   </div>
 </section>
 
+<section class="azure-bg">
+  <div class="slabel">Compute</div>
+  <div class="badge b-azure">Škála</div>
+  <h2>Container Apps umí přidat kopie</h2>
+  <div class="div-azure"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="scalePick('idle')">Klid</button>
+    <button type="button" class="demo-btn-sm" onclick="scalePick('load')">Zátěž</button>
+  </div>
+  <pre><code id="scale-out">Běží min_replicas: 1.</code></pre>
+  <pre><code class="language-yaml"># deploy/scale.yml
+min_replicas: 1
+max_replicas: 3
+health: /health</code></pre>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">Compute</div>
+  <div class="badge b-tip">Prostředí</div>
+  <h2>Environment je místo, kde aplikace běží</h2>
+  <div class="div-azure"></div>
+  <div class="g2">
+    <div class="card card-azure">
+      <h4>Container Apps Environment</h4>
+      <p>Společné místo pro víc aplikací. Sem patří logy a síť. Aplikace je jedna služba uvnitř.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Škála na nulu</h4>
+      <p>Ušetří peníze, když nikdo nevolá. První požadavek pak chvíli čeká, než se kopie probudí.</p>
+    </div>
+  </div>
+</section>
+
 <section class="azure-bg slide-center">
   <div class="chapter-slide">
     <div class="chap-num">06</div>
@@ -551,6 +634,24 @@ secret: db-password</code></pre>
   </div>
 </section>
 
+<section class="azure-bg">
+  <div class="slabel">Databáze</div>
+  <div class="badge b-db">Flexible Server</div>
+  <h2>Flexible Server je dnešní PostgreSQL na Azure</h2>
+  <div class="div-azure"></div>
+  <div class="g2">
+    <div class="card card-db">
+      <h4>Server a databáze</h4>
+      <p>Nejdřív server <code>todo-db</code>, potom databáze <code>todo</code>. API se připojuje na server, ne na resource group.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Záloha</h4>
+      <p>Flexible Server umí zálohu a obnovu k času. Před cvičným mazáním ověř, že zálohu opravdu nepotřebuješ.</p>
+    </div>
+  </div>
+  <p class="slide-note">Stejně jako u RDS: restart aplikace nesmí být jediná kopie dat.</p>
+</section>
+
 <section class="azure-bg slide-center">
   <div class="chapter-slide">
     <div class="chap-num">07</div>
@@ -592,6 +693,24 @@ const host = process.env.DB_HOST;</code></pre>
       <p>Key Vault má globálně unikátní jméno. Soft-delete umí trezor po smazání ještě chvíli obnovit.</p>
     </div>
   </div>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">Key Vault</div>
+  <div class="badge b-ops">Přístup</div>
+  <h2>Kdo smí secret přečíst</h2>
+  <div class="div-azure"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>RBAC</h4>
+      <p>Managed identity aplikace dostane roli na čtení secretů. Člověk v portálu secret uvidí jen když má právo.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Špatně</h4>
+      <p>Access policy „všichni“ nebo secret vypsaný do Container Apps YAML v gitu.</p>
+    </div>
+  </div>
+  <p class="slide-note">Soft-delete chrání před omylem. Purge protection zabrání okamžitému nevratnému smazání trezoru.</p>
 </section>
 
 <section class="azure-bg slide-center">
@@ -677,6 +796,68 @@ const host = process.env.DB_HOST;</code></pre>
 <section class="azure-bg slide-center">
   <div class="chapter-slide">
     <div class="chap-num">09</div>
+    <h1>DNS a HTTPS</h1>
+    <p>Uživatel si pamatuje jméno, ne dlouhou adresu Container Apps.</p>
+  </div>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">DNS</div>
+  <div class="badge b-azure">Jméno</div>
+  <h2>Vlastní doména místo adresy Azure</h2>
+  <div class="div-azure"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="dnsPick('raw')">Jen Azure</button>
+    <button type="button" class="demo-btn-sm" onclick="dnsPick('name')">Vlastní jméno</button>
+  </div>
+  <pre><code id="dns-out">https://todo.example.cz</code></pre>
+  <div class="explain-box">
+    <p>DNS záznam ukáže <code>todo.example.cz</code> na ingress. Azure DNS umí zónu držet ve stejné resource group. Když vstup vyměníš, změníš záznam, ne kód API.</p>
+  </div>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">HTTPS</div>
+  <div class="badge b-ops">Certifikát</div>
+  <h2>Certifikát visí na vstupu, ne v Node</h2>
+  <div class="div-azure"></div>
+  <pre><code class="language-yaml"># deploy/dns.yml
+domain: todo.example.cz
+record: container-app
+certificate: managed
+https: true</code></pre>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Managed certificate</h4>
+      <p>Container Apps umí certifikát vydat a obnovit. Privátní klíč do gitu nepatří.</p>
+    </div>
+    <div class="card card-azure">
+      <h4>Uvnitř</h4>
+      <p>Ingress ukončí HTTPS. Na kontejner jde HTTP. Aplikace pozná původní protokol z hlavičky.</p>
+    </div>
+  </div>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">HTTPS</div>
+  <div class="badge b-tip">Kontrola</div>
+  <h2>Jméno musí sedět s certifikátem</h2>
+  <div class="div-azure"></div>
+  <div class="g2">
+    <div class="card card-error">
+      <h4>Častá chyba</h4>
+      <p>Certifikát je na <code>example.cz</code>, uživatel jde na <code>todo.example.cz</code>. Prohlížeč ukáže varování.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Ověření</h4>
+      <p>Nejdřív musí DNS ukazovat na aplikaci. Dokud záznam nesedí, vlastní HTTPS jméno nenaběhne.</p>
+    </div>
+  </div>
+</section>
+
+<section class="azure-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">10</div>
     <h1>Provoz a úklid</h1>
     <p>Po nasazení musíš vidět logy a vědět, jak cvičení smazat.</p>
   </div>
@@ -701,6 +882,23 @@ const host = process.env.DB_HOST;</code></pre>
 </section>
 
 <section class="azure-bg">
+  <div class="slabel">Storage</div>
+  <div class="badge b-azure">Přístup</div>
+  <h2>Klíč účtu není do connection stringu v gitu</h2>
+  <div class="div-azure"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Identita</h4>
+      <p>Aplikace čte bloby managed identity. Klíč storage účtu pak nemusí existovat v prostředí.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Špatně</h4>
+      <p><code>AccountKey=...</code> v README nebo v commitnutém <code>.env</code>. Kdo má klíč, má celý účet úložiště.</p>
+    </div>
+  </div>
+</section>
+
+<section class="azure-bg">
   <div class="slabel">Logy</div>
   <div class="badge b-tip">Monitor</div>
   <h2>Loguj na stdout, Monitor to sebere</h2>
@@ -721,6 +919,87 @@ const host = process.env.DB_HOST;</code></pre>
 </section>
 
 <section class="azure-bg">
+  <div class="slabel">Logy</div>
+  <div class="badge b-tip">Insights</div>
+  <h2>Application Insights ukáže pomalé požadavky</h2>
+  <div class="div-azure"></div>
+  <div class="g2">
+    <div class="card card-azure">
+      <h4>Request</h4>
+      <p>Vidíš, které volání trvá dlouho a které končí chybou. Hodí se, když health ještě prochází, ale uživatel čeká.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Alert</h4>
+      <p>Pravidlo pošle zprávu, když chybovost nebo doba odezvy přeleze mez. Samotný graf nikoho nevzbudí.</p>
+    </div>
+  </div>
+</section>
+
+<section class="azure-bg slide-center">
+  <div class="chapter-slide">
+    <div class="chap-num">11</div>
+    <h1 class="hl-ops">Pipeline</h1>
+    <p>Ruční push z notebooku nejde zopakovat. Pipeline udělá stejné kroky po každém merge.</p>
+  </div>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">Pipeline</div>
+  <div class="badge b-ops">Tok</div>
+  <h2>Od commitu k novému image v ACR</h2>
+  <div class="div-azure"></div>
+  <div class="demo-btn-row">
+    <button type="button" class="demo-btn-sm" onclick="pipePick(1)">1 push</button>
+    <button type="button" class="demo-btn-sm" onclick="pipePick(2)">2 build</button>
+    <button type="button" class="demo-btn-sm" onclick="pipePick(3)">3 ACR</button>
+    <button type="button" class="demo-btn-sm" onclick="pipePick(4)">4 revize</button>
+  </div>
+  <pre><code id="pipe-out">push do main</code></pre>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">Pipeline</div>
+  <div class="badge b-js">Identita</div>
+  <h2>GitHub dostane federaci, ne client secret</h2>
+  <div class="div-azure"></div>
+  <pre><code class="language-yaml"># deploy/pipeline.yml
+on: push
+resource_group: rg-todo-lab
+registry: todolabacr
+tag_from: git_sha</code></pre>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Federace</h4>
+      <p>GitHub Actions převezme identitu na krátkou dobu. Client secret ve workflow není.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Špatně</h4>
+      <p><code>AZURE_CLIENT_SECRET</code> v YAML v gitu. Kdo má repozitář, má právo nahrát image.</p>
+    </div>
+  </div>
+</section>
+
+<section class="azure-bg">
+  <div class="slabel">Pipeline</div>
+  <div class="badge b-tip">Bicep</div>
+  <h2>Bicep popíše skupinu souborem</h2>
+  <div class="div-azure"></div>
+  <pre><code class="language-bash"># bicep/main.bicep — jen jména, nic se nespouští
+param location string = 'westeurope'
+param appName string = 'todo-api'</code></pre>
+  <div class="g2">
+    <div class="card card-azure">
+      <h4>Šablona</h4>
+      <p>Bicep nebo ARM řekne: skupina, ACR, aplikace, databáze, vault. Stejný soubor založí cvičení znovu.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Dnes stačí</h4>
+      <p>Nejdřív rozumět službám. Šablona přijde, až budeš chtít celou skupinu popsat bez klikání.</p>
+    </div>
+  </div>
+</section>
+
+<section class="azure-bg">
   <div class="slabel">Úklid</div>
   <div class="badge b-ops">Checklist</div>
   <h2>Než řekneš „běží to na Azure“</h2>
@@ -730,6 +1009,9 @@ const host = process.env.DB_HOST;</code></pre>
     <li>Image má tag verze, ne jen <code>latest</code></li>
     <li>Aplikace bere <code>PORT</code> a hlásí <code>/health</code></li>
     <li>PostgreSQL není veřejná, heslo je v Key Vault</li>
+    <li>Vlastní jméno má managed certifikát</li>
+    <li>Škála má <code>max_replicas</code> a health</li>
+    <li>Pipeline nahrává image bez client secret v gitu</li>
     <li>Identita nemá Owner na celou subscription</li>
     <li>Víš, kde jsou logy</li>
     <li>Po cvičení smažeš resource group</li>
@@ -745,15 +1027,15 @@ const host = process.env.DB_HOST;</code></pre>
 npm start
 npm run plan</code></pre>
   <div class="explain-box">
-    <p><code>npm start</code> pustí stejné API s <code>/health</code>. <code>npm run plan</code> přečte <code>deploy/</code>, ověří, že tam není heslo, a vypíše kroky skupina → ACR → Container Apps → Key Vault. Skutečný účet k tomu nepotřebuješ.</p>
+    <p><code>npm start</code> pustí stejné API s <code>/health</code>. <code>npm run plan</code> přečte <code>deploy/</code>, ověří, že tam není heslo, a vypíše kroky skupina → ACR → Container Apps → Key Vault → DNS. Skutečný účet k tomu nepotřebuješ.</p>
   </div>
 </section>
 
 <section class="azure-bg slide-center">
   <div class="chapter-slide">
-    <div class="chap-num">10</div>
+    <div class="chap-num">12</div>
     <h1 class="hl-docker">Laboratoř</h1>
-    <p>Doplň skupinu, ACR, Container App a Key Vault. Kontrola souborů běží v Node.</p>
+    <p>Doplň skupinu, ACR, aplikaci, databázi, vault a škálu. Kontrola souborů běží v Node.</p>
   </div>
 </section>
 
@@ -787,6 +1069,22 @@ npm run plan</code></pre>
   <h2>Úkol: Key Vault bez hesla v gitu</h2>
   <p class="lab-task">V <code>deploy/keyvault.yml</code> nastav vault, jméno secretu a <code>env: DB_PASSWORD</code>. Hodnotu hesla nepiš.</p>
   <div class="lab-embed" data-lab="azure-vault"></div>
+</section>
+
+<section class="lab-slide azure-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-db">Piš kód</div>
+  <h2>Úkol: PostgreSQL bez veřejné sítě</h2>
+  <p class="lab-task">V <code>deploy/database.yml</code> nastav <code>engine: postgres</code>, server, <code>public_network: false</code> a jméno secretu. Hodnotu hesla nepiš.</p>
+  <div class="lab-embed" data-lab="azure-db"></div>
+</section>
+
+<section class="lab-slide azure-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-azure">Piš kód</div>
+  <h2>Úkol: škála Container Apps</h2>
+  <p class="lab-task">V <code>deploy/scale.yml</code> nastav <code>min_replicas</code>, <code>max_replicas</code> aspoň 2 a <code>health: /health</code>. Maximum nesmí být menší než minimum.</p>
+  <div class="lab-embed" data-lab="azure-scale"></div>
 </section>
 
 <section class="neutral-bg">
@@ -865,20 +1163,51 @@ npm run plan</code></pre>
 </section>
 
 <section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — HTTPS</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Kde má viset certifikát pro <code>todo.example.cz</code>?</p>
+  <div class="qopts" id="q6">
+    <button class="qopt" onclick="quiz(this,'q6',false)">A) &nbsp;Uvnitř Node procesu v kontejneru</button>
+    <button class="qopt" onclick="quiz(this,'q6',true)">B) &nbsp;Na ingressu, Node může dál mluvit HTTP</button>
+    <button class="qopt" onclick="quiz(this,'q6',false)">C) &nbsp;V souboru <code>.env</code> v gitu</button>
+    <button class="qopt" onclick="quiz(this,'q6',false)">D) &nbsp;Certifikát na Azure není potřeba</button>
+  </div>
+  <p class="qfb" id="q6-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — pipeline</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Jak má GitHub Actions nahrát image do ACR?</p>
+  <div class="qopts" id="q7">
+    <button class="qopt" onclick="quiz(this,'q7',false)">A) &nbsp;Client secret natvrdo ve workflow v gitu</button>
+    <button class="qopt" onclick="quiz(this,'q7',true)">B) &nbsp;Krátkodobě převzít identitu přes federaci</button>
+    <button class="qopt" onclick="quiz(this,'q7',false)">C) &nbsp;Poslat image e-mailem</button>
+    <button class="qopt" onclick="quiz(this,'q7',false)">D) &nbsp;ACR image z GitHubu nepřijímá</button>
+  </div>
+  <p class="qfb" id="q7-fb"></p>
+</section>
+
+<section class="neutral-bg">
   <div class="slabel">Shrnutí</div>
   <div class="badge b-tip">Rekapitulace</div>
   <h2>Co jsme prošli</h2>
   <div class="div-azure"></div>
   <ul class="checklist">
     <li><strong class="hl-azure">Azure</strong> — pronajaté služby v regionu, stejný Docker image</li>
-    <li><strong>Skupina</strong> — subscription, <code>rg-todo-lab</code>, <code>westeurope</code></li>
-    <li><strong class="hl-ops">Identita</strong> — Entra ID, service principal, managed identity</li>
-    <li><strong class="hl-docker">ACR</strong> — registry, tag verze, push</li>
-    <li><strong>Container Apps</strong> — image, ingress, port z prostředí</li>
-    <li><strong class="hl-db">PostgreSQL</strong> — databáze mimo kontejner, neveřejná</li>
-    <li><strong class="hl-node">Key Vault</strong> — jméno v souboru, hodnota v trezoru</li>
-    <li><strong>Vstup</strong> — ingress nebo Application Gateway, <code>/health</code></li>
-    <li><strong>Laboratoř</strong> — skupina, ACR, aplikace, vault, kontrola v Node</li>
+    <li><strong>Skupina</strong> — subscription, <code>rg-todo-lab</code>, tagy a budget</li>
+    <li><strong class="hl-ops">Identita</strong> — RBAC na skupinu, managed identity</li>
+    <li><strong class="hl-docker">ACR</strong> — registry, tag verze, pull bez admin hesla</li>
+    <li><strong>Container Apps</strong> — revize, škála, port z prostředí</li>
+    <li><strong class="hl-db">PostgreSQL</strong> — Flexible Server mimo kontejner</li>
+    <li><strong class="hl-node">Key Vault</strong> — jméno v souboru, přístup přes identitu</li>
+    <li><strong>DNS a vstup</strong> — vlastní jméno, HTTPS, <code>/health</code></li>
+    <li><strong>Pipeline</strong> — federace, Bicep, Application Insights</li>
+    <li><strong>Laboratoř</strong> — skupina, ACR, databáze, vault, škála</li>
   </ul>
 </section>
 

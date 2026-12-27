@@ -1,0 +1,5 @@
+# Veřejné jméno a certifikát. Privátní klíč sem nepatří.
+domain: todo.example.cz
+record: alb
+certificate: acm
+https: true

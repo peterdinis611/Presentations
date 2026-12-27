@@ -352,7 +352,11 @@ AWS do detailu: od účtu po běžící API.
 - RDS PostgreSQL mimo kontejner, neveřejný endpoint
 - Secrets Manager: jméno v souboru, hodnota v AWS
 - VPC, security group, ALB a `GET /health`
-- S3, CloudWatch, checklist a náklady
+- Tagy, budget, task role, lifecycle image, Fargate
+- RDS Multi-AZ, Parameter Store vedle Secrets Manager
+- Route 53, ACM, vlastní jméno a HTTPS na ALB
+- S3 versioning, CloudWatch alarm, checklist a náklady
+- Pipeline: OIDC, tag z commitu, CloudFormation jako další krok
 
 **Laboratoř v lekci**
 
@@ -360,6 +364,8 @@ AWS do detailu: od účtu po běžící API.
 - `aws-ecr` — `deploy/ecr.yml`
 - `aws-task` — `deploy/task.yml`
 - `aws-rds` — `deploy/rds.yml`
+- `aws-alb` — `deploy/alb.yml`
+- `aws-pipeline` — `deploy/pipeline.yml`
 
 Kontrola v laboratoři běží v Node. Skutečný účet AWS není nutný.
 
@@ -390,7 +396,12 @@ Azure do detailu: resource group, kontejner a Key Vault.
 - Azure Database for PostgreSQL mimo kontejner
 - Key Vault: jméno v souboru, hodnota v trezoru
 - VNet, NSG, Application Gateway a `GET /health`
-- Storage, Monitor, checklist a smazání skupiny
+- Tagy, budget, RBAC rozsah, retention image
+- Škála Container Apps, Flexible Server, přístup ke Key Vault
+- Vlastní jméno, managed certifikát, HTTPS na ingressu
+- Storage bez klíče v gitu, Application Insights
+- Pipeline: federovaná identita, Bicep jako další krok
+- Checklist a smazání skupiny
 
 **Laboratoř v lekci**
 
@@ -398,6 +409,8 @@ Azure do detailu: resource group, kontejner a Key Vault.
 - `azure-acr` — `deploy/acr.yml`
 - `azure-app` — `deploy/container-app.yml`
 - `azure-vault` — `deploy/keyvault.yml`
+- `azure-db` — `deploy/database.yml`
+- `azure-scale` — `deploy/scale.yml`
 
 Kontrola v laboratoři běží v Node. Skutečný účet Azure není nutný.
 

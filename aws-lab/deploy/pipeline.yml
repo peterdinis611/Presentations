@@ -1,0 +1,5 @@
+# Pipeline nahraje image do ECR. Access key do souboru nepiš.
+on: push
+region: eu-central-1
+repository: todo-api
+tag_from: git_sha

@@ -1,0 +1,4 @@
+# Škálování Container Apps. Health musí projít, jinak se kopie nepřidá.
+min_replicas: 1
+max_replicas: 3
+health: /health

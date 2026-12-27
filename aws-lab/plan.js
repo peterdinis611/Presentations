@@ -6,13 +6,17 @@ function read(rel) {
 }
 
 function hasSecret(text) {
-  return /password\s*[:=]\s*\S+|AKIA[0-9A-Z]{16}|aws_secret_access_key/i.test(text);
+  return /password\s*[:=]\s*\S+|AKIA[0-9A-Z]{16}|aws_secret_access_key|BEGIN (RSA |EC )?PRIVATE KEY/i.test(text);
 }
 
 const files = [
   "deploy/ecr.yml",
   "deploy/task.yml",
   "deploy/rds.yml",
+  "deploy/alb.yml",
+  "deploy/dns.yml",
+  "deploy/alarm.yml",
+  "deploy/pipeline.yml",
   "iam/deploy-policy.json",
 ];
 
@@ -37,6 +41,8 @@ const tag = String((ecr.match(/tag:\s*(\S+)/) || [])[1] || '').replace(/^["']|["
 const port = (task.match(/container_port:\s*(\S+)/) || [])[1];
 const health = (task.match(/health:\s*(\S+)/) || [])[1];
 const secret = (rds.match(/secret_name:\s*(\S+)/) || [])[1];
+const domain = (read("deploy/dns.yml").match(/domain:\s*(\S+)/) || [])[1];
+const alarm = (read("deploy/alarm.yml").match(/metric:\s*(\S+)/) || [])[1];
 
 console.log("");
 console.log("Plán nasazení na AWS (jen výpis, nic se v cloudu nespouští):");
@@ -44,6 +50,7 @@ console.log("1. docker build → tag " + repo + ":" + tag);
 console.log("2. push do ECR v regionu " + region);
 console.log("3. služba poslouchá na portu " + port + ", health " + health);
 console.log("4. heslo k RDS přijde ze Secrets Manager: " + secret);
-console.log("5. veřejný vstup je ALB, ne holý port kontejneru");
+console.log("5. veřejný vstup je ALB, jméno " + domain);
+console.log("6. alarm hlídá " + alarm + ", pipeline bere tag z gitu");
 
 if (!ok) process.exit(1);

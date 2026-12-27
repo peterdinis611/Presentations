@@ -1,0 +1,5 @@
+# Pipeline nahraje image do ACR. Client secret do souboru nepiš.
+on: push
+resource_group: rg-todo-lab
+registry: todolabacr
+tag_from: git_sha
