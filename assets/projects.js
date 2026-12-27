@@ -1079,5 +1079,421 @@ console.log('Workflow umí spustit testy po pushi i v pull requestu.');
     },
   };
 
+  P['nginx-proxy'] = {
+    title: 'nginx před API',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['nginx'],
+    files: {
+      'README.txt': `Doplň nginx/default.conf.
+Potřeba: listen 80, proxy_pass http://api:3000, proxy_set_header Host.
+localhost uvnitř nginx kontejneru není API.
+`,
+      'nginx/default.conf': `# Úkol: reverse proxy na službu api
+`,
+      'check.js': `const fs = require('fs');
+
+function uncomment(text) {
+  return text.split(/\\n/).map((line) => line.replace(/#.*/, '')).join('\\n');
+}
+
+const conf = uncomment(fs.existsSync('nginx/default.conf') ? fs.readFileSync('nginx/default.conf', 'utf8') : '');
+const checks = [
+  ['listen 80', /listen\\s+80\\b/],
+  ['proxy_pass api:3000', /proxy_pass\\s+http:\\/\\/api:3000/],
+  ['Host hlavička', /proxy_set_header\\s+Host\\s+\\$host/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(conf);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/proxy_pass\\s+http:\\/\\/localhost:3000/.test(conf) || /proxy_pass\\s+http:\\/\\/127\\.0\\.0\\.1:3000/.test(conf)) {
+  console.log('CHYBA proxy_pass nesmí mířit na localhost — v Compose je host api');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav nginx/default.conf podle zadání.');
+  process.exit(1);
+}
+console.log('nginx umí poslat požadavek na službu api.');
+`,
+    },
+  };
+
+  P['cloud-target'] = {
+    title: 'Cílový cloud AWS / Azure',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/cloud.yml.
+provider: aws nebo azure, region, image, health: /health.
+Heslo ani secret do souboru nepiš.
+`,
+      'deploy/cloud.yml': `# Úkol: provider, region, image, health
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/cloud.yml') ? fs.readFileSync('deploy/cloud.yml', 'utf8') : '';
+const checks = [
+  ['provider aws|azure', /provider:\\s*['"]?(aws|azure)\\b/],
+  ['region', /region:\\s*\\S+/],
+  ['image', /image:\\s*\\S+/],
+  ['health /health', /health:\\s*['"]?\\/health\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/password|secret|heslo/i.test(yml)) {
+  console.log('CHYBA tajemství do deploy/cloud.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/cloud.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Cíl nasazení je popsaný bez hesla v gitu.');
+`,
+    },
+  };
+
+  P['aws-iam'] = {
+    title: 'Úzká IAM policy',
+    lesson: 'index8.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['iam'],
+    files: {
+      'README.txt': `Doplň iam/deploy-policy.json.
+Povol ecr:PutImage a secretsmanager:GetSecretValue.
+Action * ani AdministratorAccess nepatří do cvičné policy.
+`,
+      'iam/deploy-policy.json': `{
+  "Version": "2012-10-17",
+  "Statement": []
+}
+`,
+      'check.js': `const fs = require('fs');
+let policy;
+try {
+  policy = JSON.parse(fs.readFileSync('iam/deploy-policy.json', 'utf8'));
+} catch (err) {
+  console.error('CHYBA iam/deploy-policy.json není platný JSON');
+  process.exit(1);
+}
+const text = JSON.stringify(policy);
+let ok = true;
+function need(label, hit) {
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+need('Version 2012-10-17', policy.Version === '2012-10-17');
+need('Statement je pole', Array.isArray(policy.Statement) && policy.Statement.length > 0);
+need('Effect Allow', /"Effect":"Allow"/.test(text));
+need('ecr:PutImage', /ecr:PutImage/.test(text));
+need('secretsmanager:GetSecretValue', /secretsmanager:GetSecretValue/.test(text));
+if (/AdministratorAccess|"Action":"\\*"/.test(text) || /"Action":\\s*"\\*"/.test(JSON.stringify(policy, null, 2))) {
+  console.log('CHYBA policy je příliš široká');
+  ok = false;
+} else {
+  console.log('OK  policy není AdministratorAccess ani Action *');
+}
+if (/AKIA[0-9A-Z]{16}/.test(text)) {
+  console.log('CHYBA access key do policy nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav iam/deploy-policy.json podle zadání.');
+  process.exit(1);
+}
+console.log('IAM policy umí nahrát image a přečíst secret.');
+`,
+    },
+  };
+
+  P['aws-ecr'] = {
+    title: 'Image do ECR',
+    lesson: 'index8.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/ecr.yml.
+region: eu-central-1, repository, tag verze.
+Access key do souboru nepiš.
+`,
+      'deploy/ecr.yml': `# Úkol: region, repository, tag
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/ecr.yml') ? fs.readFileSync('deploy/ecr.yml', 'utf8') : '';
+const checks = [
+  ['region eu-central-1', /region:\\s*eu-central-1\\b/],
+  ['repository', /repository:\\s*\\S+/],
+  ['tag verze', /tag:\\s*['"]?\\d+\\.\\d+/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/AKIA|aws_secret_access_key|password/i.test(yml)) {
+  console.log('CHYBA tajemství do deploy/ecr.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/ecr.yml podle zadání.');
+  process.exit(1);
+}
+console.log('ECR cíl má region, repository i tag.');
+`,
+    },
+  };
+
+  P['aws-task'] = {
+    title: 'Task služby na AWS',
+    lesson: 'index8.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/task.yml.
+image z ECR, container_port 3000, health /health.
+Heslo do YAML nepiš.
+`,
+      'deploy/task.yml': `# Úkol: image, container_port, health
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/task.yml') ? fs.readFileSync('deploy/task.yml', 'utf8') : '';
+const checks = [
+  ['image z ECR', /image:\\s*\\S*dkr\\.ecr\\.[\\w-]+\\.amazonaws\\.com\\/\\S+/],
+  ['container_port 3000', /container_port:\\s*3000\\b/],
+  ['health /health', /health:\\s*['"]?\\/health\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/password|secret_value|AKIA/i.test(yml)) {
+  console.log('CHYBA tajemství do deploy/task.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/task.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Task má image z ECR, port 3000 a /health.');
+`,
+    },
+  };
+
+  P['aws-rds'] = {
+    title: 'RDS bez veřejného hesla',
+    lesson: 'index8.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/rds.yml.
+engine postgres, secret_name, publicly_accessible false.
+Hodnotu hesla nepiš.
+`,
+      'deploy/rds.yml': `# Úkol: engine, secret_name, publicly_accessible
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/rds.yml') ? fs.readFileSync('deploy/rds.yml', 'utf8') : '';
+const checks = [
+  ['engine postgres', /engine:\\s*postgres\\b/],
+  ['secret_name', /secret_name:\\s*\\S+/],
+  ['není veřejná', /publicly_accessible:\\s*false\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/password\\s*:/i.test(yml) || /heslo\\s*:/i.test(yml)) {
+  console.log('CHYBA hodnota hesla do deploy/rds.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/rds.yml podle zadání.');
+  process.exit(1);
+}
+console.log('RDS je popsaná bez hesla v gitu.');
+`,
+    },
+  };
+
+  P['azure-group'] = {
+    title: 'Azure resource group',
+    lesson: 'index9.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/resource-group.yml.
+name skupiny a location: westeurope.
+`,
+      'deploy/resource-group.yml': `# Úkol: name a location
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/resource-group.yml') ? fs.readFileSync('deploy/resource-group.yml', 'utf8') : '';
+const checks = [
+  ['name', /name:\\s*\\S+/],
+  ['location westeurope', /location:\\s*westeurope\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/resource-group.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Resource group má jméno a region westeurope.');
+`,
+    },
+  };
+
+  P['azure-acr'] = {
+    title: 'Image do ACR',
+    lesson: 'index9.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/acr.yml.
+registry, repository, tag verze, login_server .azurecr.io.
+`,
+      'deploy/acr.yml': `# Úkol: registry, repository, tag, login_server
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/acr.yml') ? fs.readFileSync('deploy/acr.yml', 'utf8') : '';
+const checks = [
+  ['registry', /registry:\\s*\\S+/],
+  ['repository', /repository:\\s*\\S+/],
+  ['tag verze', /tag:\\s*['"]?\\d+\\.\\d+/],
+  ['login_server', /login_server:\\s*\\S+\\.azurecr\\.io\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/password|client_secret/i.test(yml)) {
+  console.log('CHYBA tajemství do deploy/acr.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/acr.yml podle zadání.');
+  process.exit(1);
+}
+console.log('ACR cíl má registry, tag i login server.');
+`,
+    },
+  };
+
+  P['azure-app'] = {
+    title: 'Azure Container App',
+    lesson: 'index9.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/container-app.yml.
+image z ACR, target_port 3000, ingress external, health /health.
+Heslo do YAML nepiš.
+`,
+      'deploy/container-app.yml': `# Úkol: image, target_port, ingress, health
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/container-app.yml') ? fs.readFileSync('deploy/container-app.yml', 'utf8') : '';
+const checks = [
+  ['image z ACR', /image:\\s*\\S+\\.azurecr\\.io\\/\\S+/],
+  ['target_port 3000', /target_port:\\s*3000\\b/],
+  ['ingress external', /ingress:\\s*external\\b/],
+  ['health /health', /health:\\s*['"]?\\/health\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/password|client_secret/i.test(yml)) {
+  console.log('CHYBA tajemství do deploy/container-app.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/container-app.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Container App má image, port, ingress i /health.');
+`,
+    },
+  };
+
+  P['azure-vault'] = {
+    title: 'Key Vault bez hesla v gitu',
+    lesson: 'index9.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň deploy/keyvault.yml.
+vault, secret, env: DB_PASSWORD.
+Hodnotu hesla nepiš.
+`,
+      'deploy/keyvault.yml': `# Úkol: vault, secret, env
+`,
+      'check.js': `const fs = require('fs');
+const yml = fs.existsSync('deploy/keyvault.yml') ? fs.readFileSync('deploy/keyvault.yml', 'utf8') : '';
+const checks = [
+  ['vault', /vault:\\s*\\S+/],
+  ['secret', /secret:\\s*\\S+/],
+  ['env DB_PASSWORD', /env:\\s*DB_PASSWORD\\b/],
+];
+let ok = true;
+for (const [label, re] of checks) {
+  const hit = re.test(yml);
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+if (/password\\s*:/i.test(yml) || /hodnota\\s*:/i.test(yml) || /client_secret/i.test(yml)) {
+  console.log('CHYBA hodnota hesla do deploy/keyvault.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav deploy/keyvault.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Key Vault je popsaný bez hesla v gitu.');
+`,
+    },
+  };
+
   global.CourseProjects = P;
 })(window);

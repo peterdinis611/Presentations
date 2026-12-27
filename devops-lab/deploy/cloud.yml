@@ -1,0 +1,5 @@
+# Stejný image může jít na AWS i Azure. Tajemství sem nepatří.
+provider: aws
+region: eu-central-1
+image: devops-lab
+health: /health

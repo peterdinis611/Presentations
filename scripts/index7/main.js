@@ -58,8 +58,28 @@ function healthPick(ok) {
     : 'GET /health → 500\n{ "ok": false }\nServer je venku z rotace, dokud se neuzdraví.';
 }
 
+function nginxPick(kind) {
+  const out = document.getElementById('nginx-out');
+  if (!out) return;
+  if (kind === 'direct') {
+    out.textContent = 'Prohlížeč → http://server:3000\nNode je vidět přímo. Port API musí být otevřený ven.';
+    return;
+  }
+  out.textContent = 'Prohlížeč → http://server/  (nginx :80)\nnginx → http://api:3000\nVenku je jen nginx. Node zůstane ve vnitřní síti.';
+}
+
+function cloudPick(kind) {
+  const out = document.getElementById('cloud-out');
+  if (!out) return;
+  if (kind === 'azure') {
+    out.textContent = 'docker build → ACR → Container Apps\nheslo z Key Vault → Azure Database\nvstup: Application Gateway + GET /health';
+    return;
+  }
+  out.textContent = 'docker build → ECR → ECS / App Runner\nheslo ze Secrets Manager → RDS\nvstup: ALB + GET /health';
+}
+
 Object.assign(window, {
-  gitPick, envPick, dockerPick, composePick, ciPick, healthPick, quiz,
+  gitPick, envPick, dockerPick, composePick, ciPick, healthPick, nginxPick, cloudPick, quiz,
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -69,4 +89,6 @@ document.addEventListener('DOMContentLoaded', () => {
   composePick('up');
   ciPick('push');
   healthPick(true);
+  nginxPick('proxy');
+  cloudPick('aws');
 });

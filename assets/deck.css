@@ -1,4 +1,4 @@
-/* Shared Reveal deck styles — used by index3.html–index7.html */
+/* Shared Reveal deck styles — used by index3.html–index9.html */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
@@ -18,6 +18,9 @@
   --c-nest: #fb7185;
   --c-ops: #fb923c;
   --c-docker: #38bdf8;
+  --c-nginx: #86efac;
+  --c-aws: #fbbf24;
+  --c-azure: #38bdf8;
   --c-js: #facc15;
   --c-acc: #38bdf8;
   --c-green: #4ade80;
@@ -52,6 +55,9 @@
   --grad-nest: #1a060c;
   --grad-ops: #1a0e04;
   --grad-docker: #041018;
+  --grad-nginx: #04140a;
+  --grad-aws: #1a1400;
+  --grad-azure: #041018;
   --grad-js: #1a1600;
   --r: 10px;
 }
@@ -71,6 +77,9 @@
   --c-nest: #be123c;
   --c-ops: #c2410c;
   --c-docker: #0369a1;
+  --c-nginx: #166534;
+  --c-aws: #a16207;
+  --c-azure: #0369a1;
   --c-js: #a16207;
   --c-acc: #0284c7;
   --c-green: #15803d;
@@ -105,6 +114,9 @@
   --grad-nest: #fff1f2;
   --grad-ops: #fff7ed;
   --grad-docker: #e0f2fe;
+  --grad-nginx: #ecfdf5;
+  --grad-aws: #fefce8;
+  --grad-azure: #e0f2fe;
   --grad-js: #fefce8;
 }
 
@@ -195,6 +207,9 @@
 .nest-bg { background: radial-gradient(ellipse at 35% 55%, var(--grad-nest) 0%, var(--c-bg) 70%); }
 .ops-bg { background: radial-gradient(ellipse at 40% 50%, var(--grad-ops) 0%, var(--c-bg) 70%); }
 .docker-bg { background: radial-gradient(ellipse at 55% 45%, var(--grad-docker) 0%, var(--c-bg) 70%); }
+.nginx-bg { background: radial-gradient(ellipse at 35% 55%, var(--grad-nginx) 0%, var(--c-bg) 70%); }
+.aws-bg { background: radial-gradient(ellipse at 60% 40%, var(--grad-aws) 0%, var(--c-bg) 70%); }
+.azure-bg { background: radial-gradient(ellipse at 40% 55%, var(--grad-azure) 0%, var(--c-bg) 70%); }
 .js-bg { background: radial-gradient(ellipse at 40% 50%, var(--grad-js) 0%, var(--c-bg) 70%); }
 .neutral-bg { background: var(--c-bg); }
 
@@ -211,6 +226,9 @@
 .b-nest { background: color-mix(in srgb, var(--c-nest) 16%, transparent); color: var(--c-nest); border: 1px solid color-mix(in srgb, var(--c-nest) 35%, transparent); }
 .b-ops { background: color-mix(in srgb, var(--c-ops) 16%, transparent); color: var(--c-ops); border: 1px solid color-mix(in srgb, var(--c-ops) 35%, transparent); }
 .b-docker { background: color-mix(in srgb, var(--c-docker) 16%, transparent); color: var(--c-docker); border: 1px solid color-mix(in srgb, var(--c-docker) 35%, transparent); }
+.b-nginx { background: color-mix(in srgb, var(--c-nginx) 16%, transparent); color: var(--c-nginx); border: 1px solid color-mix(in srgb, var(--c-nginx) 35%, transparent); }
+.b-aws { background: color-mix(in srgb, var(--c-aws) 16%, transparent); color: var(--c-aws); border: 1px solid color-mix(in srgb, var(--c-aws) 35%, transparent); }
+.b-azure { background: color-mix(in srgb, var(--c-azure) 16%, transparent); color: var(--c-azure); border: 1px solid color-mix(in srgb, var(--c-azure) 35%, transparent); }
 .b-js { background: color-mix(in srgb, var(--c-js) 18%, transparent); color: var(--c-js); border: 1px solid color-mix(in srgb, var(--c-js) 35%, transparent); }
 .b-tip { background: color-mix(in srgb, var(--c-acc) 14%, transparent); color: var(--c-acc); border: 1px solid color-mix(in srgb, var(--c-acc) 30%, transparent); }
 .b-quiz { background: color-mix(in srgb, var(--c-green) 18%, transparent); color: var(--c-green); border: 1px solid color-mix(in srgb, var(--c-green) 35%, transparent); }
@@ -226,6 +244,9 @@
 .card-nest { border-left: 3px solid var(--c-nest); }
 .card-ops { border-left: 3px solid var(--c-ops); }
 .card-docker { border-left: 3px solid var(--c-docker); }
+.card-nginx { border-left: 3px solid var(--c-nginx); }
+.card-aws { border-left: 3px solid var(--c-aws); }
+.card-azure { border-left: 3px solid var(--c-azure); }
 .card-js { border-left: 3px solid var(--c-js); }
 .card-tip { border-left: 3px solid var(--c-acc); }
 .card-ok { border-left: 3px solid var(--c-green); }
@@ -243,6 +264,9 @@
 .div-nest { width: 44px; height: 3px; border-radius: 3px; background: var(--c-nest); margin: 10px 0; }
 .div-ops { width: 44px; height: 3px; border-radius: 3px; background: var(--c-ops); margin: 10px 0; }
 .div-docker { width: 44px; height: 3px; border-radius: 3px; background: var(--c-docker); margin: 10px 0; }
+.div-nginx { width: 44px; height: 3px; border-radius: 3px; background: var(--c-nginx); margin: 10px 0; }
+.div-aws { width: 44px; height: 3px; border-radius: 3px; background: var(--c-aws); margin: 10px 0; }
+.div-azure { width: 44px; height: 3px; border-radius: 3px; background: var(--c-azure); margin: 10px 0; }
 .div-js { width: 44px; height: 3px; border-radius: 3px; background: var(--c-js); margin: 10px 0; }
 .div-acc { width: 44px; height: 3px; border-radius: 3px; background: var(--c-acc); margin: 10px 0; }
 
@@ -254,6 +278,9 @@
 .hl-nest { color: var(--c-nest); font-weight: 700; }
 .hl-ops { color: var(--c-ops); font-weight: 700; }
 .hl-docker { color: var(--c-docker); font-weight: 700; }
+.hl-nginx { color: var(--c-nginx); font-weight: 700; }
+.hl-aws { color: var(--c-aws); font-weight: 700; }
+.hl-azure { color: var(--c-azure); font-weight: 700; }
 .hl-js { color: var(--c-js); font-weight: 700; }
 .hl-acc { color: var(--c-acc); font-weight: 700; }
 .hl-grn { color: var(--c-green); font-weight: 700; }
@@ -286,6 +313,12 @@
 .program-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .program-slide .program-card { padding: 10px 12px; }
 .program-slide .program-intro { margin-bottom: 10px; }
+.program-slide.program-dense .program-grid { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.program-slide.program-dense .program-card { padding: 8px 10px; }
+.program-slide.program-dense .program-num { width: 28px; height: 28px; font-size: .72rem; }
+.program-slide.program-dense .program-body h4 { font-size: .82rem; }
+.program-slide.program-dense .program-body p { font-size: .7rem; }
+.program-slide.program-dense .program-intro { font-size: .8rem; margin-bottom: 8px; }
 @media (max-width: 1099px), (max-height: 619px) { .program-grid { grid-template-columns: 1fr; } }
 .program-card {
   background: var(--c-surface); border: 1px solid var(--c-border);
@@ -305,6 +338,9 @@
 .pn-nest { background: color-mix(in srgb, var(--c-nest) 18%, transparent); color: var(--c-nest); }
 .pn-ops { background: color-mix(in srgb, var(--c-ops) 18%, transparent); color: var(--c-ops); }
 .pn-docker { background: color-mix(in srgb, var(--c-docker) 18%, transparent); color: var(--c-docker); }
+.pn-nginx { background: color-mix(in srgb, var(--c-nginx) 18%, transparent); color: var(--c-nginx); }
+.pn-aws { background: color-mix(in srgb, var(--c-aws) 18%, transparent); color: var(--c-aws); }
+.pn-azure { background: color-mix(in srgb, var(--c-azure) 18%, transparent); color: var(--c-azure); }
 .pn-js { background: color-mix(in srgb, var(--c-js) 18%, transparent); color: var(--c-js); }
 .pn-acc { background: color-mix(in srgb, var(--c-acc) 18%, transparent); color: var(--c-acc); }
 .program-body h4 { margin: 0 0 4px; font-size: .92rem; }
@@ -501,14 +537,20 @@ section.nosql-bg:not(.slide-center) h2,
 section.ts-bg:not(.slide-center) h2,
 section.nest-bg:not(.slide-center) h2,
 section.ops-bg:not(.slide-center) h2,
-section.docker-bg:not(.slide-center) h2 { margin-bottom: 4px; }
+section.docker-bg:not(.slide-center) h2,
+section.nginx-bg:not(.slide-center) h2,
+section.aws-bg:not(.slide-center) h2,
+section.azure-bg:not(.slide-center) h2 { margin-bottom: 4px; }
 section.node-bg .div-node,
 section.db-bg .div-db,
 section.nosql-bg .div-nosql,
 section.ts-bg .div-ts,
 section.nest-bg .div-nest,
 section.ops-bg .div-ops,
-section.docker-bg .div-docker { margin: 6px 0 10px; }
+section.docker-bg .div-docker,
+section.nginx-bg .div-nginx,
+section.aws-bg .div-aws,
+section.azure-bg .div-azure { margin: 6px 0 10px; }
 
 .doc-card {
   background: var(--c-preview-item); border: 1px solid var(--c-preview-border);

@@ -1,0 +1,6 @@
+# Veřejný vstup. Cíl je služba, kontrola života je /health.
+name: todo-alb
+listener: 443
+target_port: 3000
+health: /health
+healthy_threshold: 2

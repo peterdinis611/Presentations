@@ -98,6 +98,7 @@ img, video, iframe, canvas, svg {
 
   .g2, .g3,
   .program-grid,
+  .program-slide.program-dense .program-grid,
   .demo-row,
   .demo-compare,
   .css-pair,

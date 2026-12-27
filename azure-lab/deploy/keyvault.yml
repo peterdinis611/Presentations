@@ -1,0 +1,4 @@
+# Key Vault drží hodnotu. V gitu je jen jméno secretu a proměnná prostředí.
+vault: kv-todo-lab
+secret: db-password
+env: DB_PASSWORD

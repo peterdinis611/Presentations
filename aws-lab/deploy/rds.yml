@@ -1,0 +1,6 @@
+# Spravovaný PostgreSQL. Heslo je jen jméno secretu, ne hodnota.
+engine: postgres
+port: 5432
+db_name: todo
+secret_name: todo/db-password
+publicly_accessible: false

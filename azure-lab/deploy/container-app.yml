@@ -1,0 +1,10 @@
+# Container Apps. Ingress je veřejný, Node zůstane za ním.
+name: todo-api
+resource_group: rg-todo-lab
+image: todolabacr.azurecr.io/todo-api:1.0.0
+target_port: 3000
+ingress: external
+health: /health
+environment:
+  AZURE_REGION: westeurope
+  DB_HOST: todo-db.postgres.database.azure.com

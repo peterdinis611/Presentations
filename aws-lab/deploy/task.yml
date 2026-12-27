@@ -1,0 +1,8 @@
+# App Runner nebo ECS task. Port bere kontejner z prostředí.
+service: todo-api
+image: 123456789012.dkr.ecr.eu-central-1.amazonaws.com/todo-api:1.0.0
+container_port: 3000
+health: /health
+environment:
+  AWS_REGION: eu-central-1
+  DB_HOST: todo.xxxx.eu-central-1.rds.amazonaws.com

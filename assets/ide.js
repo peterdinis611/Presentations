@@ -44,7 +44,10 @@
     if (file.endsWith('.html')) return 'html';
     if (file.endsWith('.css')) return 'css';
     if (file.endsWith('.json')) return 'json';
+    if (file.endsWith('.yml') || file.endsWith('.yaml')) return 'yaml';
     if (file.endsWith('.sql')) return 'sql';
+    if (file === 'Dockerfile' || file.endsWith('/Dockerfile')) return 'dockerfile';
+    if (file.endsWith('.conf')) return 'plaintext';
     if (file.endsWith('.ts') || file.endsWith('.tsx')) return 'typescript';
     if (file.endsWith('.md') || file.endsWith('.txt')) return 'plaintext';
     return 'javascript';

@@ -1,0 +1,15 @@
+{
+  "name": "azure-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Azure ukázka k lekci index9 — plán nasazení bez volání cloudu",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "plan": "node plan.js",
+    "test": "node -e \"console.log('azure-lab test ok')\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

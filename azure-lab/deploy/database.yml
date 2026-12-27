@@ -1,0 +1,6 @@
+# Spravovaný PostgreSQL. Connection string složí aplikace z prostředí.
+engine: postgres
+server: todo-db
+database: todo
+public_network: false
+secret: db-password

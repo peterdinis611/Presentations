@@ -5,7 +5,9 @@
       { file: 'index4.html', title: 'TypeScript', ids: ['ts-typy', 'ts-guard'] },
       { file: 'index5.html', title: 'SQL / NoSQL', ids: ['sql-select', 'sql-join', 'sql-node'] },
       { file: 'index6.html', title: 'NestJS + SQL', ids: ['nest-hello', 'nest-dto'] },
-      { file: 'index7.html', title: 'DevOps', ids: ['docker-image', 'docker-compose', 'ci-workflow'] },
+      { file: 'index7.html', title: 'DevOps', ids: ['docker-image', 'docker-compose', 'ci-workflow', 'nginx-proxy', 'cloud-target'] },
+      { file: 'index8.html', title: 'AWS', ids: ['aws-iam', 'aws-ecr', 'aws-task', 'aws-rds'] },
+      { file: 'index9.html', title: 'Azure', ids: ['azure-group', 'azure-acr', 'azure-app', 'azure-vault'] },
     ];
 
     const params = new URLSearchParams(location.search);

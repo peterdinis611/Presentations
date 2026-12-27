@@ -1,0 +1,4 @@
+# Image patří do ECR. Heslo ani access key sem nepiš.
+region: eu-central-1
+repository: todo-api
+tag: "1.0.0"

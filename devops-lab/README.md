@@ -1,6 +1,6 @@
 # devops-lab
 
-Ukázka k `index7.html`. Malý Node server s `GET /health`, Dockerfile, Compose a GitHub Actions workflow.
+Ukázka k `index7.html`. Malý Node server s `GET /health`, Dockerfile, nginx, Compose, cloudový cíl a GitHub Actions workflow. Podrobné nasazení na AWS je v `aws-lab/`, na Azure v `azure-lab/`.
 
 ## Lokálně bez Dockeru
 
@@ -21,14 +21,20 @@ docker build -t devops-lab .
 docker run --rm -p 3000:3000 devops-lab
 ```
 
-Nebo Compose (API + databáze `db`):
+Nebo Compose (nginx + API + databáze `db`):
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-Heslo k databázi ber z `.env`, ne z YAML v gitu. API se k databázi připojuje jménem služby `db`.
+→ [http://127.0.0.1/health](http://127.0.0.1/health)
+
+nginx poslouchá port 80 a posílá provoz na službu `api`. Heslo k databázi ber z `.env`, ne z YAML v gitu. API se k databázi připojuje jménem služby `db`.
+
+## Cloud
+
+Soubor `deploy/cloud.yml` říká jen cíl: `aws` nebo `azure`, region, image a `/health`. Stejný Docker image může jít do AWS ECR i Azure ACR. Hesla patří do Secrets Manager nebo Key Vault, ne do gitu.
 
 ## CI
 

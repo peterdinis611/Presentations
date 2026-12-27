@@ -1,6 +1,6 @@
 # Kurz webového vývoje
 
-Sedm navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné projekty. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
+Devět navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné projekty. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
 
 Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html` píšeš skutečné soubory ve složkách, ukládají se do prohlížeče a po **Spustit** se kód opravdu provede.
 
@@ -16,21 +16,25 @@ Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html`
 | `index4.html` | Lekce 4 — TypeScript: typy, třídy, guardy, moduly |
 | `index5.html` | Lekce 5 — SQL do hloubky, JOIN, Node, MongoDB, Redis |
 | `index6.html` | Lekce 6 — NestJS, DTO, TypeORM, SQLite |
-| `index7.html` | Lekce 7 — DevOps: Git, Docker, Compose, CI/CD |
+| `index7.html` | Lekce 7 — DevOps: Git, Docker, nginx, CI/CD, přehled AWS a Azure |
+| `index8.html` | Lekce 8 — AWS: IAM, ECR, ECS / App Runner, RDS, ALB |
+| `index9.html` | Lekce 9 — Azure: resource group, ACR, Container Apps, Key Vault |
 | `lab.html` | Celá dílna: strom projektů, Monaco, náhled, konzole |
 | `scripts/` | Skripty přednášek a laboratoře, každá stránka má svou složku |
 | `assets/ide.js` | Editor, souborový systém, běh kódu |
 | `assets/projects.js` | Startovní projekty laboratoře (složky + soubory) |
-| `assets/deck.css`, `assets/deck.js` | Společný vzhled lekcí 3–7 |
+| `assets/deck.css`, `assets/deck.js` | Společný vzhled lekcí 3–9 |
 | `lab-server/server.js` | Lokální server kurzu + spouštění Node / SQL / Nest |
 | `moje-todo-app/` | Hotová React + Redux aplikace z lekce 2 |
 | `todo-api/` | Hotové Express + SQLite API z lekce 3 |
 | `sql-lab/` | SQL ukázky: vztahy, JOIN, transakce |
 | `nosql-lab/` | MongoDB a Redis ukázky |
 | `nest-todo-api/` | Hotové NestJS + TypeORM API z lekce 6 |
-| `devops-lab/` | Dockerfile, Compose a CI ukázka z lekce 7 |
+| `devops-lab/` | Dockerfile, nginx, Compose, cloud a CI ukázka z lekce 7 |
+| `aws-lab/` | AWS plán nasazení, IAM policy a `/health` z lekce 8 |
+| `azure-lab/` | Azure plán nasazení, resource group a `/health` z lekce 9 |
 
-Doporučené pořadí: `index.html` → `index2.html` → `index3.html` → `index4.html` → `index5.html` → `index6.html` → `index7.html`.
+Doporučené pořadí: `index.html` → `index2.html` → `index3.html` → `index4.html` → `index5.html` → `index6.html` → `index7.html` → `index8.html` → `index9.html`.
 
 ---
 
@@ -302,14 +306,19 @@ DevOps pro aplikaci, kterou už umíš napsat.
 - Konfigurace: `.env`, `.env.example`, `process.env`
 - Docker: image vs kontejner, Dockerfile, cache, `.dockerignore`
 - Compose: API + databáze, porty, volume, jméno služby
+- nginx: reverse proxy, port 80, `proxy_pass` na službu `api`
 - CI/CD: GitHub Actions, test a build po pushi
 - Provoz: `GET /health`, logy, checklist před nasazením
+- AWS: ECR, ECS / App Runner, RDS, ALB, Secrets Manager
+- Azure: ACR, Container Apps, Azure Database, Key Vault
 
 **Laboratoř v lekci**
 
 - `docker-image` — `Dockerfile` a `.dockerignore`
 - `docker-compose` — `compose/docker-compose.yml`
 - `ci-workflow` — `.github/workflows/ci.yml`
+- `nginx-proxy` — `nginx/default.conf`
+- `cloud-target` — `deploy/cloud.yml`
 
 Kontrola v laboratoři běží v Node a ověří povinné kroky v souborech. Skutečný Docker není nutný k odevzdání úkolu.
 
@@ -324,9 +333,85 @@ cp .env.example .env
 docker compose up --build
 ```
 
-→ [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health)
+→ [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health) bez Dockeru, přes Compose nginx [http://127.0.0.1/health](http://127.0.0.1/health)
 
 Podrobnosti: [devops-lab/README.md](devops-lab/README.md)
+
+---
+
+## Lekce 8 — `index8.html`
+
+AWS do detailu: od účtu po běžící API.
+
+**Obsah**
+
+- Účet, root, region `eu-central-1` a zóny dostupnosti
+- IAM: user, role, policy, nejméně práv, access key mimo git
+- ECR: repository, tag verze, login a push
+- EC2, ECS a App Runner, task, port z prostředí, rollback
+- RDS PostgreSQL mimo kontejner, neveřejný endpoint
+- Secrets Manager: jméno v souboru, hodnota v AWS
+- VPC, security group, ALB a `GET /health`
+- S3, CloudWatch, checklist a náklady
+
+**Laboratoř v lekci**
+
+- `aws-iam` — `iam/deploy-policy.json`
+- `aws-ecr` — `deploy/ecr.yml`
+- `aws-task` — `deploy/task.yml`
+- `aws-rds` — `deploy/rds.yml`
+
+Kontrola v laboratoři běží v Node. Skutečný účet AWS není nutný.
+
+Hotový vzor:
+
+```bash
+cd aws-lab
+npm start
+npm run plan
+```
+
+→ [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health)
+
+Podrobnosti: [aws-lab/README.md](aws-lab/README.md)
+
+---
+
+## Lekce 9 — `index9.html`
+
+Azure do detailu: resource group, kontejner a Key Vault.
+
+**Obsah**
+
+- Tenant, subscription, resource group, region `westeurope`
+- Identita: Entra ID, service principal, managed identity
+- ACR: registry, tag verze, login a push
+- App Service, Container Apps a AKS, ingress, revize
+- Azure Database for PostgreSQL mimo kontejner
+- Key Vault: jméno v souboru, hodnota v trezoru
+- VNet, NSG, Application Gateway a `GET /health`
+- Storage, Monitor, checklist a smazání skupiny
+
+**Laboratoř v lekci**
+
+- `azure-group` — `deploy/resource-group.yml`
+- `azure-acr` — `deploy/acr.yml`
+- `azure-app` — `deploy/container-app.yml`
+- `azure-vault` — `deploy/keyvault.yml`
+
+Kontrola v laboratoři běží v Node. Skutečný účet Azure není nutný.
+
+Hotový vzor:
+
+```bash
+cd azure-lab
+npm start
+npm run plan
+```
+
+→ [http://127.0.0.1:3000/health](http://127.0.0.1:3000/health)
+
+Podrobnosti: [azure-lab/README.md](azure-lab/README.md)
 
 ---
 
@@ -343,6 +428,8 @@ scripts/
 ├── index5/theme.js    index5/main.js
 ├── index6/theme.js    index6/main.js
 ├── index7/theme.js    index7/main.js
+├── index8/theme.js    index8/main.js
+├── index9/theme.js    index9/main.js
 └── lab/theme.js       lab/main.js
 ```
 
