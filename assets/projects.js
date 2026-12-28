@@ -1653,5 +1653,178 @@ console.log('Škála má minimum, maximum i /health.');
     },
   };
 
+  const CS_CONSOLE = `<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>
+`;
+
+  const CS_WEB = `<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
+`;
+
+  P['cs-hello'] = {
+    title: 'C# ahoj',
+    lesson: 'index10.html',
+    runtime: 'dotnet',
+    entry: 'Hello.csproj',
+    preview: false,
+    files: {
+      'README.txt': `Doplň Program.cs.
+Vypiš řádek: Ahoj z C#
+Spustit zavolá dotnet run.
+`,
+      'Hello.csproj': CS_CONSOLE,
+      'Program.cs': `// Úkol: vypiš Ahoj z C#
+`,
+    },
+  };
+
+  P['cs-todo'] = {
+    title: 'C# seznam úkolů',
+    lesson: 'index10.html',
+    runtime: 'dotnet',
+    entry: 'TodoConsole.csproj',
+    preview: false,
+    folders: ['Models'],
+    files: {
+      'README.txt': `Doplň Models/Todo.cs a Program.cs.
+record Todo s Id, Text, Done.
+Do List přidej aspoň jeden úkol a vypiš jeho Text.
+`,
+      'TodoConsole.csproj': CS_CONSOLE,
+      'Models/Todo.cs': `// Úkol: record Todo(int Id, string Text, bool Done);
+`,
+      'Program.cs': `// Úkol: List<Todo>, Add a Console.WriteLine textu
+`,
+    },
+  };
+
+  P['aspnet-health'] = {
+    title: 'ASP.NET /health',
+    lesson: 'index10.html',
+    runtime: 'aspnet',
+    entry: 'HealthApi.csproj',
+    preview: false,
+    server: true,
+    probe: '/health',
+    files: {
+      'README.txt': `Doplň Program.cs.
+GET /health má vrátit JSON s ok.
+Po startu laboratoř zavolá /health.
+`,
+      'HealthApi.csproj': CS_WEB,
+      'Program.cs': `var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+// Úkol: MapGet /health, Results.Json s ok
+
+app.Run();
+`,
+    },
+  };
+
+  P['aspnet-todos'] = {
+    title: 'ASP.NET /todos',
+    lesson: 'index10.html',
+    runtime: 'aspnet',
+    entry: 'TodoApi.csproj',
+    preview: false,
+    server: true,
+    probe: '/todos',
+    folders: ['Models'],
+    files: {
+      'README.txt': `Doplň GET /todos a POST /todos.
+Prázdný text vrať jako 400.
+TodoStore už je připravené.
+`,
+      'TodoApi.csproj': CS_WEB,
+      'Models/Todo.cs': `record Todo(int Id, string Text, bool Done);
+record TodoCreate(string Text);
+
+sealed class TodoStore
+{
+    private readonly List<Todo> _items = new();
+    private int _next = 1;
+
+    public IReadOnlyList<Todo> All() => _items;
+
+    public Todo Add(string text)
+    {
+        var item = new Todo(_next++, text, false);
+        _items.Add(item);
+        return item;
+    }
+}
+`,
+      'Program.cs': `var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<TodoStore>();
+var app = builder.Build();
+
+app.MapGet("/health", () => Results.Json(new { ok = true }));
+
+// Úkol: GET /todos a POST /todos
+
+app.Run();
+`,
+    },
+  };
+
+  P['aspnet-azure'] = {
+    title: 'ASP.NET na Azure',
+    lesson: 'index10.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['deploy'],
+    files: {
+      'README.txt': `Doplň Dockerfile a deploy/azure.yml.
+Runtime aspnet, port 8080, image z ACR, health /health.
+Heslo do YAML nepiš.
+`,
+      'Dockerfile': `# Úkol: build SDK, runtime aspnet, ASPNETCORE_URLS 8080, ENTRYPOINT dll
+`,
+      'deploy/azure.yml': `# Úkol: image z ACR, target_port 8080, health /health
+`,
+      'check.js': `const fs = require('fs');
+function stripHash(text) {
+  return String(text || '').replace(/#.*$/gm, '');
+}
+const docker = stripHash(fs.existsSync('Dockerfile') ? fs.readFileSync('Dockerfile', 'utf8') : '');
+const yml = fs.existsSync('deploy/azure.yml') ? fs.readFileSync('deploy/azure.yml', 'utf8') : '';
+let ok = true;
+function need(label, hit) {
+  console.log((hit ? 'OK  ' : 'CHYBA') + ' ' + label);
+  if (!hit) ok = false;
+}
+need('runtime image aspnet', /dotnet\\/aspnet/i.test(docker));
+need('ASPNETCORE_URLS 8080', /ASPNETCORE_URLS\\s*=\\s*http:\\/\\/\\+:8080/.test(docker));
+need('EXPOSE 8080', /EXPOSE\\s+8080\\b/.test(docker));
+need('ENTRYPOINT dll', /ENTRYPOINT\\s+\\[\\s*"dotnet"\\s*,\\s*"[^"]+\\.dll"\\s*\\]/.test(docker));
+need('image z ACR', /image:\\s*\\S+\\.azurecr\\.io\\/\\S+/i.test(yml));
+need('target_port 8080', /target_port:\\s*8080\\b/.test(yml));
+need('health /health', /health:\\s*['"]?\\/health\\b/.test(yml));
+if (/password\\s*:/i.test(yml) || /AccountKey=/i.test(yml) || /client_secret/i.test(yml)) {
+  console.log('CHYBA heslo do deploy/azure.yml nepatří');
+  ok = false;
+}
+if (!ok) {
+  console.error('Uprav Dockerfile a deploy/azure.yml podle zadání.');
+  process.exit(1);
+}
+console.log('Image poslouchá na 8080 a Azure cíl má /health.');
+`,
+    },
+  };
+
   global.CourseProjects = P;
 })(window);

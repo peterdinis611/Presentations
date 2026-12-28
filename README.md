@@ -1,6 +1,6 @@
 # Kurz webového vývoje
 
-Devět navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné projekty. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
+Deset navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné projekty. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
 
 Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html` píšeš skutečné soubory ve složkách, ukládají se do prohlížeče a po **Spustit** se kód opravdu provede.
 
@@ -19,12 +19,13 @@ Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html`
 | `index7.html` | Lekce 7 — DevOps: Git, Docker, nginx, CI/CD, přehled AWS a Azure |
 | `index8.html` | Lekce 8 — AWS: IAM, ECR, ECS / App Runner, RDS, ALB |
 | `index9.html` | Lekce 9 — Azure: resource group, ACR, Container Apps, Key Vault |
+| `index10.html` | Lekce 10 — C#, ASP.NET Core API a nasazení na Azure |
 | `lab.html` | Celá dílna: strom projektů, Monaco, náhled, konzole |
 | `scripts/` | Skripty přednášek a laboratoře, každá stránka má svou složku |
 | `assets/ide.js` | Editor, souborový systém, běh kódu |
 | `assets/projects.js` | Startovní projekty laboratoře (složky + soubory) |
-| `assets/deck.css`, `assets/deck.js` | Společný vzhled lekcí 3–9 |
-| `lab-server/server.js` | Lokální server kurzu + spouštění Node / SQL / Nest |
+| `assets/deck.css`, `assets/deck.js` | Společný vzhled lekcí 3–10 |
+| `lab-server/server.js` | Lokální server kurzu + spouštění Node / SQL / Nest / C# |
 | `moje-todo-app/` | Hotová React + Redux aplikace z lekce 2 |
 | `todo-api/` | Hotové Express + SQLite API z lekce 3 |
 | `sql-lab/` | SQL ukázky: vztahy, JOIN, transakce |
@@ -33,14 +34,15 @@ Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html`
 | `devops-lab/` | Dockerfile, nginx, Compose, cloud a CI ukázka z lekce 7 |
 | `aws-lab/` | AWS plán nasazení, IAM policy a `/health` z lekce 8 |
 | `azure-lab/` | Azure plán nasazení, resource group a `/health` z lekce 9 |
+| `aspnet-todo-api/` | Hotové ASP.NET Core API, Dockerfile a Azure YAML z lekce 10 |
 
-Doporučené pořadí: `index.html` → `index2.html` → `index3.html` → `index4.html` → `index5.html` → `index6.html` → `index7.html` → `index8.html` → `index9.html`.
+Doporučené pořadí: `index.html` → `index2.html` → `index3.html` → `index4.html` → `index5.html` → `index6.html` → `index7.html` → `index8.html` → `index9.html` → `index10.html`.
 
 ---
 
 ## Rychlý start celého kurzu
 
-Potřebuješ [Node.js](https://nodejs.org/) **18+** (doporučeno 20 LTS) a prohlížeč.
+Potřebuješ [Node.js](https://nodejs.org/) **18+** (doporučeno 20 LTS) a prohlížeč. Lekce 10 navíc potřebuje [.NET SDK](https://dotnet.microsoft.com/) 10, jinak laboratoř C# a ASP.NET nespustí.
 
 Jednou nainstaluj závislosti ukázkových projektů (laboratoř z nich bere knihovny):
 
@@ -63,7 +65,7 @@ Otevři:
 - kurz: [http://127.0.0.1:8780/index.html](http://127.0.0.1:8780/index.html)
 - laboratoř: [http://127.0.0.1:8780/lab.html](http://127.0.0.1:8780/lab.html)
 
-HTML, CSS, JS, React a SQL umí laboratoř spustit i bez serveru. Node, Express, TypeScript na disku a Nest potřebují `npm start`.
+HTML, CSS, JS, React a SQL umí laboratoř spustit i bez serveru. Node, Express, TypeScript na disku, Nest, C# a ASP.NET potřebují `npm start`. C# ještě potřebuje `dotnet` v PATH.
 
 Jiný port: `PORT=8790 npm start`.
 
@@ -428,6 +430,48 @@ Podrobnosti: [azure-lab/README.md](azure-lab/README.md)
 
 ---
 
+## Lekce 10 — `index10.html`
+
+C#, ASP.NET Core a stejné API na Azure.
+
+**Obsah**
+
+- C#, .NET runtime a SDK, projekt `.csproj`
+- Typy `string`, `int`, `bool`, `var` a null
+- `record`, `List`, třída `TodoStore`
+- ASP.NET minimal API, `GET /health`
+- `GET` / `POST /todos`, JSON, kódy 200 / 201 / 400
+- DI přes `AddSingleton`, konfigurace a heslo z prostředí
+- Data v paměti, connection string až z Key Vaultu
+- Docker publish, runtime image, port 8080
+- ACR, Container Apps, `target_port: 8080`
+
+**Laboratoř v lekci**
+
+- `cs-hello` — první `Console.WriteLine`
+- `cs-todo` — `record` a seznam v konzoli
+- `aspnet-health` — běžící `GET /health`
+- `aspnet-todos` — `GET` a `POST /todos`
+- `aspnet-azure` — `Dockerfile` a `deploy/azure.yml`
+
+C# a ASP.NET laboratoř opravdu přeloží přes `dotnet`. Azure YAML kontroluje Node, účet Azure není nutný.
+
+Hotový vzor:
+
+```bash
+cd aspnet-todo-api
+dotnet run
+```
+
+→ [http://127.0.0.1:5080/health](http://127.0.0.1:5080/health)  
+→ [http://127.0.0.1:5080/todos](http://127.0.0.1:5080/todos)
+
+V kontejneru aplikace poslouchá na 8080, proto má Azure `target_port: 8080`.
+
+Podrobnosti: [aspnet-todo-api/README.md](aspnet-todo-api/README.md)
+
+---
+
 ## Skripty stránek
 
 Inline skripty z HTML jsou ve složkách:
@@ -443,6 +487,7 @@ scripts/
 ├── index7/theme.js    index7/main.js
 ├── index8/theme.js    index8/main.js
 ├── index9/theme.js    index9/main.js
+├── index10/theme.js   index10/main.js
 └── lab/theme.js       lab/main.js
 ```
 
@@ -464,7 +509,7 @@ scripts/             JS vytažené z HTML stránek
 lab-server/
 └── server.js        statické soubory + /lab/health + /lab/run
 lab.html             celostránková dílna
-lab-workspace/       dočasné běhy Node/Nest (vzniká za chodu)
+lab-workspace/       dočasné běhy Node/Nest/C# (vzniká za chodu)
 ```
 
 API serveru (jen lokálně):
@@ -489,7 +534,10 @@ API serveru (jen lokálně):
 ## Řešení potíží
 
 **Laboratoř hlásí „spusť npm start“.**  
-Node, Express, TypeScript a Nest se nespouští z `file://`. Otevři kurz z `http://127.0.0.1:8780/`.
+Node, Express, TypeScript, Nest i C# se nespouští z `file://`. Otevři kurz z `http://127.0.0.1:8780/`.
+
+**C# laboratoř hlásí, že chybí `dotnet`.**  
+Nainstaluj .NET SDK 10 a ověř `dotnet --version`. První `dotnet run` může trvat déle, protože se stahují balíčky.
 
 **Port 8780 je obsazený.**  
 `PORT=8790 npm start` a otevři nový port.

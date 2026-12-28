@@ -8,6 +8,7 @@
       { file: 'index7.html', title: 'DevOps', ids: ['docker-image', 'docker-compose', 'ci-workflow', 'nginx-proxy', 'cloud-target'] },
       { file: 'index8.html', title: 'AWS', ids: ['aws-iam', 'aws-ecr', 'aws-task', 'aws-rds', 'aws-alb', 'aws-pipeline'] },
       { file: 'index9.html', title: 'Azure', ids: ['azure-group', 'azure-acr', 'azure-app', 'azure-vault', 'azure-db', 'azure-scale'] },
+      { file: 'index10.html', title: 'C# a ASP.NET', ids: ['cs-hello', 'cs-todo', 'aspnet-health', 'aspnet-todos', 'aspnet-azure'] },
     ];
 
     const params = new URLSearchParams(location.search);
@@ -61,9 +62,9 @@
 
     fetch('/lab/health').then((r) => r.json()).then((h) => {
       document.getElementById('server-hint').textContent = h.ok
-        ? 'Server běží — Node, SQL i Nest lze spustit.'
+        ? 'Server běží — Node, SQL, Nest i C# lze spustit.'
         : 'Server neodpovídá.';
     }).catch(() => {
-      document.getElementById('server-hint').textContent = 'Otevři kurz přes npm start, jinak Node nespustíš.';
+      document.getElementById('server-hint').textContent = 'Otevři kurz přes npm start, jinak Node a C# nespustíš.';
     });
   

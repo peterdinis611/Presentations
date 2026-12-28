@@ -49,6 +49,8 @@
     if (file === 'Dockerfile' || file.endsWith('/Dockerfile')) return 'dockerfile';
     if (file.endsWith('.conf')) return 'plaintext';
     if (file.endsWith('.ts') || file.endsWith('.tsx')) return 'typescript';
+    if (file.endsWith('.cs')) return 'csharp';
+    if (file.endsWith('.csproj')) return 'xml';
     if (file.endsWith('.md') || file.endsWith('.txt')) return 'plaintext';
     return 'javascript';
   }
@@ -62,7 +64,8 @@
       runtime: src.runtime,
       entry: src.entry,
       preview: src.preview !== false && (src.runtime === 'web' || src.runtime === 'react' || src.runtime === 'sql'),
-      server: Boolean(src.server),
+      server: Boolean(src.server) || src.runtime === 'aspnet',
+      probe: src.probe || (src.runtime === 'aspnet' ? '/health' : '/todos'),
       folders: (src.folders || []).slice(),
       files: Object.assign({}, src.files),
       open: [src.entry && src.files[src.entry] != null ? src.entry : Object.keys(src.files)[0]],
@@ -682,7 +685,7 @@
 
       if (!health.ok) {
         this.setStatus('spusť npm start', 'err');
-        this.log('Node, Express a Nest potřebují lokální server.\nV kořeni kurzu spusť: npm start\nPak otevři http://127.0.0.1:8780/');
+        this.log('Node, Express, Nest i C# potřebují lokální server.\nV kořeni kurzu spusť: npm start\nPak otevři http://127.0.0.1:8780/\nC# navíc potřebuje nainstalované .NET SDK.');
         return;
       }
 
@@ -710,8 +713,9 @@
       if (result.url && result.runId) {
         this.runId = result.runId;
         this.log('\nAPI: ' + result.url);
-        const probe = await api('/lab/proxy/' + result.runId + (runtime === 'nest' ? '/todos' : '/todos'));
-        this.log('GET /todos →\n' + JSON.stringify(probe, null, 2));
+        const probePath = this.state.probe || '/todos';
+        const probe = await api('/lab/proxy/' + result.runId + probePath);
+        this.log('GET ' + probePath + ' →\n' + JSON.stringify(probe, null, 2));
         this.setStatus('server běží', 'ok');
       } else {
         this.setStatus(result.ok ? 'hotovo' : 'chyba', result.ok ? 'ok' : 'err');

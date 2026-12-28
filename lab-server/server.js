@@ -118,9 +118,81 @@ function killRun(id) {
   const run = runs.get(id);
   if (!run) return;
   if (run.child && !run.child.killed) {
-    try { run.child.kill("SIGTERM"); } catch (_) {}
+    try {
+      if (run.group && run.child.pid) process.kill(-run.child.pid, "SIGTERM");
+      else run.child.kill("SIGTERM");
+    } catch (_) {
+      try { run.child.kill("SIGTERM"); } catch (__) {}
+    }
   }
   runs.delete(id);
+}
+
+function findCsproj(dir, entry) {
+  if (entry && entry.endsWith(".csproj") && fs.existsSync(path.join(dir, entry))) return entry;
+  const names = fs.readdirSync(dir).filter((name) => name.endsWith(".csproj"));
+  return names[0] || null;
+}
+
+function dotnetEnv(port) {
+  return {
+    ...process.env,
+    DOTNET_CLI_TELEMETRY_OPTOUT: "1",
+    DOTNET_NOLOGO: "1",
+    DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1",
+    ASPNETCORE_ENVIRONMENT: "Development",
+    ASPNETCORE_URLS: port ? "http://127.0.0.1:" + port : process.env.ASPNETCORE_URLS,
+  };
+}
+
+function runDotnet(dir, entry, timeoutMs) {
+  return new Promise((resolve) => {
+    const project = findCsproj(dir, entry);
+    if (!project) {
+      resolve({ ok: false, stderr: "Chybí soubor .csproj." });
+      return;
+    }
+    const child = spawn("dotnet", ["run", "--project", project], {
+      cwd: dir,
+      env: dotnetEnv(),
+    });
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      resolve({ ok: false, stdout, stderr: stderr + "\n[lab] Časový limit vypršel.", timedOut: true });
+    }, timeoutMs);
+    child.stdout.on("data", (d) => { stdout += d.toString(); });
+    child.stderr.on("data", (d) => { stderr += d.toString(); });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ ok: code === 0, code, stdout, stderr });
+    });
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      const hint = err.code === "ENOENT" ? " Nainstaluj .NET SDK a zkus to znovu." : "";
+      resolve({ ok: false, stdout, stderr: String(err.message || err) + hint });
+    });
+  });
+}
+
+async function startDotnetServer(dir, entry, port) {
+  const project = findCsproj(dir, entry);
+  if (!project) return { child: null, stdout: "", stderr: "Chybí soubor .csproj.", ready: false };
+  const child = spawn("dotnet", ["run", "--project", project, "--urls", "http://127.0.0.1:" + port], {
+    cwd: dir,
+    env: dotnetEnv(port),
+    detached: true,
+  });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (d) => { stdout += d.toString(); });
+  child.stderr.on("data", (d) => { stderr += d.toString(); });
+  child.on("error", (err) => {
+    stderr += String(err.message || err);
+  });
+  const ready = await waitForPort(port, 90000);
+  return { child, stdout, stderr, ready, group: true };
 }
 
 function waitForPort(port, timeoutMs) {
@@ -301,6 +373,12 @@ async function handleRun(req, res) {
     return;
   }
 
+  if (runtime === "dotnet") {
+    const result = await runDotnet(dir, entry, 90000);
+    send(res, 200, result);
+    return;
+  }
+
   if (runtime === "ts" || runtime === "nest") {
     const compiled = await compileTs(dir);
     if (!compiled.ok) {
@@ -316,7 +394,7 @@ async function handleRun(req, res) {
     : entry;
 
   const entryPath = path.join(dir, resolvedEntry);
-  if (!fs.existsSync(entryPath)) {
+  if (runtime !== "aspnet" && !fs.existsSync(entryPath)) {
     send(res, 200, {
       ok: false,
       stderr: "Vstupní soubor neexistuje: " + resolvedEntry,
@@ -324,13 +402,18 @@ async function handleRun(req, res) {
     return;
   }
 
-  const wantsServer = runtime === "express" || runtime === "nest" || Boolean(payload.server);
+  const wantsServer = runtime === "express" || runtime === "nest" || runtime === "aspnet" || Boolean(payload.server);
   if (wantsServer) {
     const port = 4100 + (runSeq % 80);
     killRun(payload.replaceId);
-    const started = await startServerProcess(dir, resolvedEntry, runtime, port);
+    const started = runtime === "aspnet"
+      ? await startDotnetServer(dir, entry, port)
+      : await startServerProcess(dir, resolvedEntry, runtime, port);
     if (!started.ready) {
-      try { started.child.kill("SIGKILL"); } catch (_) {}
+      try {
+        if (started.group && started.child && started.child.pid) process.kill(-started.child.pid, "SIGKILL");
+        else if (started.child) started.child.kill("SIGKILL");
+      } catch (_) {}
       send(res, 200, {
         ok: false,
         stdout: started.stdout,
@@ -338,7 +421,7 @@ async function handleRun(req, res) {
       });
       return;
     }
-    runs.set(id, { child: started.child, port, dir });
+    runs.set(id, { child: started.child, port, dir, group: Boolean(started.group) });
     send(res, 200, {
       ok: true,
       runId: id,
@@ -415,7 +498,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         node: process.version,
         work: "lab-workspace",
-        runtimes: ["web", "react", "ts", "sql", "node", "express", "nest"],
+        runtimes: ["web", "react", "ts", "sql", "node", "express", "nest", "dotnet", "aspnet"],
       }, { "Content-Type": "application/json; charset=utf-8" });
       return;
     }

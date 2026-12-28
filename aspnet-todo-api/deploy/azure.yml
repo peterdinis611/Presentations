@@ -1,0 +1,7 @@
+# Stejné API na Azure Container Apps. Heslo sem nepatří.
+provider: azure
+resource_group: rg-todo-lab
+location: westeurope
+image: todolabacr.azurecr.io/aspnet-todo-api:1.0.0
+target_port: 8080
+health: /health
