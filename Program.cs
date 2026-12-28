@@ -1,22 +1,34 @@
 using System.Text.Json;
 using Kurz.Components;
 using Kurz.Services;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents();
 builder.Services.AddSingleton<LabRuntime>();
+builder.Services.AddLabRateLimiter();
+builder.Services.AddOutputCache(options =>
+{
+    options.AddBasePolicy(policy => policy.NoCache());
+    options.AddPolicy(HostSecurity.PageCachePolicy, policy => policy
+        .Expire(TimeSpan.FromSeconds(20))
+        .SetVaryByQuery(Array.Empty<string>())
+        .Tag("pages"));
+});
 builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://127.0.0.1:8780");
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.Limits.MaxRequestBodySize = 2 * 1024 * 1024;
     options.Limits.MaxConcurrentConnections = 200;
     options.Limits.MaxConcurrentUpgradedConnections = 20;
+    options.Limits.MaxRequestHeaderCount = 64;
+    options.Limits.MaxRequestHeadersTotalSize = 16 * 1024;
     options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
     options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
-    options.Limits.Http2.MaxStreamsPerConnection = 100;
+    options.Limits.Http2.MaxStreamsPerConnection = 50;
     options.Limits.Http2.MaxRequestHeaderFieldSize = 8 * 1024;
+    options.Limits.Http2.KeepAlivePingDelay = TimeSpan.FromSeconds(30);
+    options.Limits.Http2.KeepAlivePingTimeout = TimeSpan.FromSeconds(15);
 });
 
 var app = builder.Build();
@@ -26,34 +38,52 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
 }
 
+app.UseHostSecurity();
+app.UseRateLimiter();
+app.UseOutputCache();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
-app.UseStaticFiles();
+app.UseStaticFiles(HostSecurity.CachedStaticFiles());
 
-app.MapGet("/lab/health", (LabRuntime lab) => Results.Json(lab.Health()));
+app.MapGet("/lab/health", (LabRuntime lab) => Results.Json(lab.Health()))
+    .CacheOutput(policy => policy.NoCache());
 
 app.MapPost("/lab/run", async (HttpRequest request, LabRuntime lab, CancellationToken ct) =>
 {
-    using var doc = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
-    var result = await lab.RunAsync(doc.RootElement, ct);
-    return Results.Json(result);
-}).DisableAntiforgery();
+    try
+    {
+        using var doc = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
+        var result = await lab.RunAsync(doc.RootElement, ct);
+        return Results.Json(result);
+    }
+    catch (JsonException)
+    {
+        return Results.BadRequest(new { ok = false, error = "Tělo požadavku není platný JSON." });
+    }
+}).DisableAntiforgery().CacheOutput(policy => policy.NoCache());
 
 app.MapPost("/lab/stop", async (HttpRequest request, LabRuntime lab, CancellationToken ct) =>
 {
-    using var doc = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
-    var runId = doc.RootElement.TryGetProperty("runId", out var id) ? id.GetString() : null;
-    lab.Stop(runId);
-    return Results.Json(new { ok = true });
-}).DisableAntiforgery();
+    try
+    {
+        using var doc = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
+        var runId = doc.RootElement.TryGetProperty("runId", out var id) ? id.GetString() : null;
+        lab.Stop(runId);
+        return Results.Json(new { ok = true });
+    }
+    catch (JsonException)
+    {
+        return Results.BadRequest(new { ok = false, error = "Tělo požadavku není platný JSON." });
+    }
+}).DisableAntiforgery().CacheOutput(policy => policy.NoCache());
 
 app.Map("/lab/proxy/{runId}/{**path}", async (string runId, string? path, HttpContext ctx, LabRuntime lab) =>
 {
     await lab.ProxyAsync(ctx, runId, path);
-});
+}).CacheOutput(policy => policy.NoCache());
 
 app.MapStaticAssets();
-app.MapRazorComponents<App>();
+app.MapRazorComponents<App>().CacheOutput(HostSecurity.PageCachePolicy);
 
 app.Lifetime.ApplicationStopping.Register(() =>
 {

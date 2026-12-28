@@ -109,27 +109,62 @@
     };
   }
 
+  function safeName(name) {
+    return typeof name === 'string'
+      && name
+      && name !== '__proto__'
+      && name !== 'constructor'
+      && name !== 'prototype'
+      && !name.includes('..')
+      && !name.includes('\0');
+  }
+
+  function safeMap(input) {
+    const out = Object.create(null);
+    if (!input || typeof input !== 'object') return out;
+    Object.keys(input).forEach((key) => {
+      if (!safeName(key)) return;
+      if (typeof input[key] === 'string') out[key] = input[key];
+    });
+    return out;
+  }
+
+  function safeList(input) {
+    return Array.isArray(input) ? input.filter(safeName) : [];
+  }
+
   function loadState(id) {
     try {
       const raw = localStorage.getItem(STORE_PREFIX + id);
       if (!raw) return cloneProject(id);
       const saved = JSON.parse(raw);
       const base = cloneProject(id);
-      base.files = Object.assign({}, base.files, saved.files || {});
+      const savedFiles = safeMap(saved.files);
+      base.files = Object.assign(Object.create(null), base.files, savedFiles);
       Object.keys(cloneProject(id).files).forEach((name) => {
         if (base.files[name] == null || base.files[name] === '') {
           const starter = cloneProject(id).files[name];
           if (starter) base.files[name] = starter;
         }
       });
-      base.folders = saved.folders || base.folders;
-      base.open = saved.open && saved.open.length ? saved.open : base.open;
-      base.active = saved.active && base.files[saved.active] != null ? saved.active : base.active;
-      base.collapsed = saved.collapsed || {};
+      const folders = safeList(saved.folders);
+      base.folders = folders.length ? folders : base.folders;
+      const open = safeList(saved.open);
+      base.open = open.length ? open : base.open;
+      base.active = safeName(saved.active) && base.files[saved.active] != null ? saved.active : base.active;
+      base.collapsed = saved.collapsed && typeof saved.collapsed === 'object' ? safeMapFlags(saved.collapsed) : {};
       return base;
     } catch (_) {
       return cloneProject(id);
     }
+  }
+
+  function safeMapFlags(input) {
+    const out = Object.create(null);
+    Object.keys(input).forEach((key) => {
+      if (safeName(key)) out[key] = Boolean(input[key]);
+    });
+    return out;
   }
 
   function saveState(state) {
@@ -176,7 +211,15 @@
   async function api(path, opts) {
     const res = await fetch(path, opts);
     const text = await res.text();
-    try { return JSON.parse(text); } catch (_) { return { ok: res.ok, stdout: text }; }
+    let data;
+    try { data = JSON.parse(text); } catch (_) { data = { ok: res.ok, stdout: text }; }
+    if (res.status === 429) {
+      return { ok: false, stderr: (data && (data.error || data.stderr)) || 'Příliš mnoho požadavků. Zkus to za chvíli.' };
+    }
+    if (res.status === 403 || res.status === 400) {
+      return Object.assign({ ok: false, stderr: (data && (data.error || data.stderr)) || text }, data);
+    }
+    return data;
   }
 
   async function checkHealth() {
@@ -315,7 +358,7 @@
       const entry = FILES['src/main.tsx'] != null ? 'src/main.tsx' : (FILES['src/main.jsx'] != null ? 'src/main.jsx' : 'src/main.js');
       req('', './' + entry);
     } catch (err) {
-      document.body.innerHTML = '<pre style="color:#b91c1c;padding:16px;white-space:pre-wrap;">' + String(err && err.stack || err) + '</pre>';
+      document.body.innerHTML = '<pre style="color:#b91c1c;padding:16px;white-space:pre-wrap;">' + String(err && err.stack || err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>';
       console.error(err);
     }
   <\/script>
@@ -325,7 +368,7 @@
 
   function renderSql(target, result) {
     if (!result.ok) {
-      target.innerHTML = '<p>' + (result.stderr || result.error || 'SQL chyba') + '</p>';
+      target.innerHTML = '<p>' + escapeHtml(result.stderr || result.error || 'SQL chyba') + '</p>';
       return;
     }
     const blocks = (result.results || []).map((r) => {

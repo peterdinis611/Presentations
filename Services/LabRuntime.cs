@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -14,7 +15,9 @@ public sealed class LabRuntime : IDisposable
     private readonly string _root;
     private readonly string _work;
     private readonly ConcurrentDictionary<string, LabRun> _runs = new();
+    private readonly object _runGate = new();
     private int _runSeq;
+    private const int MaxConcurrentServers = 4;
 
     public LabRuntime(IHostEnvironment env)
     {
@@ -39,7 +42,8 @@ public sealed class LabRuntime : IDisposable
         var replaceId = payload.TryGetProperty("replaceId", out var replaceEl) ? replaceEl.GetString() : null;
         var wantsServerFlag = payload.TryGetProperty("server", out var serverEl) && serverEl.ValueKind == JsonValueKind.True;
 
-        var id = "run-" + Interlocked.Increment(ref _runSeq);
+        SweepDeadRuns();
+        var id = "run-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
         var dir = Path.Combine(_work, id);
         Directory.CreateDirectory(_work);
         if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
@@ -80,8 +84,23 @@ public sealed class LabRuntime : IDisposable
         var wantsServer = runtime is "express" or "nest" or "aspnet" || wantsServerFlag;
         if (wantsServer)
         {
-            var port = 4100 + (_runSeq % 80);
             KillRun(replaceId);
+            int port;
+            lock (_runGate)
+            {
+                if (_runs.Count >= MaxConcurrentServers)
+                {
+                    return new { ok = false, stderr = "Najednou mohou běžet nejvýš " + MaxConcurrentServers + " servery. Zastav některý a spusť znovu." };
+                }
+                try
+                {
+                    port = AllocatePort();
+                }
+                catch (InvalidOperationException err)
+                {
+                    return new { ok = false, stderr = err.Message };
+                }
+            }
             var started = runtime == "aspnet"
                 ? await StartDotnetServerAsync(dir, entry, port, ct)
                 : await StartNodeServerAsync(dir, resolvedEntry, runtime, port, ct);
@@ -114,23 +133,28 @@ public sealed class LabRuntime : IDisposable
 
     public void Stop(string? runId)
     {
-        if (!string.IsNullOrWhiteSpace(runId)) KillRun(runId);
+        if (IsRunId(runId)) KillRun(runId);
     }
 
     public async Task ProxyAsync(HttpContext ctx, string runId, string? restPath)
     {
-        if (!_runs.TryGetValue(runId, out var run))
+        if (!IsRunId(runId) || !_runs.TryGetValue(runId, out var run))
         {
             ctx.Response.StatusCode = StatusCodes.Status404NotFound;
             await ctx.Response.WriteAsJsonAsync(new { ok = false, error = "Běh serveru už neexistuje. Spusť kód znovu." });
             return;
         }
 
-        var path = string.IsNullOrWhiteSpace(restPath) ? "/" : "/" + restPath.TrimStart('/');
+        if (!TryProxyPath(restPath, out var path))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await ctx.Response.WriteAsJsonAsync(new { ok = false, error = "Neplatná cesta proxy." });
+            return;
+        }
         if (ctx.Request.QueryString.HasValue) path += ctx.Request.QueryString.Value;
 
         using var request = new HttpRequestMessage(new HttpMethod(ctx.Request.Method), "http://127.0.0.1:" + run.Port + path);
-        if (ctx.Request.ContentLength > 0 || ctx.Request.Headers.ContainsKey("Transfer-Encoding"))
+        if (ctx.Request.ContentLength > 0)
         {
             request.Content = new StreamContent(ctx.Request.Body);
             if (!string.IsNullOrWhiteSpace(ctx.Request.ContentType))
@@ -139,20 +163,14 @@ public sealed class LabRuntime : IDisposable
             }
         }
 
-        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        using var handler = new HttpClientHandler { AllowAutoRedirect = false };
+        using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
         try
         {
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ctx.RequestAborted);
             ctx.Response.StatusCode = (int)response.StatusCode;
-            foreach (var header in response.Headers)
-            {
-                ctx.Response.Headers[header.Key] = header.Value.ToArray();
-            }
-            foreach (var header in response.Content.Headers)
-            {
-                ctx.Response.Headers[header.Key] = header.Value.ToArray();
-            }
-            ctx.Response.Headers.Remove("transfer-encoding");
+            CopySafeHeader(ctx, "Content-Type", response.Content.Headers.ContentType?.ToString());
+            CopySafeHeader(ctx, "Cache-Control", "no-store");
             await response.Content.CopyToAsync(ctx.Response.Body, ctx.RequestAborted);
         }
         catch (Exception err)
@@ -186,10 +204,14 @@ public sealed class LabRuntime : IDisposable
 
     private static string? SafeRel(string? rel)
     {
-        var cleaned = (rel ?? "").Replace('\\', '/').TrimStart('/');
-        if (string.IsNullOrWhiteSpace(cleaned) || cleaned.Contains('\0')) return null;
+        var cleaned = (rel ?? "").Replace('\\', '/').TrimStart('/').Normalize(NormalizationForm.FormC);
+        if (string.IsNullOrWhiteSpace(cleaned) || cleaned.Contains('\0') || cleaned.Length > 180) return null;
+        if (cleaned.Any(char.IsControl)) return null;
         var parts = cleaned.Split('/');
-        if (parts.Any(p => p is ".." or "")) return null;
+        if (parts.Any(p => p is ".." or "" or ".")) return null;
+        if (parts.Any(p => p.Equals("__proto__", StringComparison.OrdinalIgnoreCase)
+            || p.Equals("constructor", StringComparison.OrdinalIgnoreCase)
+            || p.Equals("prototype", StringComparison.OrdinalIgnoreCase))) return null;
         return string.Join('/', parts);
     }
 
@@ -251,7 +273,7 @@ public sealed class LabRuntime : IDisposable
             conn.Open();
             using (var pragma = conn.CreateCommand())
             {
-                pragma.CommandText = "PRAGMA foreign_keys = ON";
+                pragma.CommandText = "PRAGMA foreign_keys = ON; PRAGMA trusted_schema = OFF;";
                 pragma.ExecuteNonQuery();
             }
 
@@ -269,6 +291,10 @@ public sealed class LabRuntime : IDisposable
             {
                 var bare = StripSqlComments(stmt);
                 if (string.IsNullOrWhiteSpace(bare)) continue;
+                if (IsBlockedSql(bare))
+                {
+                    return new { ok = false, stderr = "Tento SQL příkaz laboratoř nespouští.", queryFile = queryName };
+                }
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = bare;
                 if (Regex.IsMatch(bare, @"^(select|with|pragma|explain)\b", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(250)))
@@ -502,6 +528,83 @@ public sealed class LabRuntime : IDisposable
     {
         if (string.IsNullOrWhiteSpace(id) || !_runs.TryRemove(id, out var run)) return;
         KillProcess(run.Child);
+        TryDeleteDir(run.Dir);
+    }
+
+    private void SweepDeadRuns()
+    {
+        foreach (var pair in _runs)
+        {
+            try
+            {
+                if (pair.Value.Child.HasExited) KillRun(pair.Key);
+            }
+            catch
+            {
+                KillRun(pair.Key);
+            }
+        }
+    }
+
+    private int AllocatePort()
+    {
+        var start = Interlocked.Increment(ref _runSeq);
+        for (var i = 0; i < 80; i++)
+        {
+            var port = 4100 + ((start + i) % 80);
+            if (_runs.Values.Any(run => run.Port == port)) continue;
+            try
+            {
+                var listener = new TcpListener(IPAddress.Loopback, port);
+                listener.Start();
+                listener.Stop();
+                return port;
+            }
+            catch (SocketException)
+            {
+                /* port je obsazený */
+            }
+        }
+        throw new InvalidOperationException("Laboratoř nenašla volný port.");
+    }
+
+    private static bool IsRunId(string? runId) =>
+        !string.IsNullOrWhiteSpace(runId)
+        && runId.Length == 36
+        && runId.StartsWith("run-", StringComparison.Ordinal)
+        && runId.AsSpan(4).ToString().All(Uri.IsHexDigit);
+
+    private static bool TryProxyPath(string? restPath, out string path)
+    {
+        path = "/";
+        if (string.IsNullOrWhiteSpace(restPath)) return true;
+        var cleaned = restPath.Replace('\\', '/');
+        if (cleaned.Contains("..", StringComparison.Ordinal) || cleaned.Contains('\0') || cleaned.Contains("://", StringComparison.Ordinal))
+        {
+            return false;
+        }
+        path = "/" + cleaned.TrimStart('/');
+        return true;
+    }
+
+    private static bool IsBlockedSql(string sql) =>
+        Regex.IsMatch(sql, @"\b(attach|detach|load_extension)\b", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(250));
+
+    private static void CopySafeHeader(HttpContext ctx, string name, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value)) ctx.Response.Headers[name] = value;
+    }
+
+    private static void TryDeleteDir(string dir)
+    {
+        try
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
+        catch
+        {
+            /* složka může být ještě zamčená procesem */
+        }
     }
 
     private static void KillProcess(Process? process)
