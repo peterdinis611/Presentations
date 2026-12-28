@@ -1,0 +1,7 @@
+# Stejný Blazor Server image na Azure Container Apps.
+provider: azure
+resource_group: rg-todo-lab
+location: westeurope
+image: todolabacr.azurecr.io/blazor-todo-app:1.0.0
+target_port: 8080
+health: /health

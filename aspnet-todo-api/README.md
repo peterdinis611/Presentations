@@ -35,4 +35,4 @@ docker run --rm -p 8080:8080 aspnet-todo-api:1.0.0
 
 Soubor `deploy/azure.yml` říká cíl: resource group, image v ACR, port 8080 a `/health`. Stejný postup jako v lekci Azure: image do ACR, Container Apps, tajemství do Key Vault. Connection string sem nepatří.
 
-Laboratoř v lekci umí C# i ASP.NET spustit přes `npm start`, pokud je na počítači `dotnet`.
+Laboratoř v lekci umí C#, ASP.NET i Blazor spustit přes `dotnet run` v kořeni kurzu. Blazor ukázka je v `blazor-todo-app/`.

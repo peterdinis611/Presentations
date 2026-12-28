@@ -1,8 +1,8 @@
 # Kurz webového vývoje
 
-Deset navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné projekty. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
+Jeden Blazor Web App projekt: deset navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné ukázky. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
 
-Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html` píšeš skutečné soubory ve složkách, ukládají se do prohlížeče a po **Spustit** se kód opravdu provede.
+Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `/lab.html` píšeš skutečné soubory ve složkách, ukládají se do prohlížeče a po **Spustit** se kód opravdu provede.
 
 ---
 
@@ -10,39 +10,42 @@ Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `lab.html`
 
 | Soubor / složka | K čemu slouží |
 |-----------------|----------------|
-| `index.html` | Lekce 1 — HTML, CSS, JavaScript, formuláře, vizitka |
-| `index2.html` | Lekce 2 — React, TypeScript v komponentách, styly, Redux |
-| `index3.html` | Lekce 3 — Node.js, HTTP, Express, SQLite, async, praxe API |
-| `index4.html` | Lekce 4 — TypeScript: typy, třídy, guardy, moduly |
-| `index5.html` | Lekce 5 — SQL do hloubky, JOIN, Node, MongoDB, Redis |
-| `index6.html` | Lekce 6 — NestJS, DTO, TypeORM, SQLite |
-| `index7.html` | Lekce 7 — DevOps: Git, Docker, nginx, CI/CD, přehled AWS a Azure |
-| `index8.html` | Lekce 8 — AWS: IAM, ECR, ECS / App Runner, RDS, ALB |
-| `index9.html` | Lekce 9 — Azure: resource group, ACR, Container Apps, Key Vault |
-| `index10.html` | Lekce 10 — C#, ASP.NET Core API a nasazení na Azure |
-| `lab.html` | Celá dílna: strom projektů, Monaco, náhled, konzole |
-| `scripts/` | Skripty přednášek a laboratoře, každá stránka má svou složku |
-| `assets/ide.js` | Editor, souborový systém, běh kódu |
-| `assets/projects.js` | Startovní projekty laboratoře (složky + soubory) |
-| `assets/deck.css`, `assets/deck.js` | Společný vzhled lekcí 3–10 |
-| `lab-server/server.js` | Lokální server kurzu + spouštění Node / SQL / Nest / C# |
+| `Kurz.csproj`, `Program.cs` | Blazor host kurzu a API laboratoře |
+| `Components/Pages/Home.razor` | Hlavní stránka se seznamem všech prezentací (`/`) |
+| `Components/Pages/Lekce1.razor` | Lekce 1 — HTML, CSS, JavaScript, formuláře, vizitka (`/index.html`) |
+| `Components/Pages/Lekce2.razor` | Lekce 2 — React (`/index2.html`) |
+| `Components/Pages/Lekce3.razor` | Lekce 3 — Node.js, HTTP, Express, SQLite (`/index3.html`) |
+| `Components/Pages/Lekce4.razor` | Lekce 4 — TypeScript (`/index4.html`) |
+| `Components/Pages/Lekce5.razor` | Lekce 5 — SQL, JOIN, MongoDB, Redis (`/index5.html`) |
+| `Components/Pages/Lekce6.razor` | Lekce 6 — NestJS (`/index6.html`) |
+| `Components/Pages/Lekce7.razor` | Lekce 7 — DevOps (`/index7.html`) |
+| `Components/Pages/Lekce8.razor` | Lekce 8 — AWS (`/index8.html`) |
+| `Components/Pages/Lekce9.razor` | Lekce 9 — Azure (`/index9.html`) |
+| `Components/Pages/Lekce10.razor` | Lekce 10 — C#, ASP.NET, Blazor, Azure (`/index10.html`) |
+| `Components/Pages/Lab.razor` | Celá dílna: strom projektů, Monaco, náhled, konzole (`/lab.html`) |
+| `Services/LabRuntime.cs` | Spouštění Node / SQL / Nest / C# z laboratoře |
+| `wwwroot/scripts/` | Skripty přednášek a laboratoře |
+| `wwwroot/assets/ide.js` | Editor, souborový systém, běh kódu |
+| `wwwroot/assets/projects.js` | Startovní projekty laboratoře (složky + soubory) |
+| `wwwroot/assets/deck.css`, `wwwroot/assets/deck.js` | Společný vzhled lekcí 3–10 |
 | `moje-todo-app/` | Hotová React + Redux aplikace z lekce 2 |
 | `todo-api/` | Hotové Express + SQLite API z lekce 3 |
 | `sql-lab/` | SQL ukázky: vztahy, JOIN, transakce |
 | `nosql-lab/` | MongoDB a Redis ukázky |
 | `nest-todo-api/` | Hotové NestJS + TypeORM API z lekce 6 |
 | `devops-lab/` | Dockerfile, nginx, Compose, cloud a CI ukázka z lekce 7 |
-| `aws-lab/` | AWS plán nasazení, IAM policy a `/health` z lekce 8 |
-| `azure-lab/` | Azure plán nasazení, resource group a `/health` z lekce 9 |
+| `aws-lab/` | Express + AWS SDK v3 (`STS`, `Secrets Manager`, `S3`), `pg`, IAM policy a plán nasazení z lekce 8 |
+| `azure-lab/` | Express + Azure SDK (`Identity`, `Key Vault`, `Blob Storage`), `pg` a plán nasazení z lekce 9 |
 | `aspnet-todo-api/` | Hotové ASP.NET Core API, Dockerfile a Azure YAML z lekce 10 |
+| `blazor-todo-app/` | Hotová Blazor Web App se seznamem úkolů z lekce 10 |
 
-Doporučené pořadí: `index.html` → `index2.html` → `index3.html` → `index4.html` → `index5.html` → `index6.html` → `index7.html` → `index8.html` → `index9.html` → `index10.html`.
+Doporučené pořadí: `/index.html` → `/index2.html` → `/index3.html` → `/index4.html` → `/index5.html` → `/index6.html` → `/index7.html` → `/index8.html` → `/index9.html` → `/index10.html`.
 
 ---
 
 ## Rychlý start celého kurzu
 
-Potřebuješ [Node.js](https://nodejs.org/) **18+** (doporučeno 20 LTS) a prohlížeč. Lekce 10 navíc potřebuje [.NET SDK](https://dotnet.microsoft.com/) 10, jinak laboratoř C# a ASP.NET nespustí.
+Potřebuješ [.NET SDK](https://dotnet.microsoft.com/) **10**, prohlížeč a pro lekce 2–7 také [Node.js](https://nodejs.org/) **18+** (doporučeno 20 LTS).
 
 Jednou nainstaluj závislosti ukázkových projektů (laboratoř z nich bere knihovny):
 
@@ -52,22 +55,24 @@ cd sql-lab && npm install && cd ..
 cd nest-todo-api && npm install && cd ..
 cd moje-todo-app && npm install && cd ..
 cd nosql-lab && npm install && cd ..
+cd aws-lab && npm install && cd ..
+cd azure-lab && npm install && cd ..
 ```
 
 Pak v kořeni kurzu:
 
 ```bash
-npm start
+dotnet run
 ```
 
 Otevři:
 
-- kurz: [http://127.0.0.1:8780/index.html](http://127.0.0.1:8780/index.html)
+- hlavní stránka: [http://127.0.0.1:8780/](http://127.0.0.1:8780/)
 - laboratoř: [http://127.0.0.1:8780/lab.html](http://127.0.0.1:8780/lab.html)
 
-HTML, CSS, JS, React a SQL umí laboratoř spustit i bez serveru. Node, Express, TypeScript na disku, Nest, C# a ASP.NET potřebují `npm start`. C# ještě potřebuje `dotnet` v PATH.
+HTML, CSS, JS a React umí laboratoř spustit v prohlížeči. SQL, Node, Express, TypeScript, Nest, C# a ASP.NET běží přes Blazor host (`dotnet run`). Node projekty ještě potřebují `node` v PATH.
 
-Jiný port: `PORT=8790 npm start`.
+Jiný port: `dotnet run --urls http://127.0.0.1:8790`.
 
 ---
 
@@ -375,6 +380,7 @@ Hotový vzor:
 
 ```bash
 cd aws-lab
+npm install
 npm start
 npm run plan
 ```
@@ -420,6 +426,7 @@ Hotový vzor:
 
 ```bash
 cd azure-lab
+npm install
 npm start
 npm run plan
 ```
@@ -432,7 +439,7 @@ Podrobnosti: [azure-lab/README.md](azure-lab/README.md)
 
 ## Lekce 10 — `index10.html`
 
-C#, ASP.NET Core a stejné API na Azure.
+C#, ASP.NET Core, Blazor a stejné aplikace na Azure.
 
 **Obsah**
 
@@ -443,6 +450,7 @@ C#, ASP.NET Core a stejné API na Azure.
 - `GET` / `POST /todos`, JSON, kódy 200 / 201 / 400
 - DI přes `AddSingleton`, konfigurace a heslo z prostředí
 - Data v paměti, connection string až z Key Vaultu
+- Blazor: komponenta `.razor`, `@onclick`, `@bind`, Interactive Server
 - Docker publish, runtime image, port 8080
 - ACR, Container Apps, `target_port: 8080`
 
@@ -453,10 +461,12 @@ C#, ASP.NET Core a stejné API na Azure.
 - `aspnet-health` — běžící `GET /health`
 - `aspnet-todos` — `GET` a `POST /todos`
 - `aspnet-azure` — `Dockerfile` a `deploy/azure.yml`
+- `blazor-hello` — nadpis v `Home.razor`
+- `blazor-counter` — tlačítko a stav v Blazoru
 
-C# a ASP.NET laboratoř opravdu přeloží přes `dotnet`. Azure YAML kontroluje Node, účet Azure není nutný.
+C#, ASP.NET i Blazor laboratoř opravdu přeloží přes `dotnet`. Azure YAML kontroluje Node, účet Azure není nutný.
 
-Hotový vzor:
+Hotové vzory:
 
 ```bash
 cd aspnet-todo-api
@@ -466,18 +476,26 @@ dotnet run
 → [http://127.0.0.1:5080/health](http://127.0.0.1:5080/health)  
 → [http://127.0.0.1:5080/todos](http://127.0.0.1:5080/todos)
 
+```bash
+cd blazor-todo-app
+dotnet run
+```
+
+→ [http://127.0.0.1:5090/](http://127.0.0.1:5090/)  
+→ [http://127.0.0.1:5090/health](http://127.0.0.1:5090/health)
+
 V kontejneru aplikace poslouchá na 8080, proto má Azure `target_port: 8080`.
 
-Podrobnosti: [aspnet-todo-api/README.md](aspnet-todo-api/README.md)
+Podrobnosti: [aspnet-todo-api/README.md](aspnet-todo-api/README.md), [blazor-todo-app/README.md](blazor-todo-app/README.md)
 
 ---
 
 ## Skripty stránek
 
-Inline skripty z HTML jsou ve složkách:
+Skripty lekcí jsou ve `wwwroot/scripts/`:
 
 ```text
-scripts/
+wwwroot/scripts/
 ├── index/theme.js     index/main.js
 ├── index2/theme.js    index2/main.js
 ├── index3/theme.js    index3/main.js
@@ -498,17 +516,16 @@ scripts/
 ## Soubory laboratoře
 
 ```text
-assets/
+wwwroot/assets/
 ├── ide.css          vzhled editoru a stromu
 ├── ide.js           Monaco, záložky, složky, run
 ├── projects.js      zadání všech úkolů
 ├── lab-boot.js      tlačítko Laboratoř v přednáškách
 ├── deck.css
 └── deck.js
-scripts/             JS vytažené z HTML stránek
-lab-server/
-└── server.js        statické soubory + /lab/health + /lab/run
-lab.html             celostránková dílna
+wwwroot/scripts/     JS lekcí a laboratoře
+Services/LabRuntime.cs   /lab/health + /lab/run
+Components/Pages/Lab.razor   celostránková dílna
 lab-workspace/       dočasné běhy Node/Nest/C# (vzniká za chodu)
 ```
 
@@ -523,7 +540,7 @@ API serveru (jen lokálně):
 
 ## Typický průběh hodiny
 
-1. Spusť `npm start` a otevři příslušný `index….html`.
+1. Spusť `dotnet run` a na [hlavní stránce](http://127.0.0.1:8780/) vyber lekci.
 2. Projdi výklad a kvíz kapitoly.
 3. Na slide **Laboratoř** otevři soubor ze zadání, dopiš kód, dej **Spustit**.
 4. Když chceš víc místa, použij **Celá obrazovka** nebo tlačítko **Laboratoř**.
@@ -533,20 +550,20 @@ API serveru (jen lokálně):
 
 ## Řešení potíží
 
-**Laboratoř hlásí „spusť npm start“.**  
-Node, Express, TypeScript, Nest i C# se nespouští z `file://`. Otevři kurz z `http://127.0.0.1:8780/`.
+**Laboratoř hlásí „spusť kurz“.**  
+Node, Express, TypeScript, Nest i C# se nespouští z `file://`. Otevři kurz z `http://127.0.0.1:8780/` po `dotnet run`.
 
 **C# laboratoř hlásí, že chybí `dotnet`.**  
-Nainstaluj .NET SDK 10 a ověř `dotnet --version`. První `dotnet run` může trvat déle, protože se stahují balíčky.
+Nainstaluj .NET SDK 10 a ověř `dotnet --version`. První `dotnet run` studentského projektu může trvat déle, protože se stahují balíčky.
 
 **Port 8780 je obsazený.**  
-`PORT=8790 npm start` a otevři nový port.
+`dotnet run --urls http://127.0.0.1:8790` a otevři nový port.
 
 **Nest nebo TypeScript nejde zkompilovat.**  
 Ve složce `nest-todo-api` musí být `npm install` (tam je `typescript` i Nest balíčky).
 
 **`better-sqlite3` padá.**  
-Znovu `npm install` v `todo-api` a `sql-lab` na stejném Node, kterým pouštíš `npm start`.
+SQL v laboratoři teď běží přes `Microsoft.Data.Sqlite` v Blazor hostu. `better-sqlite3` potřebuješ jen pro samostatné skripty v `todo-api` a `sql-lab`.
 
 **Monaco se nenačte.**  
 Editor se stahuje z CDN. Bez internetu zůstane slide, ale editor nenaběhne.
@@ -561,4 +578,4 @@ V laboratoři **Obnovit**. Smaže jen uložený stav daného projektu v tomto pr
 
 ## Poznámky k bezpečnosti
 
-`lab-server` spouští kód, který napíšeš v editoru, na tomto počítači. Je určený pro výuku na vlastním stroji, ne jako veřejný hosting. Poslouchá jen na `127.0.0.1`.
+Blazor host spouští kód, který napíšeš v editoru, na tomto počítači. Je určený pro výuku na vlastním stroji, ne jako veřejný hosting. Poslouchá jen na `127.0.0.1`.

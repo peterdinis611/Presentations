@@ -2,14 +2,22 @@
   "name": "azure-lab",
   "version": "1.0.0",
   "private": true,
-  "description": "Azure ukázka k lekci index9 — plán nasazení bez volání cloudu",
+  "description": "Azure ukázka k lekci index9 — Express + Azure SDK (Identity, Key Vault, Blob Storage) + PostgreSQL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "plan": "node plan.js",
-    "test": "node -e \"console.log('azure-lab test ok')\""
+    "test": "node test.js"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.14.1",
+    "@azure/keyvault-secrets": "^4.12.0",
+    "@azure/storage-blob": "^12.34.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   }
 }

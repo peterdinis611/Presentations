@@ -7,4 +7,7 @@ ingress: external
 health: /health
 environment:
   AZURE_REGION: westeurope
+  AZURE_KEY_VAULT_URL: https://kv-todo-lab.vault.azure.net
+  AZURE_STORAGE_ACCOUNT_URL: https://todolabstorage.blob.core.windows.net
+  AZURE_STORAGE_CONTAINER: uploads
   DB_HOST: todo-db.postgres.database.azure.com

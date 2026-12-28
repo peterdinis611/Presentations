@@ -1,0 +1,50 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject TodoStore Store
+
+<PageTitle>Úkoly</PageTitle>
+
+<h1>Úkoly v Blazoru</h1>
+<p>Stejný C# jako v API. Tady z něj skládáš stránku, ne JSON.</p>
+
+<form @onsubmit="AddTodo" @onsubmit:preventDefault>
+    <input @bind="draft" @bind:event="oninput" placeholder="Nový úkol" />
+    <button type="submit">Přidat</button>
+</form>
+
+@if (Store.All().Count == 0)
+{
+    <p>Zatím žádný úkol.</p>
+}
+else
+{
+    <ul>
+        @foreach (var todo in Store.All())
+        {
+            <li>@todo.Text</li>
+        }
+    </ul>
+}
+
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <p>@error</p>
+}
+
+@code {
+    private string draft = "";
+    private string? error;
+
+    private void AddTodo()
+    {
+        if (string.IsNullOrWhiteSpace(draft))
+        {
+            error = "Text úkolu nesmí být prázdný.";
+            return;
+        }
+
+        Store.Add(draft.Trim());
+        draft = "";
+        error = null;
+    }
+}

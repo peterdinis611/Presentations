@@ -6,3 +6,5 @@ health: /health
 environment:
   AWS_REGION: eu-central-1
   DB_HOST: todo.xxxx.eu-central-1.rds.amazonaws.com
+  DB_SECRET_NAME: todo/db-password
+  S3_BUCKET: todo-lab-files

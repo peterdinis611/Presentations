@@ -1,0 +1,98 @@
+@page "/"
+
+<PageTitle>Kurz webového vývoje</PageTitle>
+<HeadContent>
+    <script src="scripts/home/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&amp;family=JetBrains+Mono:wght@@400;500;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/home.css" />
+</HeadContent>
+
+<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Přepnout režim" title="Tmavý režim">🌙</button>
+
+<nav class="deck-nav" aria-label="Kurz">
+    <a class="deck-pill deck-pill--here" id="nav-home" href="/">Kurz</a>
+    <a class="deck-pill" id="nav-otevrit-dilnu" href="lab.html">Laboratoř</a>
+</nav>
+
+<div class="page">
+    <header class="home-title" aria-labelledby="hero-heading">
+        <div class="home-title-inner">
+            <p class="home-icons" aria-hidden="true">
+                <span>📑</span><span>🧪</span><span>⚡</span>
+            </p>
+            <h1 id="hero-heading">
+                <span class="hl-html">HTML</span>
+                <span class="hl-sep">→</span>
+                <span class="hl-css">CSS</span>
+                <span class="hl-sep">→</span>
+                <span class="hl-js">JS</span>
+                <span class="hl-sep">→</span>
+                <span class="hl-blazor">Blazor</span>
+            </h1>
+            <p class="home-sub">Kurz v prohlížeči — deset přednášek, kvízy a dílna s Monacem</p>
+            <div class="home-badges">
+                <span class="badge b-html">Slidy</span>
+                <span class="badge b-css">Kvíz</span>
+                <span class="badge b-js">Dílna</span>
+            </div>
+            <a class="home-start" id="hero-zacit" href="index.html">Začít s HTML</a>
+            <p class="nav-hint"><a href="#prednasky">↓ Přednášky</a> · <code>dotnet run</code> · <a href="lab.html" id="hero-dilna">lab.html</a></p>
+        </div>
+    </header>
+
+    <main class="home-main">
+        <section class="program-slide" id="prednasky" aria-labelledby="lessons-heading">
+            <div class="slabel" id="nav-prednasky">Katalog</div>
+            <span class="badge b-tip">Program</span>
+            <h2 id="lessons-heading">Přednášky</h2>
+            <div class="div-acc"></div>
+            <p class="program-intro">Pořadí 1–10 · klikni na kartu a otevře se prezentace</p>
+
+            <div class="program-grid">
+                @foreach (var lesson in Lessons)
+                {
+                    <a class="program-card program-link" id="@lesson.ElementId" href="@lesson.Href">
+                        <span class="program-num @LessonTone(lesson.Number)">@lesson.Number</span>
+                        <span class="program-body">
+                            <span class="program-kicker">@lesson.Group</span>
+                            <span class="program-title">@lesson.Title</span>
+                            <span class="program-desc">@lesson.Summary</span>
+                            <span class="program-tags">
+                                <span class="program-tag">@lesson.Project</span>
+                            </span>
+                        </span>
+                    </a>
+                }
+            </div>
+        </section>
+
+        <section class="program-slide" id="technika" aria-labelledby="technika-heading">
+            <span class="badge b-quiz">Provoz</span>
+            <h2 id="technika-heading">Co běží kde</h2>
+            <div class="div-acc"></div>
+            <div class="card card-tip" id="dilna">
+                <h4>V prohlížeči</h4>
+                <p>HTML, CSS, JS a React na <a href="lab.html">lab.html</a>. Soubory <code>course-lab:</code>… v localStorage.</p>
+            </div>
+            <div class="card card-ok">
+                <h4>Po <code>dotnet run</code></h4>
+                <p>Node, Express, TypeScript, NestJS, C# a ASP.NET na <code>127.0.0.1:8780</code>. Dílna: <code>POST /lab/run</code>, <code>GET /lab/health</code>.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="home-end">
+        <p class="end-links">
+            <a id="footer-prednasky" href="#prednasky">Přednášky</a>
+            <a id="footer-dilna" href="lab.html">Dílna</a>
+            <a id="footer-html" href="index.html">Lekce 1</a>
+            <a id="footer-blazor" href="index10.html">Lekce 10</a>
+        </p>
+        <p class="credits">Fotografie Powers-Samas (Museums Victoria): <a id="credit-modul" href="https://collections.museumsvictoria.com.au/items/387344">Electronic Module</a>, <a id="credit-buben" href="https://collections.museumsvictoria.com.au/items/387343">Memory Drum</a> (<a id="credit-licence" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+        <p class="end-legal">© Kurz webového vývoje</p>
+    </footer>
+</div>
+
+<script src="scripts/home/main.js"></script>

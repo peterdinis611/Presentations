@@ -1,0 +1,1047 @@
+@page "/index4.html"
+<PageTitle>TypeScript — typy v JavaScriptu</PageTitle>
+<HeadContent>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+  <link id="reveal-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" />
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="assets/deck.css" />
+  <link rel="stylesheet" href="assets/responsive.css?v=5" />
+  <script src="scripts/index4/theme.js"></script>
+</HeadContent>
+
+<button type="button" class="theme-toggle" id="theme-toggle" title="Světlý režim" aria-label="Světlý režim">☀️</button>
+<button type="button" class="nav-start" id="nav-start">↑ Začátek</button>
+
+<div class="reveal">
+<div class="slides">
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <div class="title-emoji-row"><span>🔷</span><span>📘</span><span>✅</span></div>
+    <h1 style="line-height:1.15;margin-bottom:14px;"><span class="hl-ts">TypeScript</span></h1>
+    <p style="color:var(--c-muted);font-size:1.05rem;margin-bottom:28px;">
+      Typy v JavaScriptu · méně tichých chyb · lepší nápověda v editoru
+    </p>
+    <div class="title-badges">
+      <span class="badge b-ts">TypeScript</span>
+      <span class="badge b-js">JavaScript</span>
+      <span class="badge b-tip">typy</span>
+    </div>
+    <p class="nav-hint" style="margin-top:28px;font-size:.78rem;color:var(--c-muted);line-height:1.9;">
+      <kbd>→</kbd> nebo <kbd>Mezerník</kbd> — další &nbsp;·&nbsp;
+      <kbd>←</kbd> — zpět &nbsp;·&nbsp; ☀️ vlevo — světlý/tmavý režim
+    </p>
+  </div>
+</section>
+
+<section class="program-slide">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Program</div>
+  <h2>Co se dnes naučíme?</h2>
+  <div class="div-acc"></div>
+  <p class="program-intro">Od „proč typy“ po generika, narrowing a tsconfig. Navazuje na JavaScript z první lekce.</p>
+  <div class="program-grid">
+    <article class="program-card">
+      <div class="program-num pn-ts">1</div>
+      <div class="program-body">
+        <h4 class="hl-ts">Základy</h4>
+        <p>Kompilace, primitivní typy, inference.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">2</div>
+      <div class="program-body">
+        <h4>Tvary dat</h4>
+        <p>Objekty, interface, union, optional.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-js">3</div>
+      <div class="program-body">
+        <h4 class="hl-js">Funkce a generika</h4>
+        <p>Parametry, návratový typ, <code>T</code>.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-db">4</div>
+      <div class="program-body">
+        <h4>Bezpečnost</h4>
+        <p>unknown, narrowing, null, tsconfig.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-ts">5</div>
+      <div class="program-body">
+        <h4 class="hl-ts">Třídy a enumy</h4>
+        <p>class, implements, union místo enum.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-js">6</div>
+      <div class="program-body">
+        <h4 class="hl-js">Typy v praxi</h4>
+        <p>Type guard, Promise, tsx, handler API.</p>
+      </div>
+    </article>
+    <article class="program-card pc-wide">
+      <div class="program-num pn-acc">7</div>
+      <div class="program-body">
+        <h4>Laboratoř — piš kód</h4>
+        <p>Monaco, složka <code>src/</code>, kompilace a spuštění TypeScriptu.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-js">Předpoklady</div>
+  <h2>Co už bys měl znát?</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>JavaScript</h4>
+      <p>Proměnné, funkce, objekty, pole, podmínky. TypeScript je JS + typy, ne nový jazyk od nuly.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Editor</h4>
+      <p>VS Code / Cursor ukáže chyby typů červeně už při psaní.</p>
+    </div>
+    <div class="card card-ts">
+      <h4>Node.js</h4>
+      <p>Pro <code>tsc</code> a spouštění. LTS z nodejs.org.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Volitelně</h4>
+      <p>React lekce (<code>index2.html</code>) ukázala TS jen v komponentách. Tady jdeme do hloubky.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🔷</span>
+    <span class="badge b-ts">Kapitola 1</span>
+    <h1 class="hl-ts" style="margin-top:10px;">Základy</h1>
+    <p style="color:var(--c-muted);">Co TypeScript je a jak se spouští</p>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <div class="chap-num">01</div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Úvod</div>
+  <h2>Co je TypeScript?</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Definice</div>
+    TypeScript = <strong>JavaScript + statické typy</strong>. Píšeš <code>.ts</code>, kompilátor zkontroluje typy
+    a vyrobí <code>.js</code>. V prohlížeči ani v Node <strong>typy za běhu neexistují</strong> — jsou jen při vývoji.
+  </div>
+  <div class="g2">
+    <div class="card card-ts">
+      <h4>Co získáš</h4>
+      <ul>
+        <li>Chybu vidíš dřív, než kód spustíš</li>
+        <li>Autocomplete u objektů a funkcí</li>
+        <li>Bezpečnější refaktoring</li>
+      </ul>
+    </div>
+    <div class="card card-js">
+      <h4>Co to není</h4>
+      <p>Není to náhrada testů. Není to runtime validace vstupu z API — tu musíš napsat sám (nebo knihovnou).</p>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">JS vs TS</div>
+  <h2>Stejná logika — navíc typy</h2>
+  <div class="div-ts"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-js">JavaScript</div>
+      <pre><code class="language-javascript">function secti(a, b) {
+  return a + b;
+}
+
+secti(2, 3);     // 5
+secti(2, "3");   // "23" — tichá chyba</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">TypeScript</div>
+      <pre><code class="language-typescript">function secti(a: number, b: number): number {
+  return a + b;
+}
+
+secti(2, 3);     // OK
+secti(2, "3");   // ❌ chyba v editoru</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Setup</div>
+  <h2>Instalace a první soubor</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-bash">npm install -D typescript
+npx tsc --init
+# vznikne tsconfig.json
+
+# src/ahoj.ts
+npx tsc
+node src/ahoj.js</code></pre>
+  <div class="demo-row" style="margin-top:8px;">
+    <pre><code class="language-typescript">// ahoj.ts
+const jmeno: string = "Anna";
+console.log("Ahoj, " + jmeno);</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">tsc --noEmit</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Simulace kontroly</p>
+        <button type="button" class="demo-btn-sm active" onclick="tsCompileRun(true)">Správný kód</button>
+        <button type="button" class="demo-btn-sm" onclick="tsCompileRun(false)">Špatný typ</button>
+        <div class="ts-terminal" id="ts-compile-out">Čekám…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Typy</div>
+  <h2>string, number, boolean</h2>
+  <div class="div-ts"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">let jmeno: string = "Anna";
+let vek: number = 20;
+let aktivni: boolean = true;
+
+// často typ neuvádíš — TS ho odvodí:
+const rok = 2026; // number</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">kontrola typu</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Zadej hodnotu pro zvolený typ</p>
+        <div class="demo-btn-row" id="ts-type-btns">
+          <button type="button" class="demo-btn-sm active" onclick="tsTypePick('string')">string</button>
+          <button type="button" class="demo-btn-sm" onclick="tsTypePick('number')">number</button>
+          <button type="button" class="demo-btn-sm" onclick="tsTypePick('boolean')">boolean</button>
+        </div>
+        <input class="demo-input-inline" id="ts-type-input" placeholder="hodnota…" oninput="tsTypeCheck()" />
+        <p class="demo-toast" id="ts-type-msg">Zadej text</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Inference</div>
+  <h2>Inference — TS typ uhádne</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Když napíšeš <code>const x = 10</code>, TypeScript ví, že <code>x</code> je <span class="ts-type-pill">number</span>.
+    Typ piš tam, kde inference nestačí: parametry funkcí, prázdné pole, veřejné API.
+  </div>
+  <pre><code class="language-typescript">const mesto = "Praha";     // string
+let pocet = 3;             // number
+pocet = "tři";             // ❌
+
+const ukoly: string[] = []; // tady typ potřebuješ
+ukoly.push("Nakoupit");</code></pre>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Kolekce</div>
+  <h2>Pole a tuple</h2>
+  <div class="div-ts"></div>
+  <div class="g2">
+    <div class="card card-ts">
+      <h4>Pole</h4>
+      <pre><code class="language-typescript">const ids: number[] = [1, 2, 3];
+const tagy: Array&lt;string&gt; = ["ts"];
+ids.push("x"); // ❌</code></pre>
+    </div>
+    <div class="card card-ts">
+      <h4>Tuple — pevná délka a typy</h4>
+      <pre><code class="language-typescript">const bod: [number, number] = [10, 20];
+const radek: [string, number] =
+  ["Anna", 20];</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">📦</span>
+    <span class="badge b-ts">Kapitola 2</span>
+    <h1 class="hl-ts" style="margin-top:10px;">Tvary dat</h1>
+    <p style="color:var(--c-muted);">Objekty, union, optional</p>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <div class="chap-num">02</div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Objekty</div>
+  <h2>Typ objektu</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">const user: { id: number; jmeno: string } = {
+  id: 1,
+  jmeno: "Anna",
+};
+
+user.email;     // ❌ pole neexistuje
+user.id = "1";  // ❌ má být number</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 U delších objektů nepiš typ inline — použij <code>interface</code> nebo <code>type</code>.</p>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">interface</div>
+  <h2>interface a type</h2>
+  <div class="div-ts"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-ts">interface</div>
+      <pre><code class="language-typescript">interface Todo {
+  id: number;
+  text: string;
+  hotovo: boolean;
+}
+
+interface TodoView extends Todo {
+  popisek: string;
+}</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">type</div>
+      <pre><code class="language-typescript">type Todo = {
+  id: number;
+  text: string;
+  hotovo: boolean;
+};
+
+type Stav = "idle" | "ok";
+// type umí union, interface ne</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 Pro objekty stačí obojí. Union a složené typy piš přes <code>type</code>.</p>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Optional</div>
+  <h2>optional a readonly</h2>
+  <div class="div-ts"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">interface Uzivatel {
+  id: number;
+  jmeno: string;
+  email?: string;     // nemusí být
+  readonly vytvoreno: number;
+}
+
+const u: Uzivatel = {
+  id: 1,
+  jmeno: "Anna",
+  vytvoreno: Date.now(),
+};
+
+u.vytvoreno = 0; // ❌ readonly</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">validace objektu</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Vyplň pole — email je volitelný</p>
+        <input class="demo-input-inline" id="obj-jmeno" placeholder="jmeno (povinné)" style="margin-bottom:6px;" />
+        <input class="demo-input-inline" id="obj-email" placeholder="email (volitelné)" />
+        <div class="demo-btn-row" style="margin-top:8px;">
+          <button type="button" class="demo-btn-sm active" onclick="objCheck()">Zkontrolovat</button>
+        </div>
+        <p class="demo-toast" id="obj-msg">Čekám na data</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Union</div>
+  <h2>Union — jedna z možností</h2>
+  <div class="div-ts"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">type Stav = "idle" | "loading" | "error";
+type Id = string | number;
+
+function popis(stav: Stav): string {
+  if (stav === "loading") return "Načítám…";
+  if (stav === "error") return "Chyba";
+  return "Připraveno";
+}
+
+popis("hotovo"); // ❌ není ve Stav</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">Stav UI</div></div>
+      <div class="style-live">
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm active" onclick="unionPick('idle')">idle</button>
+          <button type="button" class="demo-btn-sm" onclick="unionPick('loading')">loading</button>
+          <button type="button" class="demo-btn-sm" onclick="unionPick('error')">error</button>
+        </div>
+        <p class="demo-toast" id="union-msg">Připraveno</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Intersection</div>
+  <h2>Intersection — spojení typů</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">type SId = { id: number };
+type SCas = { vytvoreno: number };
+
+type Zaznam = SId &amp; SCas;
+// musí mít id i vytvoreno
+
+const z: Zaznam = { id: 1, vytvoreno: Date.now() };</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 <code>&amp;</code> = musí platit obojí. <code>|</code> = stačí jedna možnost.</p>
+  </div>
+</section>
+
+<section class="ts-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">ƒ</span>
+    <span class="badge b-ts">Kapitola 3</span>
+    <h1 class="hl-ts" style="margin-top:10px;">Funkce a generika</h1>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <div class="chap-num">03</div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Funkce</div>
+  <h2>Typy u funkcí</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">function pozdrav(jmeno: string, vek?: number): string {
+  if (vek === undefined) return "Ahoj, " + jmeno;
+  return jmeno + " (" + vek + ")";
+}
+
+const kratce = (n: number): number => n * 2;
+
+type Handler = (text: string) => void;</code></pre>
+  <div class="g3">
+    <div class="card card-ts"><h4>Parametry</h4><p>Bez typu TS často hlásí <code>implicit any</code>.</p></div>
+    <div class="card card-ts"><h4>Návrat</h4><p><code>: string</code> za závorkou. <code>void</code> = nic nevrací.</p></div>
+    <div class="card card-ts"><h4><code>?</code></h4><p>Volitelný parametr — uvnitř může být <code>undefined</code>.</p></div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Generics</div>
+  <h2>Generika — typ jako parametr</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    <code>T</code> je „nějaký typ, který doplníš při volání“. Stejná funkce funguje pro čísla i řetězce, ale TS si pamatuje, co jsi poslal.
+  </div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">function prvni&lt;T&gt;(pole: T[]): T | undefined {
+  return pole[0];
+}
+
+prvni([1, 2, 3]);       // number | undefined
+prvni(["a", "b"]);      // string | undefined
+
+function identita&lt;T&gt;(x: T): T {
+  return x;
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">prvni&lt;T&gt;</div></div>
+      <div class="style-live">
+        <div class="demo-btn-row">
+          <button type="button" class="demo-btn-sm" onclick="genericPick('num')">čísla</button>
+          <button type="button" class="demo-btn-sm" onclick="genericPick('str')">stringy</button>
+        </div>
+        <pre class="demo-json" id="generic-out">Vyber pole</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">API</div>
+  <h2>Typy pro REST odpověď</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">interface Todo {
+  id: number;
+  text: string;
+  hotovo: boolean;
+}
+
+async function nactiTodo(): Promise&lt;Todo[]&gt; {
+  const res = await fetch("http://localhost:3000/todos");
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json() as Promise&lt;Todo[]&gt;;
+}</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 <code>as</code> jen říká TS „věř mi“. Skutečný JSON z API pořád ověř — typy po kompilaci zmizí.</p>
+  </div>
+</section>
+
+<section class="ts-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🛡️</span>
+    <span class="badge b-ts">Kapitola 4</span>
+    <h1 class="hl-ts" style="margin-top:10px;">Bezpečnost</h1>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <div class="chap-num">04</div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">any</div>
+  <h2>any, unknown, never</h2>
+  <div class="div-ts"></div>
+  <div class="g3">
+    <div class="card card-error">
+      <h4><code>any</code></h4>
+      <p>Vypne kontrolu. Používej jen při migraci starého JS.</p>
+    </div>
+    <div class="card card-ts">
+      <h4><code>unknown</code></h4>
+      <p>„Nevím typ“. Než hodnotu použiješ, musíš ji zúžit (<code>typeof</code>).</p>
+    </div>
+    <div class="card card-ok">
+      <h4><code>never</code></h4>
+      <p>Hodnota, která nenastane. Hodí se u vyčerpání unionu.</p>
+    </div>
+  </div>
+  <pre><code class="language-typescript">function zpracuj(v: unknown) {
+  if (typeof v === "string") {
+    return v.toUpperCase(); // tady je string
+  }
+  return "";
+}</code></pre>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Narrowing</div>
+  <h2>Narrowing — zúžení typu</h2>
+  <div class="div-ts"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">function delka(x: string | string[]): number {
+  if (typeof x === "string") {
+    return x.length;      // string
+  }
+  return x.length;        // string[]
+}
+
+function tisk(id: string | null) {
+  if (id === null) return;
+  console.log(id.toUpperCase()); // string
+}</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">typeof</div></div>
+      <div class="style-live">
+        <input class="demo-input-inline" id="nar-in" value="ahoj" oninput="narrowRun()" />
+        <p class="demo-toast" id="nar-msg">typeof → string</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">null</div>
+  <h2>null a undefined</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">// strictNullChecks (výchozí v moderním tsconfig)
+let jmeno: string = null;     // ❌
+let email: string | null = null; // OK
+
+function najdi(id: number): Todo | undefined {
+  return seznam.find(t => t.id === id);
+}
+
+const t = najdi(1);
+t.text;          // ❌ možná undefined
+t?.text;         // OK — optional chaining
+t?.text ?? "—";  // výchozí hodnota</code></pre>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Moduly</div>
+  <h2>Moduly v TypeScriptu</h2>
+  <div class="div-ts"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-ts">types.ts</div>
+      <pre><code class="language-typescript">export interface Todo {
+  id: number;
+  text: string;
+  hotovo: boolean;
+}
+
+export type NovyTodo = Pick&lt;Todo, "text"&gt;;</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">api.ts</div>
+      <pre><code class="language-typescript">import type { Todo, NovyTodo } from "./types";
+
+export async function vytvor(
+  data: NovyTodo
+): Promise&lt;Todo&gt; {
+  const res = await fetch("/todos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json() as Promise&lt;Todo&gt;;
+}</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 <code>import type</code> se po kompilaci smaže — v JS zůstanou jen hodnoty. Typy souborů popisují tvar, ne běh programu.</p>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Utility</div>
+  <h2>Partial, Pick, Omit — typy z typů</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">interface Todo {
+  id: number;
+  text: string;
+  hotovo: boolean;
+}
+
+type Uprava = Partial&lt;Todo&gt;;           // všechna pole volitelná — PATCH
+type Novy = Pick&lt;Todo, "text"&gt;;        // jen text — POST
+type BezId = Omit&lt;Todo, "id"&gt;;         // vše kromě id
+type Mapa = Record&lt;number, Todo&gt;;      // objekt id → úkol</code></pre>
+  <div class="g3">
+    <div class="card card-ts"><h4><code>Partial</code></h4><p>Hodí se na PATCH — klient pošle jen změněná pole.</p></div>
+    <div class="card card-ts"><h4><code>Pick</code> / <code>Omit</code></h4><p>Vybereš nebo vynecháš klíče. Nemusíš psát nový interface.</p></div>
+    <div class="card card-tip"><h4><code>Record</code></h4><p>Slovník: klíče jednoho typu, hodnoty druhého.</p></div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">tsconfig</div>
+  <h2>Důležité volby v tsconfig</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-json">{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "strict": true,
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}</code></pre>
+  <div class="g3">
+    <div class="card card-ts"><h4><code>strict</code></h4><p>Zapne přísnou kontrolu včetně null.</p></div>
+    <div class="card card-ts"><h4><code>noEmit</code></h4><p>Jen kontrola, bez zápisu .js (dělá Vite).</p></div>
+    <div class="card card-tip"><h4><code>outDir</code></h4><p>Kam tsc uloží přeložené soubory.</p></div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Chyby</div>
+  <h2>Časté chyby začátečníků</h2>
+  <div class="div-ts"></div>
+  <div class="g2">
+    <div class="card card-error">
+      <h4>Zapomenutý typ parametru</h4>
+      <p><code>function f(x)</code> → při <code>strict</code> implicit any.</p>
+    </div>
+    <div class="card card-error">
+      <h4><code>as</code> místo kontroly</h4>
+      <p><code>data as Todo</code> neschová špatný JSON z API.</p>
+    </div>
+    <div class="card card-error">
+      <h4>Příliš brzy <code>any</code></h4>
+      <p>Jedno <code>any</code> se šíří dál a TS přestane pomáhat.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Začni jednoduše</h4>
+      <p>Nejdřív parametry a návraty. Pak objekty. Generika až když se opakuješ.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🧱</span>
+    <span class="badge b-ts">Kapitola 5</span>
+    <h1 class="hl-ts" style="margin-top:10px;">Třídy a enumy</h1>
+    <p style="color:var(--c-muted);">Objekty s chováním</p>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <div class="chap-num">05</div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">class</div>
+  <h2>Třída — data + metody</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    Třída popisuje, jak objekt vznikne a co umí. V TypeScriptu má pole i metody typy.
+    NestJS staví API právě na třídách: controller, service, DTO.
+  </div>
+  <pre><code class="language-typescript">class TodoItem {
+  constructor(
+    public id: number,
+    public text: string,
+    public hotovo = false,
+  ) {}
+
+  oznacHotovo() {
+    this.hotovo = true;
+  }
+}
+
+const t = new TodoItem(1, "Naučit class");
+t.oznacHotovo();</code></pre>
+  <div class="g3">
+    <div class="card card-ts"><h4><code>constructor</code></h4><p>Spustí se při <code>new</code>. Sem patří povinná data.</p></div>
+    <div class="card card-ts"><h4><code>public</code></h4><p>Pole jde číst i měnit zvenku. Zkratka: parametr se stane polem.</p></div>
+    <div class="card card-tip"><h4><code>private</code></h4><p>Jen uvnitř třídy. Hodí se na vnitřní stav.</p></div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">implements</div>
+  <h2>implements — třída musí splnit interface</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">interface Uloziste {
+  najdi(id: number): Todo | undefined;
+  uloz(todo: Todo): void;
+}
+
+class Pamet implements Uloziste {
+  private data: Todo[] = [];
+
+  najdi(id: number) {
+    return this.data.find(t => t.id === id);
+  }
+  uloz(todo: Todo) {
+    this.data.push(todo);
+  }
+}</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 Interface říká „co musí umět“. Třída říká „jak to udělá“. Stejné API může mít paměť i databázi.</p>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">enum</div>
+  <h2>enum, nebo union řetězců?</h2>
+  <div class="div-ts"></div>
+  <div class="demo-compare">
+    <div class="compare-col">
+      <div class="compare-head ch-ts">enum</div>
+      <pre><code class="language-typescript">enum Stav {
+  Idle = "idle",
+  Loading = "loading",
+  Error = "error",
+}
+
+function popis(s: Stav) { … }
+popis(Stav.Loading);</code></pre>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head ch-ts">union — často stačí</div>
+      <pre><code class="language-typescript">type Stav = "idle" | "loading" | "error";
+
+function popis(s: Stav) { … }
+popis("loading");</code></pre>
+    </div>
+  </div>
+  <div class="card card-tip fragment" style="margin-top:8px;">
+    <p>💡 Pro stavy v UI a API je union čitelnější. Enum použij, když potřebuješ pojmenované konstanty a zpětnou mapu.</p>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Ukázka</div>
+  <h2>Instance třídy v akci</h2>
+  <div class="div-ts"></div>
+  <div class="demo-row">
+    <pre><code class="language-typescript">const ukol = new TodoItem(1, "Koupit mléko");
+ukol.oznacHotovo();
+// { id: 1, text: "Koupit mléko", hotovo: true }</code></pre>
+    <div class="preview-box">
+      <div class="preview-bar"><div class="pb-url">new TodoItem</div></div>
+      <div class="style-live">
+        <p class="demo-interactive-hint">✋ Vytvoř a označ</p>
+        <input class="demo-input-inline" id="cls-text" value="Koupit mléko" />
+        <div class="demo-btn-row" style="margin-top:8px;">
+          <button type="button" class="demo-btn-sm active" onclick="classNew()">new</button>
+          <button type="button" class="demo-btn-sm" onclick="classDone()">oznacHotovo()</button>
+        </div>
+        <pre class="demo-json" id="cls-out">zatím žádná instance</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg slide-center chapter-slide">
+  <div>
+    <span style="font-size:3.5rem;display:block;margin-bottom:14px;">🧪</span>
+    <span class="badge b-ts">Kapitola 6</span>
+    <h1 class="hl-ts" style="margin-top:10px;">Typy v praxi</h1>
+    <p style="color:var(--c-muted);">Guard, Promise, spuštění, API</p>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <div class="chap-num">06</div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Guard</div>
+  <h2>Type guard — vlastní kontrola tvaru</h2>
+  <div class="div-ts"></div>
+  <div class="explain-box">
+    <div class="explain-label">Přesně</div>
+    JSON z API je <code>unknown</code>. Type guard je funkce, která vrátí <code>true</code>,
+    jen když data opravdu vypadají jako <code>Todo</code>. Po ní TS typ zúží.
+  </div>
+  <pre><code class="language-typescript">function jeTodo(v: unknown): v is Todo {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record&lt;string, unknown&gt;;
+  return typeof o.id === "number"
+    && typeof o.text === "string"
+    && typeof o.hotovo === "boolean";
+}
+
+const data: unknown = await res.json();
+if (!jeTodo(data)) throw new Error("Špatný tvar");
+data.text; // tady už Todo</code></pre>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Ukázka</div>
+  <h2>Ověř JSON, než ho použiješ</h2>
+  <div class="div-ts"></div>
+  <div class="preview-box">
+    <div class="preview-bar"><div class="pb-url">jeTodo(data)</div></div>
+    <div class="style-live">
+      <p class="demo-interactive-hint">✋ Pošli ukázkový JSON</p>
+      <div class="demo-btn-row">
+        <button type="button" class="demo-btn-sm" onclick="guardPick('ok')">správný Todo</button>
+        <button type="button" class="demo-btn-sm" onclick="guardPick('bad')">chybí hotovo</button>
+        <button type="button" class="demo-btn-sm" onclick="guardPick('str')">jen string</button>
+      </div>
+      <pre class="demo-json" id="guard-in">—</pre>
+      <p class="demo-toast" id="guard-msg">čekám</p>
+    </div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">async</div>
+  <h2>Promise a async mají typy</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">function pauza(ms: number): Promise&lt;void&gt; {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function nactiTodo(id: number): Promise&lt;Todo&gt; {
+  const res = await fetch("/todos/" + id);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data: unknown = await res.json();
+  if (!jeTodo(data)) throw new Error("Špatný tvar");
+  return data;
+}</code></pre>
+  <div class="g3">
+    <div class="card card-ts"><h4><code>Promise&lt;T&gt;</code></h4><p>Až doběhne, vrátí hodnotu typu T.</p></div>
+    <div class="card card-ts"><h4><code>async</code></h4><p>Návrat je vždy Promise, i když napíšeš <code>Todo</code>.</p></div>
+    <div class="card card-tip"><h4><code>await</code></h4><p>Z <code>Promise&lt;Todo&gt;</code> udělá <code>Todo</code>.</p></div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">Spuštění</div>
+  <h2>tsx — spusť .ts bez ručního tsc</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-bash">npm install -D typescript tsx
+npx tsx src/server.ts
+# při vývoji:
+npx tsx watch src/server.ts</code></pre>
+  <div class="g3">
+    <div class="card card-ts"><h4><code>tsc</code></h4><p>Zkontroluje typy a vyrobí <code>.js</code> do <code>dist/</code>.</p></div>
+    <div class="card card-js"><h4><code>tsx</code></h4><p>Spustí TypeScript přímo. Hodí se na učení a vývoj.</p></div>
+    <div class="card card-tip"><h4>Produkce</h4><p>Nejdřív <code>tsc</code>, pak <code>node dist/server.js</code>.</p></div>
+  </div>
+</section>
+
+<section class="ts-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-ts">API</div>
+  <h2>Handler v TypeScriptu</h2>
+  <div class="div-ts"></div>
+  <pre><code class="language-typescript">import type { Request, Response } from "express";
+
+app.post("/todos", (req: Request, res: Response) => {
+  const text = String(req.body?.text || "").trim();
+  if (!text) {
+    return res.status(400).json({ chyba: "Chybí text" });
+  }
+  const todo: Todo = { id: Date.now(), text, hotovo: false };
+  res.status(201).json(todo);
+});</code></pre>
+  <div class="card card-tip fragment">
+    <p>💡 <code>req.body</code> je <code>any</code> i v typech Expressu. Pořád ověř vstup — typy z klienta nepřijdou.</p>
+  </div>
+</section>
+
+<section class="ts-bg slide-center chapter-slide">
+  <div style="text-align:center;padding:40px 0;">
+    <span class="badge b-ts" style="font-size:.8rem;">Kapitola 7</span>
+    <h1 class="hl-ts" style="margin-top:10px;">Laboratoř</h1>
+    <div class="div-ts" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Piš .ts soubory ve složkách. Server je zkompiluje a spustí.</p>
+  </div>
+</section>
+
+<section class="lab-slide ts-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-ts">Piš kód</div>
+  <h2>Úkol: typy v src/</h2>
+  <p class="lab-task">Doplň pole úkolů v <code>src/index.ts</code>. Typ <code>Todo</code> je v <code>src/typy.ts</code>. Spustit zkompiluje projekt.</p>
+  <div class="lab-embed" data-lab="ts-typy"></div>
+</section>
+
+<section class="lab-slide ts-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-js">Piš kód</div>
+  <h2>Úkol: type guard nad JSON</h2>
+  <p class="lab-task">Změň <code>vstup</code> na neplatná data a sleduj výpis. Pak vrať platný objekt.</p>
+  <div class="lab-embed" data-lab="ts-guard"></div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — TypeScript</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Co se stane s typy po kompilaci do JavaScriptu?</p>
+  <div class="qopts" id="q1">
+    <button class="qopt" onclick="quiz(this,'q1',false)">A) &nbsp;Zůstanou v .js a kontrolují se za běhu</button>
+    <button class="qopt" onclick="quiz(this,'q1',true)">B) &nbsp;Zmizí — v runtime žádné typy nejsou</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">C) &nbsp;Převedou se na komentáře</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">D) &nbsp;Prohlížeč je načte ze souboru .d.ts</button>
+  </div>
+  <p class="qfb" id="q1-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — unknown</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Proč je <code>unknown</code> bezpečnější než <code>any</code>?</p>
+  <div class="qopts" id="q2">
+    <button class="qopt" onclick="quiz(this,'q2',false)">A) &nbsp;Je rychlejší za běhu</button>
+    <button class="qopt" onclick="quiz(this,'q2',true)">B) &nbsp;Než hodnotu použiješ, musíš typ zúžit</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">C) &nbsp;unknown umí jen string</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">D) &nbsp;any v TS neexistuje</button>
+  </div>
+  <p class="qfb" id="q2-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — type guard</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Proč JSON z API nejdřív bereš jako <code>unknown</code>?</p>
+  <div class="qopts" id="q3">
+    <button class="qopt" onclick="quiz(this,'q3',false)">A) &nbsp;Protože fetch v TypeScriptu nefunguje</button>
+    <button class="qopt" onclick="quiz(this,'q3',true)">B) &nbsp;Protože typy po kompilaci zmizí a data musíš ověřit</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">C) &nbsp;Aby šel vypnout strict</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">D) &nbsp;unknown je rychlejší než string</button>
+  </div>
+  <p class="qfb" id="q3-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Shrnutí</div>
+  <div class="badge b-tip">Rekapitulace</div>
+  <h2>Co jsme prošli</h2>
+  <div class="div-acc"></div>
+  <ul class="checklist">
+    <li>TypeScript = JS + typy, po kompilaci čistý JS</li>
+    <li>Primitiva, pole, inference, objekty, <code>interface</code> / <code>type</code></li>
+    <li>Union, optional, funkce, generika, utility typy</li>
+    <li><code>unknown</code>, narrowing, null, <code>strict</code>, moduly</li>
+    <li>Třídy, <code>implements</code>, union místo enum</li>
+    <li>Type guard, <code>Promise&lt;T&gt;</code>, <code>tsx</code>, handler API</li>
+    <li>Typy API odpovědi — pořád ověřuj data zvenku</li>
+    <li>Laboratoř — Monaco, složka <code>src/</code>, skutečná kompilace</li>
+  </ul>
+</section>
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:16px;">🚀</span>
+    <h2 style="margin-bottom:12px;">Typy ti hlídají kód při psaní</h2>
+    <p style="color:var(--c-muted);font-size:.95rem;max-width:540px;margin:0 auto 24px;">
+      Další krok: přepiš <code>todo-api</code> do TypeScriptu a zapni <code>strict</code>.
+    </p>
+    <div class="title-badges">
+      <span class="badge b-ts">TypeScript</span>
+      <span class="badge b-js">JavaScript</span>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="assets/deck.js"></script>
+<script src="assets/lab-boot.js"></script>
+<script src="assets/responsive.js"></script>
+<script src="scripts/index4/main.js"></script>

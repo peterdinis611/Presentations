@@ -1,10 +1,10 @@
 {
   "name": "presentation-kurz",
   "private": true,
-  "description": "Kurz webového vývoje — prezentace, laboratoř a ukázkové projekty",
+  "description": "Kurz webového vývoje — Blazor host, laboratoř a ukázkové projekty",
   "scripts": {
-    "start": "node lab-server/server.js",
-    "lab": "node lab-server/server.js"
+    "start": "dotnet run --urls http://127.0.0.1:8780",
+    "lab": "dotnet run --urls http://127.0.0.1:8780"
   },
   "engines": {
     "node": ">=18"
