@@ -40,6 +40,40 @@
     return monacoReady;
   }
 
+  function applyMonacoForState(state) {
+    const monaco = window.monaco;
+    if (!monaco || !monaco.languages?.typescript) return;
+    const ts = monaco.languages.typescript;
+    const opts = {
+      allowNonTsExtensions: true,
+      moduleResolution: ts.ModuleResolutionKind.NodeJs,
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2021,
+      noEmit: true,
+      esModuleInterop: true,
+      allowJs: true,
+      skipLibCheck: true,
+      strict: false,
+      isolatedModules: true,
+    };
+    const hasTsx = Object.keys(state.files).some((f) => f.endsWith('.tsx'));
+    if (state.runtime === 'react' || hasTsx) {
+      opts.jsx = ts.JsxEmit.React;
+      opts.reactNamespace = 'React';
+    }
+    if (state.files['tsconfig.json']) {
+      try {
+        const cfg = JSON.parse(state.files['tsconfig.json']);
+        if (cfg.compilerOptions) Object.assign(opts, cfg.compilerOptions);
+      } catch (_) { /* ignore */ }
+    }
+    const noSemantics = state.runtime === 'nest' || state.runtime === 'aspnet' || state.runtime === 'dotnet';
+    ts.typescriptDefaults.setCompilerOptions(opts);
+    ts.javascriptDefaults.setCompilerOptions(opts);
+    ts.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: noSemantics, noSyntaxValidation: false });
+    ts.javascriptDefaults.setDiagnosticsOptions({ noSemanticValidation: noSemantics, noSyntaxValidation: false });
+  }
+
   function detectLang(file) {
     if (file.endsWith('.html')) return 'html';
     if (file.endsWith('.css')) return 'css';
@@ -514,6 +548,7 @@
   };
 
   Lab.prototype.initEditor = function (monaco) {
+    applyMonacoForState(this.state);
     const dark = (document.documentElement.getAttribute('data-theme') || 'dark') !== 'light';
     monaco.editor.setTheme(dark ? 'vs-dark' : 'vs');
     this.editor = monaco.editor.create(this.els.monaco, {
@@ -614,6 +649,7 @@
     Object.keys(this.models).forEach((k) => this.models[k].dispose());
     this.models = {};
     this.state = cloneProject(this.state.id);
+    applyMonacoForState(this.state);
     this.paintTree();
     this.paintTabs();
     this.openFile(this.state.active);

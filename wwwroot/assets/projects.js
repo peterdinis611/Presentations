@@ -2,6 +2,67 @@
 (function (global) {
   const P = {};
 
+  const LAB_HTML_404 = `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>404 — stránka nenalezena</title>
+  <link rel="stylesheet" href="css/errors.css" />
+</head>
+<body class="err err-404">
+  <main>
+    <p class="err-code">404</p>
+    <h1>Stránka nenalezena</h1>
+    <p class="err-lead">Adresa neexistuje nebo byla přesunuta.</p>
+    <p><a href="index.html">← Zpět na úvod</a></p>
+  </main>
+</body>
+</html>
+`;
+
+  const LAB_HTML_500 = `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>500 — chyba serveru</title>
+  <link rel="stylesheet" href="css/errors.css" />
+</head>
+<body class="err err-500">
+  <main>
+    <p class="err-code">500</p>
+    <h1>Něco se pokazilo</h1>
+    <p class="err-lead">Chyba na serveru — zkus to znovu později.</p>
+    <p><a href="index.html">← Zpět na úvod</a></p>
+  </main>
+</body>
+</html>
+`;
+
+  const LAB_CSS_ERRORS = `body.err {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: system-ui, sans-serif;
+  background: #eef1f8;
+  color: #0f172a;
+}
+.err main { text-align: center; padding: 24px; max-width: 28rem; }
+.err-code { font-size: 4rem; font-weight: 800; margin: 0; line-height: 1; }
+.err-404 .err-code { color: #1d4ed8; }
+.err-500 .err-code { color: #c2410c; }
+.err-lead { color: #64748b; }
+.err a { color: #2563eb; }
+`;
+
+  const WEB_ERROR_FILES = {
+    '404.html': LAB_HTML_404,
+    '500.html': LAB_HTML_500,
+    'css/errors.css': LAB_CSS_ERRORS,
+  };
+
   P['html-karta'] = {
     title: 'HTML karta',
     lesson: 'index.html',
@@ -9,7 +70,7 @@
     entry: 'index.html',
     preview: true,
     folders: ['css', 'js'],
-    files: {
+    files: Object.assign({}, WEB_ERROR_FILES, {
       'index.html': `<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -21,6 +82,7 @@
   <main class="karta">
     <h1>Ahoj, světe</h1>
     <p>Doplň sem krátký text o sobě.</p>
+    <p class="err-links"><a href="404.html">Ukázka 404</a> · <a href="500.html">Ukázka 500</a></p>
   </main>
   <script src="js/app.js"></script>
 </body>
@@ -42,10 +104,12 @@
   max-width: 360px;
 }
 h1 { margin: 0 0 8px; }
+.err-links { margin: 12px 0 0; font-size: 0.85rem; }
+.err-links a { color: #2563eb; }
 `,
       'js/app.js': `console.log('Karta je načtená');
 `,
-    },
+    }),
   };
 
   P['css-tlacitko'] = {
@@ -55,7 +119,7 @@ h1 { margin: 0 0 8px; }
     entry: 'index.html',
     preview: true,
     folders: ['css'],
-    files: {
+    files: Object.assign({}, WEB_ERROR_FILES, {
       'index.html': `<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -65,6 +129,7 @@ h1 { margin: 0 0 8px; }
 </head>
 <body>
   <button class="btn">Klikni</button>
+  <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
 </body>
 </html>
 `,
@@ -72,17 +137,28 @@ h1 { margin: 0 0 8px; }
   min-height: 100vh;
   display: grid;
   place-items: center;
+  gap: 12px;
   background: #0f172a;
   margin: 0;
 }
+.err-links { margin: 0; font-size: 0.85rem; }
+.err-links a { color: #93c5fd; }
 .btn {
-  /* Úkol: barva, padding, radius, hover */
   font-size: 18px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 .btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 `,
-    },
+    }),
   };
 
   P['js-pocitadlo'] = {
@@ -92,7 +168,7 @@ h1 { margin: 0 0 8px; }
     entry: 'index.html',
     preview: true,
     folders: ['css', 'js'],
-    files: {
+    files: Object.assign({}, WEB_ERROR_FILES, {
       'index.html': `<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -103,25 +179,29 @@ h1 { margin: 0 0 8px; }
 <body>
   <section class="box">
     <p>Kliknutí: <strong id="stav">0</strong></p>
-    <button id="plus">+1</button>
+    <button id="plus" type="button">+1</button>
+    <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
   </section>
   <script src="js/app.js"></script>
 </body>
 </html>
 `,
       'css/style.css': `body { font-family: sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #eef2ff; }
-.box { background: white; padding: 24px 28px; border-radius: 14px; }
-button { font-size: 18px; padding: 8px 16px; }
+.box { background: white; padding: 24px 28px; border-radius: 14px; text-align: center; }
+button { font-size: 18px; padding: 8px 16px; cursor: pointer; }
+.err-links { margin: 12px 0 0; font-size: 0.85rem; }
+.err-links a { color: #2563eb; }
 `,
       'js/app.js': `const stav = document.getElementById('stav');
 const plus = document.getElementById('plus');
 let n = 0;
 
 plus.addEventListener('click', () => {
-  // Úkol: zvyš n a zapiš ho do #stav
+  n += 1;
+  stav.textContent = String(n);
 });
 `,
-    },
+    }),
   };
 
   P['vizitka'] = {
@@ -131,7 +211,7 @@ plus.addEventListener('click', () => {
     entry: 'index.html',
     preview: true,
     folders: ['css', 'js', 'img'],
-    files: {
+    files: Object.assign({}, WEB_ERROR_FILES, {
       'index.html': `<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -145,8 +225,9 @@ plus.addEventListener('click', () => {
     <h1>Jan Novák</h1>
     <p class="role">Začínající vývojář</p>
     <p>HTML, CSS a JavaScript v jednom malém projektu.</p>
-    <button id="kontakt">Kontakt</button>
+    <button id="kontakt" type="button">Kontakt</button>
     <p id="email" hidden>jan@example.cz</p>
+    <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
   </article>
   <script src="js/script.js"></script>
 </body>
@@ -176,6 +257,8 @@ button {
   border-radius: 8px;
   cursor: pointer;
 }
+.err-links { margin-top: 16px; font-size: 0.85rem; }
+.err-links a { color: #93c5fd; }
 @media (max-width: 480px) {
   .vizitka { padding: 20px; }
 }
@@ -185,8 +268,23 @@ button {
 });
 `,
       'img/README.txt': 'Sem můžeš později přidat fotku. Teď stačí textová vizitka.\n',
-    },
+    }),
   };
+
+  const REACT_TSCONFIG = `{
+  "compilerOptions": {
+    "target": "ES2020",
+    "jsx": "react",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "include": ["src"]
+}
+`;
 
   P['react-komponenta'] = {
     title: 'React komponenta',
@@ -196,6 +294,10 @@ button {
     preview: true,
     folders: ['src', 'src/components'],
     files: {
+      'tsconfig.json': REACT_TSCONFIG,
+      '404.html': LAB_HTML_404,
+      '500.html': LAB_HTML_500,
+      'css/errors.css': LAB_CSS_ERRORS,
       'index.html': `<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -232,8 +334,7 @@ export default function App() {
       'src/components/Pozdrav.tsx': `type Props = { jmeno: string };
 
 export function Pozdrav({ jmeno }: Props) {
-  // Úkol: vrať odstavec Ahoj, {jmeno}!
-  return <p>…</p>;
+  return <p>Ahoj, {jmeno}!</p>;
 }
 `,
     },
@@ -247,6 +348,10 @@ export function Pozdrav({ jmeno }: Props) {
     preview: true,
     folders: ['src'],
     files: {
+      'tsconfig.json': REACT_TSCONFIG,
+      '404.html': LAB_HTML_404,
+      '500.html': LAB_HTML_500,
+      'css/errors.css': LAB_CSS_ERRORS,
       'index.html': `<!DOCTYPE html>
 <html lang="cs">
 <head><meta charset="UTF-8" /><title>Stav</title></head>
@@ -288,6 +393,10 @@ export default function App() {
     preview: true,
     folders: ['src', 'src/components', 'src/features'],
     files: {
+      'tsconfig.json': REACT_TSCONFIG,
+      '404.html': LAB_HTML_404,
+      '500.html': LAB_HTML_500,
+      'css/errors.css': LAB_CSS_ERRORS,
       'index.html': `<!DOCTYPE html>
 <html lang="cs">
 <head>
@@ -415,9 +524,25 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.get('/', (req, res) => {
-  res.json({ zprava: 'Lab API běží', routy: ['GET /todos', 'POST /todos'] });
+  res.json({
+    zprava: 'Lab API běží',
+    routy: ['GET /todos', 'GET /todos/:id', 'POST /todos', 'GET /demo/500'],
+  });
 });
 app.use('/todos', todosRouter);
+
+app.get('/demo/500', (req, res, next) => {
+  next(new Error('Ukázka interní chyby'));
+});
+
+app.use((req, res) => {
+  res.status(404).json({ chyba: 'Nenalezeno' });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ chyba: 'Interní chyba' });
+});
 
 app.listen(PORT, () => {
   console.log('Běží na portu ' + PORT);
@@ -432,6 +557,16 @@ let todos = [
 
 router.get('/', (req, res) => {
   res.json(todos);
+});
+
+router.get('/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ chyba: 'id musí být číslo' });
+  }
+  const todo = todos.find((t) => t.id === id);
+  if (!todo) return res.status(404).json({ chyba: 'Nenalezeno' });
+  res.json(todo);
 });
 
 router.post('/', (req, res) => {
@@ -485,9 +620,26 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
+app.get('/', (req, res) => {
+  res.json({
+    zprava: 'SQLite API běží',
+    routy: ['GET /todos', 'GET /todos/:id', 'POST /todos', 'GET /demo/500'],
+  });
+});
+
 app.get('/todos', (req, res) => {
   const rows = db.prepare('SELECT id, text, hotovo FROM todos ORDER BY id').all();
   res.json(rows.map(toTodo));
+});
+
+app.get('/todos/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ chyba: 'id musí být číslo' });
+  }
+  const row = db.prepare('SELECT id, text, hotovo FROM todos WHERE id = ?').get(id);
+  if (!row) return res.status(404).json({ chyba: 'Nenalezeno' });
+  res.json(toTodo(row));
 });
 
 app.post('/todos', (req, res) => {
@@ -496,6 +648,19 @@ app.post('/todos', (req, res) => {
   const info = db.prepare('INSERT INTO todos (text) VALUES (?)').run(text);
   const row = db.prepare('SELECT id, text, hotovo FROM todos WHERE id = ?').get(info.lastInsertRowid);
   res.status(201).json(toTodo(row));
+});
+
+app.get('/demo/500', (req, res, next) => {
+  next(new Error('Ukázka interní chyby'));
+});
+
+app.use((req, res) => {
+  res.status(404).json({ chyba: 'Nenalezeno' });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ chyba: 'Interní chyba' });
 });
 
 app.listen(PORT, () => console.log('SQLite API na portu ' + PORT));
@@ -550,6 +715,18 @@ console.log(popis(ukol));
     preview: false,
     folders: ['src'],
     files: {
+      'tsconfig.json': `{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "commonjs",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}
+`,
       'src/index.ts': `type Todo = { id: number; text: string; hotovo: boolean };
 
 function jeTodo(v: unknown): v is Todo {
@@ -708,11 +885,13 @@ console.log(JSON.stringify(hotovo, null, 2));
       'src/main.ts': `import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { AllExceptionsFilter } from './all-exceptions.filter';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors();
+  app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   const port = Number(process.env.PORT || 3001);
   await app.listen(port);
@@ -721,8 +900,57 @@ async function bootstrap() {
 
 bootstrap();
 `,
+      'src/all-exceptions.filter.ts': `import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
+
+@Catch()
+export class AllExceptionsFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost) {
+    const ctx = host.switchToHttp();
+    const res = ctx.getResponse();
+
+    if (exception instanceof HttpException) {
+      const status = exception.getStatus();
+      if (status === HttpStatus.NOT_FOUND) {
+        res.status(404).json({ chyba: 'Nenalezeno' });
+        return;
+      }
+      const body = exception.getResponse();
+      res.status(status).json(typeof body === 'string' ? { chyba: body } : body);
+      return;
+    }
+
+    console.error(exception);
+    res.status(500).json({ chyba: 'Interní chyba' });
+  }
+}
+`,
+      'src/app.controller.ts': `import { Controller, Get } from '@nestjs/common';
+
+@Controller()
+export class AppController {
+  @Get()
+  root() {
+    return {
+      zprava: 'Nest API běží',
+      routy: ['GET /todos', 'GET /todos/:id', 'POST /todos', 'GET /demo/500'],
+    };
+  }
+
+  @Get('demo/500')
+  demo500() {
+    throw new Error('Ukázka interní chyby');
+  }
+}
+`,
       'src/app.module.ts': `import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AppController } from './app.controller';
 import { Todo } from './todos/todo.entity';
 import { TodosModule } from './todos/todos.module';
 
@@ -736,6 +964,7 @@ import { TodosModule } from './todos/todos.module';
     }),
     TodosModule,
   ],
+  controllers: [AppController],
 })
 export class AppModule {}
 `,
@@ -926,13 +1155,20 @@ Kontrola běží přes check.js — nic v Dockeru instalovat nemusíš.
       'app/server.js': `const http = require('http');
 const port = Number(process.env.PORT || 3000);
 http.createServer((req, res) => {
-  if (req.url === '/health') {
+  const path = req.url?.split('?')[0] || '/';
+  if (path === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: true }));
     return;
   }
-  res.end('todo api');
-}).listen(port);
+  if (path === '/demo/500') {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ chyba: 'Interní chyba' }));
+    return;
+  }
+  res.writeHead(404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ chyba: 'Nenalezeno' }));
+}).listen(port, () => console.log('Demo API na portu ' + port));
 `,
       'check.js': `const fs = require('fs');
 
@@ -1684,7 +1920,8 @@ Vypiš řádek: Ahoj z C#
 Spustit zavolá dotnet run.
 `,
       'Hello.csproj': CS_CONSOLE,
-      'Program.cs': `// Úkol: vypiš Ahoj z C#
+      'Program.cs': `// Úkol: místo tohoto řádku vypiš přesně: Ahoj z C#
+Console.WriteLine("Doplň úkol v Program.cs");
 `,
     },
   };
@@ -1702,9 +1939,12 @@ record Todo s Id, Text, Done.
 Do List přidej aspoň jeden úkol a vypiš jeho Text.
 `,
       'TodoConsole.csproj': CS_CONSOLE,
-      'Models/Todo.cs': `// Úkol: record Todo(int Id, string Text, bool Done);
+      'Models/Todo.cs': `// Úkol: můžeš přidat vlastní vlastnosti
+record Todo(int Id, string Text, bool Done);
 `,
-      'Program.cs': `// Úkol: List<Todo>, Add a Console.WriteLine textu
+      'Program.cs': `var ukoly = new List<Todo> { new(1, "Doplň text prvního úkolu", false) };
+// Úkol: přidej další úkol a vypiš text všech
+Console.WriteLine(ukoly[0].Text);
 `,
     },
   };
@@ -1726,7 +1966,15 @@ Po startu laboratoř zavolá /health.
       'Program.cs': `var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
-// Úkol: MapGet /health, Results.Json s ok
+app.MapGet("/health", () => Results.Json(new { ok = true }));
+
+app.MapGet("/demo/500", (HttpContext ctx) =>
+{
+    ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
+    return Results.Json(new { chyba = "Interní chyba" });
+});
+
+app.MapFallback(_ => Results.Json(new { chyba = "Nenalezeno" }, statusCode: StatusCodes.Status404NotFound));
 
 app.Run();
 `,
@@ -1766,13 +2014,34 @@ sealed class TodoStore
     }
 }
 `,
-      'Program.cs': `var builder = WebApplication.CreateBuilder(args);
+      'Program.cs': `using System.Text.Json;
+
+var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<TodoStore>();
 var app = builder.Build();
 
 app.MapGet("/health", () => Results.Json(new { ok = true }));
 
-// Úkol: GET /todos a POST /todos
+app.MapGet("/todos", (TodoStore store) => Results.Json(store.All()));
+
+app.MapPost("/todos", async (HttpRequest request, TodoStore store) =>
+{
+    using var doc = await JsonDocument.ParseAsync(request.Body);
+    var text = doc.RootElement.TryGetProperty("text", out var t) ? t.GetString() : null;
+    text = text?.Trim();
+    if (string.IsNullOrEmpty(text))
+        return Results.Json(new { chyba = "Pole text je povinné" }, statusCode: StatusCodes.Status400BadRequest);
+    var todo = store.Add(text);
+    return Results.Json(todo, statusCode: StatusCodes.Status201Created);
+});
+
+app.MapGet("/demo/500", (HttpContext ctx) =>
+{
+    ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
+    return Results.Json(new { chyba = "Interní chyba" });
+});
+
+app.MapFallback(_ => Results.Json(new { chyba = "Nenalezeno" }, statusCode: StatusCodes.Status404NotFound));
 
 app.Run();
 `,
@@ -2200,12 +2469,24 @@ async function retryWhenDocumentBecomesVisible() {
 <PageTitle>Blazor</PageTitle>
 
 <h1>Sem doplň nadpis</h1>
+<p><a href="/not-found">Ukázka 404</a> · <a href="/chyba-serveru">Ukázka 500</a></p>
 `,
       "Components/Pages/NotFound.razor": `@page "/not-found"
 @layout MainLayout
 
-<h3>Not Found</h3>
-<p>Sorry, the content you are looking for does not exist.</p>`,
+<PageTitle>404</PageTitle>
+
+<h1>404</h1>
+<p>Stránka neexistuje.</p>
+<p><a href="/">← Zpět na úvod</a></p>`,
+      "Components/Pages/Status500.razor": `@page "/chyba-serveru"
+@layout MainLayout
+
+<PageTitle>500</PageTitle>
+
+<h1>500</h1>
+<p>Na serveru se něco pokazilo. Zkus to znovu později.</p>
+<p><a href="/">← Zpět na úvod</a></p>`,
       "Components/Routes.razor": `<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
@@ -2675,19 +2956,31 @@ async function retryWhenDocumentBecomesVisible() {
 <PageTitle>Počítadlo</PageTitle>
 
 <h1>Počítadlo</h1>
-<p>Doplň tlačítko, které zvýší číslo.</p>
-<p>Aktuálně: 0</p>
+<p>Aktuálně: @count</p>
+<button type="button" @onclick="Zvysit">+1</button>
+<p><a href="/not-found">Ukázka 404</a> · <a href="/chyba-serveru">Ukázka 500</a></p>
 
 @code {
     private int count = 0;
-    // Úkol: metoda, která count zvýší o 1
+    private void Zvysit() => count++;
 }
 `,
       "Components/Pages/NotFound.razor": `@page "/not-found"
 @layout MainLayout
 
-<h3>Not Found</h3>
-<p>Sorry, the content you are looking for does not exist.</p>`,
+<PageTitle>404</PageTitle>
+
+<h1>404</h1>
+<p>Stránka neexistuje.</p>
+<p><a href="/">← Zpět na úvod</a></p>`,
+      "Components/Pages/Status500.razor": `@page "/chyba-serveru"
+@layout MainLayout
+
+<PageTitle>500</PageTitle>
+
+<h1>500</h1>
+<p>Na serveru se něco pokazilo. Zkus to znovu později.</p>
+<p><a href="/">← Zpět na úvod</a></p>`,
       "Components/Routes.razor": `<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />

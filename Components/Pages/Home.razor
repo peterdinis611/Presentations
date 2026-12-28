@@ -3,96 +3,111 @@
 <PageTitle>Kurz webového vývoje</PageTitle>
 <HeadContent>
     <script src="scripts/home/theme.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&amp;family=JetBrains+Mono:wght@@400;500;700&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="assets/home.css" />
 </HeadContent>
 
-<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Přepnout režim" title="Tmavý režim">🌙</button>
+<div class="kurz-page">
+    <aside class="kurz-side" aria-label="Úvod kurzu">
+        <p class="kurz-eyebrow" id="nav-home">Kurz</p>
+        <h1 class="kurz-stack-title" id="hero-heading">
+            <span class="visually-hidden">Kurz v prohlížeči — </span>
+            <span class="t-html">HTML</span><span class="t-sep" aria-hidden="true">→</span>
+            <span class="t-css">CSS</span><span class="t-sep" aria-hidden="true">→</span>
+            <span class="t-js">JS</span><span class="t-sep" aria-hidden="true">→</span>
+            <span class="t-node">Node.js</span>
+            <span class="t-break" aria-hidden="true"></span>
+            <span class="t-ops">DevOps</span><span class="t-sep" aria-hidden="true">→</span>
+            <span class="t-aws">AWS</span><span class="t-sep" aria-hidden="true">→</span>
+            <span class="t-azure">Azure</span><span class="t-sep" aria-hidden="true">→</span>
+            <span class="t-blazor">Blazor</span>
+        </h1>
+        <p class="kurz-lead">Kurz v prohlížeči — deset přednášek, kvízy a dílna s Monacem. Stejný editor jako na <a href="lab.html">lab.html</a>.</p>
+        <p class="kurz-badges" aria-hidden="true">
+            <span class="pill pill-html">Slidy</span>
+            <span class="pill pill-css">Kvíz</span>
+            <span class="pill pill-js">Dílna</span>
+        </p>
 
-<nav class="deck-nav" aria-label="Kurz">
-    <a class="deck-pill deck-pill--here" id="nav-home" href="/">Kurz</a>
-    <a class="deck-pill" id="nav-otevrit-dilnu" href="lab.html">Laboratoř</a>
-</nav>
+        <a class="run-btn" id="hero-zacit" href="index.html">Začít s HTML</a>
+        <a class="proj-btn" id="nav-otevrit-dilnu" href="lab.html">Otevřít laboratoř</a>
 
-<div class="page">
-    <header class="home-title" aria-labelledby="hero-heading">
-        <div class="home-title-inner">
-            <p class="home-icons" aria-hidden="true">
-                <span>📑</span><span>🧪</span><span>⚡</span>
-            </p>
-            <h1 id="hero-heading">
-                <span class="hl-html">HTML</span>
-                <span class="hl-sep">→</span>
-                <span class="hl-css">CSS</span>
-                <span class="hl-sep">→</span>
-                <span class="hl-js">JS</span>
-                <span class="hl-sep">→</span>
-                <span class="hl-blazor">Blazor</span>
-            </h1>
-            <p class="home-sub">Kurz v prohlížeči — deset přednášek, kvízy a dílna s Monacem</p>
-            <div class="home-badges">
-                <span class="badge b-html">Slidy</span>
-                <span class="badge b-css">Kvíz</span>
-                <span class="badge b-js">Dílna</span>
-            </div>
-            <a class="home-start" id="hero-zacit" href="index.html">Začít s HTML</a>
-            <p class="nav-hint"><a href="#prednasky">↓ Přednášky</a> · <code>dotnet run</code> · <a href="lab.html" id="hero-dilna">lab.html</a></p>
-        </div>
-    </header>
+        <p class="hint"><code>dotnet run</code> → <code>127.0.0.1:8780</code></p>
+        <button type="button" class="theme-switch" id="theme-toggle" aria-pressed="false">Tmavý režim</button>
 
-    <main class="home-main">
-        <section class="program-slide" id="prednasky" aria-labelledby="lessons-heading">
-            <div class="slabel" id="nav-prednasky">Katalog</div>
-            <span class="badge b-tip">Program</span>
-            <h2 id="lessons-heading">Přednášky</h2>
-            <div class="div-acc"></div>
-            <p class="program-intro">Pořadí 1–10 · klikni na kartu a otevře se prezentace</p>
+        <nav class="kurz-side-nav" aria-label="Sekce">
+            <a id="nav-prednasky" href="#prednasky">Přednášky</a>
+            <a id="nav-dilna" href="#technika">Provoz</a>
+        </nav>
+    </aside>
 
-            <div class="program-grid">
-                @foreach (var lesson in Lessons)
+    <main class="kurz-main">
+        <section id="prednasky" aria-labelledby="lessons-heading">
+            <h2 class="kurz-main-title" id="lessons-heading">Přednášky</h2>
+            <p class="hint kurz-main-hint">Pořadí 1–10 · klikni na řádek</p>
+
+            @foreach (var group in GroupOrder)
+            {
+                var rows = Lessons.Where(l => l.Group == group).ToArray();
+                if (rows.Length == 0)
                 {
-                    <a class="program-card program-link" id="@lesson.ElementId" href="@lesson.Href">
-                        <span class="program-num @LessonTone(lesson.Number)">@lesson.Number</span>
-                        <span class="program-body">
-                            <span class="program-kicker">@lesson.Group</span>
-                            <span class="program-title">@lesson.Title</span>
-                            <span class="program-desc">@lesson.Summary</span>
-                            <span class="program-tags">
-                                <span class="program-tag">@lesson.Project</span>
-                            </span>
-                        </span>
-                    </a>
+                    continue;
                 }
-            </div>
+
+                <div class="lesson-group" id="@GroupSlug(group)">
+                    <h3>@group</h3>
+                    @foreach (var lesson in rows)
+                    {
+                        <a class="proj-btn" id="@lesson.ElementId" href="@lesson.Href">
+                            <span class="proj-line">
+                                <span class="proj-num">@lesson.Number.</span>
+                                <span class="proj-name">@lesson.Title</span>
+                            </span>
+                            <span class="proj-meta">@lesson.Summary · <code>@lesson.Project</code></span>
+                        </a>
+                    }
+                </div>
+            }
         </section>
 
-        <section class="program-slide" id="technika" aria-labelledby="technika-heading">
-            <span class="badge b-quiz">Provoz</span>
-            <h2 id="technika-heading">Co běží kde</h2>
-            <div class="div-acc"></div>
-            <div class="card card-tip" id="dilna">
-                <h4>V prohlížeči</h4>
-                <p>HTML, CSS, JS a React na <a href="lab.html">lab.html</a>. Soubory <code>course-lab:</code>… v localStorage.</p>
+        <section class="kurz-notes" id="technika" aria-labelledby="technika-heading">
+            <h2 class="kurz-main-title" id="technika-heading">Provoz kurzu</h2>
+            <div class="note-block" id="dilna">
+                <h3>V prohlížeči</h3>
+                <p>HTML, CSS, JS a React v laboratoři. Ukládání pod <code>course-lab:</code>…</p>
             </div>
-            <div class="card card-ok">
-                <h4>Po <code>dotnet run</code></h4>
-                <p>Node, Express, TypeScript, NestJS, C# a ASP.NET na <code>127.0.0.1:8780</code>. Dílna: <code>POST /lab/run</code>, <code>GET /lab/health</code>.</p>
+            <div class="note-block">
+                <h3>Na hostu</h3>
+                <p>SQL, Node, Express, TypeScript, NestJS, C# a ASP.NET po spuštění kurzu. API dílny: <code>POST /lab/run</code>, <code>GET /lab/health</code>.</p>
             </div>
+            <p class="hint kurz-credits">
+                Fotografie Powers-Samas (Museums Victoria):
+                <a id="credit-modul" href="https://collections.museumsvictoria.com.au/items/387344">Electronic Module</a>,
+                <a id="credit-buben" href="https://collections.museumsvictoria.com.au/items/387343">Memory Drum</a>
+                (<a id="credit-licence" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+            </p>
+            <p class="hint">
+                <a id="footer-html" href="index.html">Lekce 1</a> ·
+                <a id="footer-blazor" href="index10.html">Lekce 10</a> ·
+                <a id="footer-dilna" href="lab.html">Dílna</a> ·
+                <a id="footer-prednasky" href="#prednasky">Nahoru</a>
+            </p>
+            <p class="hint end-legal">© Kurz webového vývoje</p>
         </section>
     </main>
-
-    <footer class="home-end">
-        <p class="end-links">
-            <a id="footer-prednasky" href="#prednasky">Přednášky</a>
-            <a id="footer-dilna" href="lab.html">Dílna</a>
-            <a id="footer-html" href="index.html">Lekce 1</a>
-            <a id="footer-blazor" href="index10.html">Lekce 10</a>
-        </p>
-        <p class="credits">Fotografie Powers-Samas (Museums Victoria): <a id="credit-modul" href="https://collections.museumsvictoria.com.au/items/387344">Electronic Module</a>, <a id="credit-buben" href="https://collections.museumsvictoria.com.au/items/387343">Memory Drum</a> (<a id="credit-licence" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
-        <p class="end-legal">© Kurz webového vývoje</p>
-    </footer>
 </div>
 
 <script src="scripts/home/main.js"></script>
+
+@code {
+    private static string GroupSlug(string group) =>
+        group switch
+        {
+            "Prohlížeč" => "skupina-prohlizec",
+            "Server" => "skupina-server",
+            "Data" => "skupina-data",
+            "Provoz" => "skupina-provoz",
+            "Cloud" => "skupina-cloud",
+            ".NET" => "skupina-net",
+            _ => "skupina"
+        };
+}

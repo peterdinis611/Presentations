@@ -58,19 +58,4 @@ public partial class Home
     private static readonly string[] GroupOrder =
         ["Prohlížeč", "Server", "Data", "Provoz", "Cloud", ".NET"];
 
-    private static string LessonTone(int number) =>
-        number switch
-        {
-            1 => "pn-html",
-            2 => "pn-js",
-            3 => "pn-node",
-            4 => "pn-ts",
-            5 => "pn-db",
-            6 => "pn-nest",
-            7 => "pn-ops",
-            8 => "pn-aws",
-            9 => "pn-azure",
-            10 => "pn-cs",
-            _ => "pn-acc"
-        };
 }
