@@ -42,6 +42,7 @@ public sealed class LabRuntime : IDisposable
         var id = "run-" + Interlocked.Increment(ref _runSeq);
         var dir = Path.Combine(_work, id);
         Directory.CreateDirectory(_work);
+        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         WriteProject(dir, files);
         LinkModules(dir, runtime);
 
@@ -170,9 +171,15 @@ public sealed class LabRuntime : IDisposable
     {
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
         if (!payload.TryGetProperty("files", out var filesEl) || filesEl.ValueKind != JsonValueKind.Object) return files;
+        var total = 0;
         foreach (var prop in filesEl.EnumerateObject())
         {
-            files[prop.Name] = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() ?? "" : prop.Value.ToString();
+            if (files.Count >= 80) break;
+            var content = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() ?? "" : prop.Value.ToString();
+            if (content.Length > 200_000) content = content[..200_000];
+            total += content.Length;
+            if (total > 1_500_000) break;
+            files[prop.Name] = content;
         }
         return files;
     }
@@ -195,7 +202,7 @@ public sealed class LabRuntime : IDisposable
             if (safe is null) continue;
             var full = Path.Combine(dir, safe);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-            File.WriteAllText(full, content ?? "", Encoding.UTF8);
+            File.WriteAllText(full, content ?? "", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
     }
 
@@ -233,7 +240,7 @@ public sealed class LabRuntime : IDisposable
         if (File.Exists(dbPath)) File.Delete(dbPath);
 
         var names = files.Keys.Where(n => n.EndsWith(".sql", StringComparison.OrdinalIgnoreCase)).OrderBy(n => n, StringComparer.Ordinal).ToList();
-        var setup = names.Where(n => Regex.IsMatch(n, "schema|seed|init", RegexOptions.IgnoreCase)).ToList();
+        var setup = names.Where(n => Regex.IsMatch(n, "schema|seed|init", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(250))).ToList();
         var queryName = activeFile is not null && files.ContainsKey(activeFile) && activeFile.EndsWith(".sql", StringComparison.OrdinalIgnoreCase)
             ? activeFile
             : names.FirstOrDefault(n => !setup.Contains(n)) ?? names.LastOrDefault();
@@ -264,7 +271,7 @@ public sealed class LabRuntime : IDisposable
                 if (string.IsNullOrWhiteSpace(bare)) continue;
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = bare;
-                if (Regex.IsMatch(bare, @"^(select|with|pragma|explain)\b", RegexOptions.IgnoreCase))
+                if (Regex.IsMatch(bare, @"^(select|with|pragma|explain)\b", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(250)))
                 {
                     using var reader = cmd.ExecuteReader();
                     var rows = new List<Dictionary<string, object?>>();
@@ -295,7 +302,12 @@ public sealed class LabRuntime : IDisposable
     }
 
     private static string StripSqlComments(string sql) =>
-        Regex.Replace(Regex.Replace(sql ?? "", @"--.*$", "", RegexOptions.Multiline), @"/\*[\s\S]*?\*/", "").Trim();
+        Regex.Replace(
+            Regex.Replace(sql ?? "", @"--.*$", "", RegexOptions.Multiline, TimeSpan.FromMilliseconds(250)),
+            @"/\*[\s\S]*?\*/",
+            "",
+            RegexOptions.None,
+            TimeSpan.FromMilliseconds(250)).Trim();
 
     private async Task<object> RunDotnetAsync(string dir, string entry, int timeoutMs, CancellationToken ct)
     {

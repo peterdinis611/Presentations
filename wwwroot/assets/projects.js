@@ -699,10 +699,12 @@ export function popis(todo: Todo): string {
 `,
       'src/index.ts': `import { popis, type Todo } from './typy';
 
-const ukol: Todo = { id: 1, text: 'Doplnit typy', hotovo: false };
-console.log(popis(ukol));
+const ukoly: Todo[] = [
+  { id: 1, text: 'Doplnit typy', hotovo: false },
+  { id: 2, text: 'Spustit TypeScript', hotovo: true },
+];
 
-// Úkol: vytvoř pole Todo[] a vypiš všechny popisy.
+ukoly.forEach((ukol) => console.log(popis(ukol)));
 `,
     },
   };
@@ -720,8 +722,8 @@ console.log(popis(ukol));
     "target": "ES2021",
     "module": "commonjs",
     "strict": true,
-    "noEmit": true,
     "skipLibCheck": true,
+    "outDir": "dist",
     "rootDir": "src"
   },
   "include": ["src"]
@@ -3072,6 +3074,1293 @@ app.Run();
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }`,
+    },
+  };
+
+  const WEB_SHELL = (title, body) => `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${title}</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+${body}
+  <script src="js/app.js"></script>
+</body>
+</html>
+`;
+
+  P['html-formular'] = {
+    title: 'HTML formulář',
+    lesson: 'index.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': WEB_SHELL('Formulář', `  <form class="karta" id="kontakt">
+    <h1>Napiš nám</h1>
+    <label>Jméno <input name="jmeno" required /></label>
+    <label>E-mail <input name="email" type="email" required /></label>
+    <label>Zpráva <textarea name="zprava" rows="4" required></textarea></label>
+    <button type="submit">Odeslat</button>
+    <p id="stav" hidden>Děkujeme, formulář je vyplněný.</p>
+    <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
+  </form>`),
+      'css/style.css': `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eef1f8; font-family: system-ui, sans-serif; }
+.karta { width: min(420px, 92vw); background: white; padding: 24px; border-radius: 16px; display: grid; gap: 12px; }
+label { display: grid; gap: 4px; font-size: .9rem; }
+input, textarea { font: inherit; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+button { background: #2563eb; color: white; border: 0; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+.err-links { margin: 0; font-size: .85rem; }
+`,
+      'js/app.js': `document.getElementById('kontakt').addEventListener('submit', (e) => {
+  e.preventDefault();
+  document.getElementById('stav').hidden = false;
+});
+`,
+    }),
+  };
+
+  P['css-grid'] = {
+    title: 'CSS mřížka karet',
+    lesson: 'index.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mřížka</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <h1>Kurzy</h1>
+  <section class="mrizka">
+    <article><h2>HTML</h2><p>Kostra stránky.</p></article>
+    <article><h2>CSS</h2><p>Barvy, mezery, mřížka.</p></article>
+    <article><h2>JS</h2><p>Chování po kliknutí.</p></article>
+  </section>
+  <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
+</body>
+</html>
+`,
+      'css/style.css': `body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+.mrizka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+article { background: #1e293b; padding: 18px; border-radius: 14px; }
+.err-links a { color: #93c5fd; }
+@media (max-width: 700px) {
+  .mrizka { grid-template-columns: 1fr; }
+}
+`,
+    }),
+  };
+
+  P['js-ukoly'] = {
+    title: 'JS seznam úkolů',
+    lesson: 'index.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': WEB_SHELL('Úkoly', `  <main class="karta">
+    <h1>Úkoly</h1>
+    <form id="novy">
+      <input id="text" placeholder="Nový úkol" required />
+      <button type="submit">Přidat</button>
+    </form>
+    <ul id="seznam"></ul>
+    <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
+  </main>`),
+      'css/style.css': `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f8fafc; font-family: system-ui, sans-serif; }
+.karta { width: min(420px, 92vw); background: white; padding: 24px; border-radius: 16px; }
+form { display: flex; gap: 8px; }
+input { flex: 1; padding: 8px; }
+li.hotovo { text-decoration: line-through; color: #64748b; cursor: pointer; }
+li { cursor: pointer; padding: 6px 0; }
+`,
+      'js/app.js': `const seznam = document.getElementById('seznam');
+const ukoly = [
+  { text: 'Naučit DOM', hotovo: true },
+  { text: 'Napsat seznam', hotovo: false },
+];
+
+function vykresli() {
+  seznam.innerHTML = '';
+  ukoly.forEach((ukol, i) => {
+    const li = document.createElement('li');
+    li.textContent = (ukol.hotovo ? '✅ ' : '⬜ ') + ukol.text;
+    li.className = ukol.hotovo ? 'hotovo' : '';
+    li.addEventListener('click', () => {
+      ukoly[i].hotovo = !ukoly[i].hotovo;
+      vykresli();
+    });
+    seznam.appendChild(li);
+  });
+}
+
+document.getElementById('novy').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('text');
+  const text = input.value.trim();
+  if (!text) return;
+  ukoly.push({ text, hotovo: false });
+  input.value = '';
+  vykresli();
+});
+
+vykresli();
+`,
+    }),
+  };
+
+  P['react-filtr'] = {
+    title: 'React filtr seznamu',
+    lesson: 'index2.html',
+    runtime: 'react',
+    entry: 'src/main.tsx',
+    preview: true,
+    folders: ['src'],
+    files: {
+      'tsconfig.json': REACT_TSCONFIG,
+      '404.html': LAB_HTML_404,
+      '500.html': LAB_HTML_500,
+      'css/errors.css': LAB_CSS_ERRORS,
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head><meta charset="UTF-8" /><title>Filtr</title></head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="src/main.tsx"></script>
+</body>
+</html>
+`,
+      'src/index.css': `body { font-family: sans-serif; padding: 24px; background: #f8fafc; }
+button { margin-right: 8px; }
+li.hotovo { color: #64748b; text-decoration: line-through; }
+`,
+      'src/main.tsx': `import { createRoot } from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(<App />);
+`,
+      'src/App.tsx': `import { useState } from 'react';
+
+type Todo = { id: number; text: string; hotovo: boolean };
+type Filtr = 'vse' | 'otevrene' | 'hotove';
+
+const DATA: Todo[] = [
+  { id: 1, text: 'Naučit komponenty', hotovo: true },
+  { id: 2, text: 'Filtrovat seznam', hotovo: false },
+  { id: 3, text: 'Spustit náhled', hotovo: false },
+];
+
+export default function App() {
+  const [filtr, setFiltr] = useState<Filtr>('vse');
+  const viditelne = DATA.filter((u) => {
+    if (filtr === 'otevrene') return !u.hotovo;
+    if (filtr === 'hotove') return u.hotovo;
+    return true;
+  });
+
+  return (
+    <main>
+      <h1>Filtr úkolů</h1>
+      <p>
+        <button type="button" onClick={() => setFiltr('vse')}>Vše</button>
+        <button type="button" onClick={() => setFiltr('otevrene')}>Otevřené</button>
+        <button type="button" onClick={() => setFiltr('hotove')}>Hotové</button>
+      </p>
+      <ul>
+        {viditelne.map((u) => (
+          <li key={u.id} className={u.hotovo ? 'hotovo' : ''}>{u.text}</li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+`,
+    },
+  };
+
+  P['react-efekt'] = {
+    title: 'React useEffect',
+    lesson: 'index2.html',
+    runtime: 'react',
+    entry: 'src/main.tsx',
+    preview: true,
+    folders: ['src'],
+    files: {
+      'tsconfig.json': REACT_TSCONFIG,
+      '404.html': LAB_HTML_404,
+      '500.html': LAB_HTML_500,
+      'css/errors.css': LAB_CSS_ERRORS,
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head><meta charset="UTF-8" /><title>Efekt</title></head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="src/main.tsx"></script>
+</body>
+</html>
+`,
+      'src/index.css': `body { font-family: sans-serif; padding: 24px; }
+`,
+      'src/main.tsx': `import { createRoot } from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(<App />);
+`,
+      'src/App.tsx': `import { useEffect, useState } from 'react';
+
+export default function App() {
+  const [sekundy, setSekundy] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setSekundy((n) => n + 1), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <main>
+      <h1>Časovač</h1>
+      <p>Běží {sekundy} s</p>
+    </main>
+  );
+}
+`,
+    },
+  };
+
+  P['node-soubory'] = {
+    title: 'Node čtení souboru',
+    lesson: 'index3.html',
+    runtime: 'node',
+    entry: 'index.js',
+    preview: false,
+    folders: ['data'],
+    files: {
+      'data/pozdrav.txt': 'Ahoj ze souboru data/pozdrav.txt\n',
+      'index.js': `const fs = require('fs');
+const path = require('path');
+
+const soubor = path.join(__dirname, 'data', 'pozdrav.txt');
+const text = fs.readFileSync(soubor, 'utf8');
+console.log(text.trim());
+console.log('Počet znaků:', text.trim().length);
+`,
+    },
+  };
+
+  P['node-http'] = {
+    title: 'Node HTTP stavy',
+    lesson: 'index3.html',
+    runtime: 'express',
+    entry: 'server.js',
+    preview: false,
+    server: true,
+    probe: '/health',
+    folders: [],
+    files: {
+      'server.js': `const express = require('express');
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.get('/health', (req, res) => {
+  res.json({ ok: true });
+});
+
+app.get('/demo/500', (req, res, next) => {
+  next(new Error('Ukázka interní chyby'));
+});
+
+app.use((req, res) => {
+  res.status(404).json({ chyba: 'Nenalezeno' });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ chyba: 'Interní chyba' });
+});
+
+app.listen(PORT, () => console.log('HTTP demo na portu ' + PORT));
+`,
+    },
+  };
+
+  P['ts-moduly'] = {
+    title: 'TypeScript moduly',
+    lesson: 'index4.html',
+    runtime: 'ts',
+    entry: 'src/index.ts',
+    preview: false,
+    folders: ['src'],
+    files: {
+      'tsconfig.json': `{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "commonjs",
+    "strict": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}
+`,
+      'src/matika.ts': `export function soucet(a: number, b: number): number {
+  return a + b;
+}
+
+export function prumer(cisla: number[]): number {
+  if (!cisla.length) return 0;
+  return cisla.reduce((s, n) => s + n, 0) / cisla.length;
+}
+`,
+      'src/index.ts': `import { prumer, soucet } from './matika';
+
+console.log('součet', soucet(2, 3));
+console.log('průměr', prumer([2, 4, 6]));
+`,
+    },
+  };
+
+  P['ts-union'] = {
+    title: 'TypeScript union',
+    lesson: 'index4.html',
+    runtime: 'ts',
+    entry: 'src/index.ts',
+    preview: false,
+    folders: ['src'],
+    files: {
+      'tsconfig.json': `{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "commonjs",
+    "strict": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}
+`,
+      'src/index.ts': `type Stav = 'ceka' | 'bezi' | 'hotovo';
+
+function popis(stav: Stav): string {
+  switch (stav) {
+    case 'ceka': return 'Úkol čeká';
+    case 'bezi': return 'Úkol běží';
+    case 'hotovo': return 'Úkol je hotový';
+  }
+}
+
+const stavy: Stav[] = ['ceka', 'bezi', 'hotovo'];
+stavy.forEach((stav) => console.log(popis(stav)));
+`,
+    },
+  };
+
+  P['sql-agregace'] = {
+    title: 'SQL COUNT a GROUP BY',
+    lesson: 'index5.html',
+    runtime: 'sql',
+    entry: 'queries/agregace.sql',
+    preview: true,
+    folders: ['db', 'queries'],
+    files: {
+      'db/schema.sql': `CREATE TABLE users (
+  id INTEGER PRIMARY KEY,
+  jmeno TEXT NOT NULL
+);
+CREATE TABLE todos (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  hotovo INTEGER NOT NULL DEFAULT 0
+);
+`,
+      'db/seed.sql': `INSERT INTO users (id, jmeno) VALUES (1, 'Anna'), (2, 'Petr'), (3, 'Eva');
+INSERT INTO todos (id, user_id, text, hotovo) VALUES
+  (1, 1, 'Nakoupit', 0),
+  (2, 1, 'Naučit JOIN', 1),
+  (3, 1, 'Napsat API', 0),
+  (4, 2, 'Otestovat SQL', 1);
+`,
+      'queries/agregace.sql': `SELECT users.jmeno, COUNT(todos.id) AS pocet
+FROM users
+LEFT JOIN todos ON todos.user_id = users.id
+GROUP BY users.id, users.jmeno
+ORDER BY pocet DESC;
+`,
+      'queries/hotovo.sql': `SELECT hotovo, COUNT(*) AS pocet
+FROM todos
+GROUP BY hotovo;
+`,
+    },
+  };
+
+  P['nosql-dokumenty'] = {
+    title: 'NoSQL dokumenty v JS',
+    lesson: 'index5.html',
+    runtime: 'node',
+    entry: 'index.js',
+    preview: false,
+    folders: ['data'],
+    files: {
+      'data/todos.json': `[
+  { "id": 1, "text": "Nakoupit", "stitky": ["obchod"], "hotovo": false },
+  { "id": 2, "text": "Naučit JOIN", "stitky": ["skola"], "hotovo": true }
+]
+`,
+      'index.js': `const fs = require('fs');
+const path = require('path');
+
+const raw = fs.readFileSync(path.join(__dirname, 'data', 'todos.json'), 'utf8').replace(/^\uFEFF/, '');
+const todos = JSON.parse(raw);
+
+todos.push({ id: 3, text: 'Vyzkoušet dokument', stitky: ['lab'], hotovo: false });
+
+const skola = todos.filter((t) => t.stitky.includes('skola'));
+console.log('vše', JSON.stringify(todos, null, 2));
+console.log('štítek skola', JSON.stringify(skola, null, 2));
+`,
+    },
+  };
+
+  const TS_LAB = `{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "commonjs",
+    "strict": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}
+`;
+
+  P['html-tabulka'] = {
+    title: 'HTML tabulka',
+    lesson: 'index.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': WEB_SHELL('Tabulka', `  <main class="karta">
+    <h1>Rozvrh</h1>
+    <table>
+      <thead>
+        <tr><th>Den</th><th>Téma</th><th>Minuty</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Po</td><td>HTML</td><td>45</td></tr>
+        <tr><td>Út</td><td>CSS</td><td>45</td></tr>
+        <tr><td>St</td><td>JavaScript</td><td>60</td></tr>
+      </tbody>
+    </table>
+    <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
+  </main>`),
+      'css/style.css': `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eef1f8; font-family: system-ui, sans-serif; }
+.karta { width: min(520px, 92vw); background: white; padding: 24px; border-radius: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; }
+th { color: #1d4ed8; }
+`,
+      'js/app.js': `console.log('Tabulka je načtená');
+`,
+    }),
+  };
+
+  P['css-flexbox'] = {
+    title: 'CSS flexbox navigace',
+    lesson: 'index.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': WEB_SHELL('Flexbox', `  <header class="lista">
+    <strong>Kurz</strong>
+    <nav>
+      <a href="#">Lekce</a>
+      <a href="#">Dílna</a>
+      <a href="#">Kvíz</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Navigace na jednom řádku</h1>
+    <p>Flexbox srovná položky a na úzkém displeji je zalomí.</p>
+    <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
+  </main>`),
+      'css/style.css': `body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+.lista { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 24px; background: #1e293b; }
+nav { display: flex; gap: 12px; flex-wrap: wrap; }
+nav a { color: #93c5fd; text-decoration: none; }
+main { padding: 32px 24px; max-width: 40rem; }
+.err-links a { color: #93c5fd; }
+`,
+      'js/app.js': `console.log('Flexbox ukázka běží');
+`,
+    }),
+  };
+
+  P['js-podminky'] = {
+    title: 'JS podmínky',
+    lesson: 'index.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': WEB_SHELL('Podmínky', `  <main class="karta">
+    <h1>Kontrola věku</h1>
+    <label>Věk <input id="vek" type="number" min="0" value="18" /></label>
+    <button id="zkontroluj" type="button">Zkontrolovat</button>
+    <p id="vysledek">Zadej věk a klikni.</p>
+    <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
+  </main>`),
+      'css/style.css': `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f8fafc; font-family: system-ui, sans-serif; }
+.karta { width: min(380px, 92vw); background: white; padding: 24px; border-radius: 16px; display: grid; gap: 12px; }
+input { font: inherit; padding: 8px; }
+button { background: #2563eb; color: white; border: 0; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+`,
+      'js/app.js': `const vek = document.getElementById('vek');
+const vysledek = document.getElementById('vysledek');
+
+document.getElementById('zkontroluj').addEventListener('click', () => {
+  const n = Number(vek.value);
+  if (!Number.isFinite(n) || n < 0) {
+    vysledek.textContent = 'Zadej platné číslo.';
+    return;
+  }
+  if (n >= 18) {
+    vysledek.textContent = 'Vstup povolen.';
+  } else {
+    vysledek.textContent = 'Ještě nejsi plnoletý.';
+  }
+});
+`,
+    }),
+  };
+
+  P['js-uloziste'] = {
+    title: 'JS localStorage',
+    lesson: 'index.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': WEB_SHELL('Úložiště', `  <main class="karta">
+    <h1>Zapamatuj jméno</h1>
+    <form id="form">
+      <input id="jmeno" placeholder="Tvoje jméno" />
+      <button type="submit">Uložit</button>
+    </form>
+    <p id="pozdrav">Zatím nic uložené.</p>
+    <p class="err-links"><a href="404.html">404</a> · <a href="500.html">500</a></p>
+  </main>`),
+      'css/style.css': `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eef1f8; font-family: system-ui, sans-serif; }
+.karta { width: min(400px, 92vw); background: white; padding: 24px; border-radius: 16px; }
+form { display: flex; gap: 8px; }
+input { flex: 1; padding: 8px; }
+button { background: #2563eb; color: white; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+`,
+      'js/app.js': `const KLIC = 'lab-jmeno';
+const pozdrav = document.getElementById('pozdrav');
+const vstup = document.getElementById('jmeno');
+
+function ukaz(jmeno) {
+  pozdrav.textContent = jmeno ? 'Ahoj, ' + jmeno + '!' : 'Zatím nic uložené.';
+  vstup.value = jmeno || '';
+}
+
+ukaz(localStorage.getItem(KLIC) || '');
+
+document.getElementById('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const jmeno = vstup.value.trim();
+  if (jmeno) localStorage.setItem(KLIC, jmeno);
+  else localStorage.removeItem(KLIC);
+  ukaz(jmeno);
+});
+`,
+    }),
+  };
+
+  P['react-props'] = {
+    title: 'React props',
+    lesson: 'index2.html',
+    runtime: 'react',
+    entry: 'src/main.tsx',
+    preview: true,
+    folders: ['src', 'src/components'],
+    files: {
+      'tsconfig.json': REACT_TSCONFIG,
+      '404.html': LAB_HTML_404,
+      '500.html': LAB_HTML_500,
+      'css/errors.css': LAB_CSS_ERRORS,
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head><meta charset="UTF-8" /><title>Props</title></head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="src/main.tsx"></script>
+</body>
+</html>
+`,
+      'src/index.css': `body { font-family: sans-serif; padding: 24px; background: #f8fafc; }
+article { background: white; padding: 12px 16px; border-radius: 12px; margin: 8px 0; }
+`,
+      'src/main.tsx': `import { createRoot } from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(<App />);
+`,
+      'src/components/KurzKarta.tsx': `type Props = { nazev: string; minut: number };
+
+export function KurzKarta({ nazev, minut }: Props) {
+  return (
+    <article>
+      <strong>{nazev}</strong>
+      <p>{minut} minut</p>
+    </article>
+  );
+}
+`,
+      'src/App.tsx': `import { KurzKarta } from './components/KurzKarta';
+
+const KURZY = [
+  { nazev: 'HTML', minut: 45 },
+  { nazev: 'React', minut: 60 },
+  { nazev: 'SQL', minut: 50 },
+];
+
+export default function App() {
+  return (
+    <main>
+      <h1>Karty z props</h1>
+      {KURZY.map((kurz) => (
+        <KurzKarta key={kurz.nazev} nazev={kurz.nazev} minut={kurz.minut} />
+      ))}
+    </main>
+  );
+}
+`,
+    },
+  };
+
+  P['react-formular'] = {
+    title: 'React formulář',
+    lesson: 'index2.html',
+    runtime: 'react',
+    entry: 'src/main.tsx',
+    preview: true,
+    folders: ['src'],
+    files: {
+      'tsconfig.json': REACT_TSCONFIG,
+      '404.html': LAB_HTML_404,
+      '500.html': LAB_HTML_500,
+      'css/errors.css': LAB_CSS_ERRORS,
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head><meta charset="UTF-8" /><title>Formulář</title></head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="src/main.tsx"></script>
+</body>
+</html>
+`,
+      'src/index.css': `body { font-family: sans-serif; padding: 24px; }
+form { display: flex; gap: 8px; margin-bottom: 16px; }
+input { flex: 1; padding: 8px; }
+`,
+      'src/main.tsx': `import { createRoot } from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(<App />);
+`,
+      'src/App.tsx': `import { FormEvent, useState } from 'react';
+
+export default function App() {
+  const [text, setText] = useState('');
+  const [ukoly, setUkoly] = useState<string[]>(['Otevřít laboratoř']);
+
+  function pridat(e: FormEvent) {
+    e.preventDefault();
+    const dalsi = text.trim();
+    if (!dalsi) return;
+    setUkoly((predchozi) => [...predchozi, dalsi]);
+    setText('');
+  }
+
+  return (
+    <main>
+      <h1>Nový úkol</h1>
+      <form onSubmit={pridat}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Text úkolu" />
+        <button type="submit">Přidat</button>
+      </form>
+      <ul>
+        {ukoly.map((ukol) => <li key={ukol}>{ukol}</li>)}
+      </ul>
+    </main>
+  );
+}
+`,
+    },
+  };
+
+  P['node-moduly'] = {
+    title: 'Node vlastní modul',
+    lesson: 'index3.html',
+    runtime: 'node',
+    entry: 'index.js',
+    preview: false,
+    folders: ['lib'],
+    files: {
+      'lib/pozdrav.js': `function pozdrav(jmeno) {
+  const ciste = String(jmeno || '').trim() || 'světe';
+  return 'Ahoj, ' + ciste + '!';
+}
+
+module.exports = { pozdrav };
+`,
+      'index.js': `const { pozdrav } = require('./lib/pozdrav');
+
+console.log(pozdrav('Anna'));
+console.log(pozdrav(''));
+`,
+    },
+  };
+
+  P['express-filtr'] = {
+    title: 'Express filtr a detail',
+    lesson: 'index3.html',
+    runtime: 'express',
+    entry: 'server.js',
+    preview: false,
+    server: true,
+    probe: '/todos?hotovo=1',
+    folders: [],
+    files: {
+      'server.js': `const express = require('express');
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+const todos = [
+  { id: 1, text: 'Naučit query', hotovo: false },
+  { id: 2, text: 'Vrátit detail', hotovo: true },
+  { id: 3, text: 'Ošetřit 404', hotovo: false },
+];
+
+app.get('/todos', (req, res) => {
+  const hotovo = req.query.hotovo;
+  if (hotovo === '1' || hotovo === '0') {
+    const flag = hotovo === '1';
+    return res.json(todos.filter((t) => t.hotovo === flag));
+  }
+  res.json(todos);
+});
+
+app.get('/todos/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ chyba: 'id musí být číslo' });
+  const todo = todos.find((t) => t.id === id);
+  if (!todo) return res.status(404).json({ chyba: 'Nenalezeno' });
+  res.json(todo);
+});
+
+app.get('/demo/500', (req, res, next) => {
+  next(new Error('Ukázka interní chyby'));
+});
+
+app.use((req, res) => {
+  res.status(404).json({ chyba: 'Nenalezeno' });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ chyba: 'Interní chyba' });
+});
+
+app.listen(PORT, () => console.log('Filtr API na portu ' + PORT));
+`,
+    },
+  };
+
+  P['ts-interface'] = {
+    title: 'TypeScript interface',
+    lesson: 'index4.html',
+    runtime: 'ts',
+    entry: 'src/index.ts',
+    preview: false,
+    folders: ['src'],
+    files: {
+      'tsconfig.json': TS_LAB,
+      'src/index.ts': `interface Uzivatel {
+  jmeno: string;
+  role: 'student' | 'lektor';
+}
+
+function popis(u: Uzivatel): string {
+  return u.jmeno + ' · ' + u.role;
+}
+
+const lide: Uzivatel[] = [
+  { jmeno: 'Anna', role: 'student' },
+  { jmeno: 'Petr', role: 'lektor' },
+];
+
+lide.forEach((u) => console.log(popis(u)));
+`,
+    },
+  };
+
+  P['ts-async'] = {
+    title: 'TypeScript async',
+    lesson: 'index4.html',
+    runtime: 'ts',
+    entry: 'src/index.ts',
+    preview: false,
+    folders: ['src'],
+    files: {
+      'tsconfig.json': TS_LAB,
+      'src/index.ts': `function pockej(ms: number): Promise<string> {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve('hotovo za ' + ms + ' ms'), ms);
+  });
+}
+
+async function main(): Promise<void> {
+  console.log('start');
+  const vysledek = await pockej(40);
+  console.log(vysledek);
+}
+
+main().catch((err: unknown) => {
+  console.error(err);
+  process.exit(1);
+});
+`,
+    },
+  };
+
+  P['sql-where'] = {
+    title: 'SQL WHERE a LIKE',
+    lesson: 'index5.html',
+    runtime: 'sql',
+    entry: 'queries/where.sql',
+    preview: true,
+    folders: ['db', 'queries'],
+    files: {
+      'db/schema.sql': `CREATE TABLE todos (
+  id INTEGER PRIMARY KEY,
+  text TEXT NOT NULL,
+  hotovo INTEGER NOT NULL DEFAULT 0
+);
+`,
+      'db/seed.sql': `INSERT INTO todos (id, text, hotovo) VALUES
+  (1, 'Naučit SELECT', 1),
+  (2, 'Napsat API', 0),
+  (3, 'Naučit JOIN', 0),
+  (4, 'Otestovat LIKE', 1);
+`,
+      'queries/where.sql': `SELECT id, text, hotovo
+FROM todos
+WHERE hotovo = 0
+  AND text LIKE '%API%'
+ORDER BY id;
+`,
+      'queries/otevrene.sql': `SELECT id, text
+FROM todos
+WHERE hotovo = 0
+ORDER BY id;
+`,
+    },
+  };
+
+  P['sql-zapis'] = {
+    title: 'SQL INSERT UPDATE DELETE',
+    lesson: 'index5.html',
+    runtime: 'sql',
+    entry: 'queries/zapis.sql',
+    preview: true,
+    folders: ['db', 'queries'],
+    files: {
+      'db/schema.sql': `CREATE TABLE todos (
+  id INTEGER PRIMARY KEY,
+  text TEXT NOT NULL,
+  hotovo INTEGER NOT NULL DEFAULT 0
+);
+`,
+      'db/seed.sql': `INSERT INTO todos (id, text, hotovo) VALUES
+  (1, 'Starý úkol', 0),
+  (2, 'Smazat později', 0);
+`,
+      'queries/zapis.sql': `INSERT INTO todos (id, text, hotovo) VALUES (3, 'Nový úkol', 0);
+UPDATE todos SET hotovo = 1 WHERE id = 1;
+DELETE FROM todos WHERE id = 2;
+SELECT id, text, hotovo FROM todos ORDER BY id;
+`,
+    },
+  };
+
+  P['nest-query'] = {
+    title: 'Nest query filtr',
+    lesson: 'index6.html',
+    runtime: 'nest',
+    entry: 'src/main.ts',
+    preview: false,
+    server: true,
+    folders: P['nest-hello'].folders.slice(),
+    files: Object.assign({}, P['nest-hello'].files, {
+      'src/todos/todos.service.ts': `import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { CreateTodoDto } from './dto/create-todo.dto';
+import { UpdateTodoDto } from './dto/update-todo.dto';
+import { Todo } from './todo.entity';
+
+@Injectable()
+export class TodosService implements OnModuleInit {
+  constructor(@InjectRepository(Todo) private readonly todos: Repository<Todo>) {}
+
+  async onModuleInit() {
+    const count = await this.todos.count();
+    if (count === 0) {
+      await this.todos.save([
+        this.todos.create({ text: 'Filtrovat query', hotovo: false }),
+        this.todos.create({ text: 'Hotový úkol', hotovo: true }),
+      ]);
+    }
+  }
+
+  findAll(hotovo?: string) {
+    if (hotovo === 'true' || hotovo === 'false') {
+      return this.todos.find({ where: { hotovo: hotovo === 'true' }, order: { id: 'ASC' } });
+    }
+    return this.todos.find({ order: { id: 'ASC' } });
+  }
+
+  async findOne(id: number) {
+    const todo = await this.todos.findOne({ where: { id } });
+    if (!todo) throw new NotFoundException('Nenalezeno');
+    return todo;
+  }
+
+  create(dto: CreateTodoDto) {
+    return this.todos.save(this.todos.create({ text: dto.text.trim(), hotovo: false }));
+  }
+
+  async update(id: number, dto: UpdateTodoDto) {
+    const todo = await this.findOne(id);
+    if (dto.text !== undefined) todo.text = dto.text.trim();
+    if (dto.hotovo !== undefined) todo.hotovo = dto.hotovo;
+    return this.todos.save(todo);
+  }
+
+  async remove(id: number) {
+    const todo = await this.findOne(id);
+    await this.todos.remove(todo);
+  }
+}
+`,
+      'src/todos/todos.controller.ts': `import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { CreateTodoDto } from './dto/create-todo.dto';
+import { UpdateTodoDto } from './dto/update-todo.dto';
+import { TodosService } from './todos.service';
+
+@Controller('todos')
+export class TodosController {
+  constructor(private readonly todos: TodosService) {}
+
+  @Get()
+  findAll(@Query('hotovo') hotovo?: string) {
+    return this.todos.findAll(hotovo);
+  }
+
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.todos.findOne(id);
+  }
+
+  @Post()
+  create(@Body() dto: CreateTodoDto) {
+    return this.todos.create(dto);
+  }
+
+  @Patch(':id')
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTodoDto) {
+    return this.todos.update(id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.todos.remove(id);
+  }
+}
+`,
+      'src/app.controller.ts': `import { Controller, Get } from '@nestjs/common';
+
+@Controller()
+export class AppController {
+  @Get()
+  root() {
+    return {
+      zprava: 'Nest filtr běží',
+      routy: ['GET /todos', 'GET /todos?hotovo=true', 'GET /todos/:id', 'GET /demo/500'],
+    };
+  }
+
+  @Get('demo/500')
+  demo500() {
+    throw new Error('Ukázka interní chyby');
+  }
+}
+`,
+    }),
+  };
+
+  P['nest-parametr'] = {
+    title: 'Nest parametr a 404',
+    lesson: 'index6.html',
+    runtime: 'nest',
+    entry: 'src/main.ts',
+    preview: false,
+    server: true,
+    probe: '/todos/1',
+    folders: P['nest-hello'].folders.slice(),
+    files: Object.assign({}, P['nest-hello'].files, {
+      'src/app.controller.ts': `import { Controller, Get } from '@nestjs/common';
+
+@Controller()
+export class AppController {
+  @Get()
+  root() {
+    return {
+      zprava: 'Zkus GET /todos/1 a GET /todos/99',
+      routy: ['GET /todos/1', 'GET /todos/99', 'GET /demo/500'],
+    };
+  }
+
+  @Get('demo/500')
+  demo500() {
+    throw new Error('Ukázka interní chyby');
+  }
+}
+`,
+    }),
+  };
+
+  P['docker-ukazka'] = {
+    title: 'Dockerfile ukázka',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['app'],
+    files: {
+      'README.txt': 'Hotová ukázka Dockerfile. Spustit jen zkontroluje soubory, image nestaví.\n',
+      'Dockerfile': `FROM node:20
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 3000
+CMD ["node", "app/server.js"]
+`,
+      '.dockerignore': `node_modules
+.env
+`,
+      'package.json': P['docker-image'].files['package.json'],
+      'package-lock.json': P['docker-image'].files['package-lock.json'],
+      'app/server.js': P['docker-image'].files['app/server.js'],
+      'check.js': P['docker-image'].files['check.js'],
+    },
+  };
+
+  P['compose-ukazka'] = {
+    title: 'Compose ukázka',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['compose'],
+    files: {
+      'README.txt': 'Hotový compose soubor se službami api a db.\n',
+      'compose/docker-compose.yml': `services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    volumes:
+      - data:/var/lib/postgresql/data
+volumes:
+  data:
+`,
+      'check.js': P['docker-compose'].files['check.js'],
+    },
+  };
+
+  P['ci-ukazka'] = {
+    title: 'GitHub Actions ukázka',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['.github', '.github/workflows'],
+    files: {
+      'README.txt': 'Hotový CI workflow: push, pull request, Node 20, npm ci, npm test.\n',
+      'package.json': P['ci-workflow'].files['package.json'],
+      '.github/workflows/ci.yml': `name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test
+`,
+      'check.js': P['ci-workflow'].files['check.js'],
+    },
+  };
+
+  P['nginx-ukazka'] = {
+    title: 'nginx ukázka',
+    lesson: 'index7.html',
+    runtime: 'node',
+    entry: 'check.js',
+    preview: false,
+    folders: ['nginx'],
+    files: {
+      'README.txt': 'Hotový reverse proxy na službu api:3000.\n',
+      'nginx/default.conf': `server {
+  listen 80;
+  location / {
+    proxy_pass http://api:3000;
+    proxy_set_header Host $host;
+  }
+}
+`,
+      'check.js': P['nginx-proxy'].files['check.js'],
+    },
+  };
+
+  P['cs-metody'] = {
+    title: 'C# metody',
+    lesson: 'index10.html',
+    runtime: 'dotnet',
+    entry: 'Metody.csproj',
+    preview: false,
+    files: {
+      'Metody.csproj': CS_CONSOLE,
+      'Program.cs': `static int Soucet(int a, int b) => a + b;
+
+static string Pozdrav(string jmeno)
+{
+    var ciste = string.IsNullOrWhiteSpace(jmeno) ? "světe" : jmeno.Trim();
+    return "Ahoj, " + ciste + "!";
+}
+
+Console.WriteLine(Pozdrav("Anna"));
+Console.WriteLine("2 + 3 = " + Soucet(2, 3));
+`,
+    },
+  };
+
+  P['cs-linq'] = {
+    title: 'C# LINQ filtr',
+    lesson: 'index10.html',
+    runtime: 'dotnet',
+    entry: 'Linq.csproj',
+    preview: false,
+    folders: ['Models'],
+    files: {
+      'Linq.csproj': CS_CONSOLE,
+      'Models/Todo.cs': `record Todo(int Id, string Text, bool Done);
+`,
+      'Program.cs': `var ukoly = new List<Todo>
+{
+    new(1, "Naučit List", true),
+    new(2, "Filtrovat LINQ", false),
+    new(3, "Vypsat otevřené", false),
+};
+
+var otevrene = ukoly.Where(u => !u.Done).Select(u => u.Text);
+
+foreach (var text in otevrene)
+{
+    Console.WriteLine(text);
+}
+
+Console.WriteLine("Počet: " + otevrene.Count());
+`,
+    },
+  };
+
+  P['aspnet-detail'] = {
+    title: 'ASP.NET detail úkolu',
+    lesson: 'index10.html',
+    runtime: 'aspnet',
+    entry: 'DetailApi.csproj',
+    preview: false,
+    server: true,
+    probe: '/todos/1',
+    files: {
+      'DetailApi.csproj': CS_WEB,
+      'Program.cs': `var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+var todos = new[]
+{
+    new { id = 1, text = "Vrátit detail", done = false },
+    new { id = 2, text = "Ošetřit 404", done = true },
+};
+
+app.MapGet("/health", () => Results.Json(new { ok = true }));
+
+app.MapGet("/todos", () => Results.Json(todos));
+
+app.MapGet("/todos/{id:int}", (int id) =>
+{
+    var todo = todos.FirstOrDefault(t => t.id == id);
+    return todo is null
+        ? Results.Json(new { chyba = "Nenalezeno" }, statusCode: StatusCodes.Status404NotFound)
+        : Results.Json(todo);
+});
+
+app.MapGet("/demo/500", () =>
+    Results.Json(new { chyba = "Interní chyba" }, statusCode: StatusCodes.Status500InternalServerError));
+
+app.MapFallback(() => Results.Json(new { chyba = "Nenalezeno" }, statusCode: StatusCodes.Status404NotFound));
+
+app.Run();
+`,
     },
   };
 

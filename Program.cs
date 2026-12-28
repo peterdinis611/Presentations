@@ -1,12 +1,23 @@
 using System.Text.Json;
 using Kurz.Components;
 using Kurz.Services;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents();
 builder.Services.AddSingleton<LabRuntime>();
 builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://127.0.0.1:8780");
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 2 * 1024 * 1024;
+    options.Limits.MaxConcurrentConnections = 200;
+    options.Limits.MaxConcurrentUpgradedConnections = 20;
+    options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
+    options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
+    options.Limits.Http2.MaxStreamsPerConnection = 100;
+    options.Limits.Http2.MaxRequestHeaderFieldSize = 8 * 1024;
+});
 
 var app = builder.Build();
 

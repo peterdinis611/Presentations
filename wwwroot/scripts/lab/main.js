@@ -1,14 +1,14 @@
     const LESSONS = [
-      { file: 'index.html', title: 'HTML, CSS, JS', ids: ['html-karta', 'css-tlacitko', 'js-pocitadlo', 'vizitka'] },
-      { file: 'index2.html', title: 'React', ids: ['react-komponenta', 'react-stav', 'react-todo'] },
-      { file: 'index3.html', title: 'Node.js a REST', ids: ['node-hello', 'node-express', 'node-sqlite'] },
-      { file: 'index4.html', title: 'TypeScript', ids: ['ts-typy', 'ts-guard'] },
-      { file: 'index5.html', title: 'SQL / NoSQL', ids: ['sql-select', 'sql-join', 'sql-node'] },
-      { file: 'index6.html', title: 'NestJS + SQL', ids: ['nest-hello', 'nest-dto'] },
-      { file: 'index7.html', title: 'DevOps', ids: ['docker-image', 'docker-compose', 'ci-workflow', 'nginx-proxy', 'cloud-target'] },
+      { file: 'index.html', title: 'HTML, CSS, JS', ids: ['html-karta', 'html-formular', 'html-tabulka', 'css-tlacitko', 'css-grid', 'css-flexbox', 'js-pocitadlo', 'js-ukoly', 'js-podminky', 'js-uloziste', 'vizitka'] },
+      { file: 'index2.html', title: 'React', ids: ['react-komponenta', 'react-props', 'react-stav', 'react-formular', 'react-filtr', 'react-efekt', 'react-todo'] },
+      { file: 'index3.html', title: 'Node.js a REST', ids: ['node-hello', 'node-moduly', 'node-soubory', 'node-http', 'node-express', 'express-filtr', 'node-sqlite'] },
+      { file: 'index4.html', title: 'TypeScript', ids: ['ts-typy', 'ts-interface', 'ts-guard', 'ts-moduly', 'ts-union', 'ts-async'] },
+      { file: 'index5.html', title: 'SQL / NoSQL', ids: ['sql-select', 'sql-where', 'sql-join', 'sql-agregace', 'sql-zapis', 'sql-node', 'nosql-dokumenty'] },
+      { file: 'index6.html', title: 'NestJS + SQL', ids: ['nest-hello', 'nest-dto', 'nest-query', 'nest-parametr'] },
+      { file: 'index7.html', title: 'DevOps', ids: ['docker-image', 'docker-ukazka', 'docker-compose', 'compose-ukazka', 'ci-workflow', 'ci-ukazka', 'nginx-proxy', 'nginx-ukazka', 'cloud-target'] },
       { file: 'index8.html', title: 'AWS', ids: ['aws-iam', 'aws-ecr', 'aws-task', 'aws-rds', 'aws-alb', 'aws-pipeline'] },
       { file: 'index9.html', title: 'Azure', ids: ['azure-group', 'azure-acr', 'azure-app', 'azure-vault', 'azure-db', 'azure-scale'] },
-      { file: 'index10.html', title: 'C#, ASP.NET a Blazor', ids: ['cs-hello', 'cs-todo', 'aspnet-health', 'aspnet-todos', 'aspnet-azure', 'blazor-hello', 'blazor-counter'] },
+      { file: 'index10.html', title: 'C#, ASP.NET a Blazor', ids: ['cs-hello', 'cs-metody', 'cs-todo', 'cs-linq', 'aspnet-health', 'aspnet-todos', 'aspnet-detail', 'aspnet-azure', 'blazor-hello', 'blazor-counter'] },
     ];
 
     const params = new URLSearchParams(location.search);
