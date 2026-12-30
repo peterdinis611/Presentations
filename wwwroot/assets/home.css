@@ -251,8 +251,7 @@ code { font-size: 0.85em; }
 
 .run-btn,
 .proj-btn,
-.theme-switch,
-.kurz-side-nav a {
+.theme-switch {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -305,8 +304,7 @@ code { font-size: 0.85em; }
 
 .run-btn:active,
 .proj-btn:active,
-.theme-switch:active,
-.kurz-side-nav a:active {
+.theme-switch:active {
   transform: scale(0.98);
 }
 
@@ -316,37 +314,6 @@ code { font-size: 0.85em; }
   color: var(--muted);
   line-height: 1.55;
   margin: 14px 0 0;
-}
-
-.kurz-side-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  animation: rise-in 520ms var(--ease) 420ms both;
-}
-
-.kurz-side-nav a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 10px;
-  color: var(--text);
-  text-decoration: none;
-  font-weight: 500;
-  transition: transform 180ms var(--ease), background-color 180ms var(--ease);
-}
-
-.kurz-side-nav a:hover,
-.kurz-side-nav a[aria-current="location"] {
-  background: color-mix(in srgb, var(--acc) 14%, transparent);
-}
-
-.kurz-side-nav a:hover {
-  transform: translateX(3px);
 }
 
 #lessons-heading,
@@ -717,16 +684,16 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  body, .run-btn, .proj-btn, .theme-switch, .kurz-side-nav a, .lesson-item,
+  body, .run-btn, .proj-btn, .theme-switch, .lesson-item,
   .kurz-atmosphere, .kurz-side, .kurz-eyebrow, .kurz-stack-title span, .kurz-lead,
-  .pill, .kurz-side-nav, .kurz-main-title, .kurz-main-hint, .note-block, .kurz-notes .hint,
+  .pill, .kurz-main-title, .kurz-main-hint, .note-block, .kurz-notes .hint,
   .proj-num, .proj-cat, .lesson-list .proj-btn::before {
     transition: none;
     animation: none;
   }
   .run-btn:hover, .proj-btn:hover, .theme-switch:hover, .note-block:hover, .kurz-foot a:hover,
-  .run-btn:active, .proj-btn:active, .theme-switch:active, .kurz-side-nav a:active, .kurz-foot a:active,
-  .kurz-side-nav a:hover, .lesson-list .proj-btn:hover .proj-num, .lesson-list .proj-btn:hover .proj-cat {
+  .run-btn:active, .proj-btn:active, .theme-switch:active, .kurz-foot a:active,
+  .lesson-list .proj-btn:hover .proj-num, .lesson-list .proj-btn:hover .proj-cat {
     transform: none;
   }
   #lessons-heading.is-revealed,

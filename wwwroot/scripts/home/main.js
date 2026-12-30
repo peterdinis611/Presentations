@@ -39,16 +39,6 @@
     return id ? document.getElementById(id) : null;
   }
 
-  function markNav(id) {
-    document.querySelectorAll(".kurz-side-nav a").forEach(function (link) {
-      if (link.getAttribute("href") === "#" + id) {
-        link.setAttribute("aria-current", "location");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
-  }
-
   function reveal(target) {
     if (!target) return;
 
@@ -73,7 +63,6 @@
 
     if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
-    markNav(target.id);
   }
 
   function go(href, updateHistory) {
@@ -102,7 +91,6 @@
   window.addEventListener("popstate", function () {
     var target = targetFromHref(location.hash);
     if (target) reveal(target);
-    else markNav("");
   });
 
   if (location.hash) {
