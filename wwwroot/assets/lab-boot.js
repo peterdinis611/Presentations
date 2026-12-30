@@ -47,5 +47,6 @@
 
   addButton();
   loadCss('assets/ide.css?v=20261230e');
+  loadCss('assets/controls.css?v=20261230m');
   loadJs('assets/projects.js').then(() => loadJs('assets/ide.js?v=20261230g'));
 })();

@@ -2,14 +2,20 @@
 
 <PageTitle>Kurz webového vývoje</PageTitle>
 <HeadContent>
+    <SeoHead Title="Kurz webového vývoje"
+             Description="Deset přednášek o webu: HTML, CSS, JavaScript, React, Node.js, SQL, DevOps, AWS, Azure a Blazor. Kvízy a dílna kódu v prohlížeči."
+             Path="/"
+             JsonLd="@HomeJsonLd" />
     <script src="scripts/home/theme.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/home.css?v=20261230i" />
-    <script src="scripts/home/main.js" defer></script>
+    <link rel="preload" href="assets/home.css?v=20261230p" as="style" />
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/home.css?v=20261230p" />
+    <link rel="prefetch" href="index.html" />
+    <link rel="prefetch" href="lab.html" />
+    <script src="scripts/home/main.js?v=20261230q" defer></script>
 </HeadContent>
 
+<a class="skip-link" href="#prednasky">Přeskočit na přednášky</a>
 <div class="kurz-atmosphere" aria-hidden="true"></div>
 <div class="kurz-page">
     <aside class="kurz-side" aria-label="Úvod kurzu">
@@ -36,7 +42,7 @@
         <a class="run-btn" id="hero-zacit" href="index.html">Začít s HTML</a>
         <a class="proj-btn" id="nav-otevrit-dilnu" href="lab.html">Otevřít laboratoř</a>
 
-        <p class="hint"><code>dotnet run</code> → <code>127.0.0.1:8780</code></p>
+        <p class="hint">HTML, CSS, JS a React vyzkoušíš hned v prohlížeči. Node a C# na webu jen čteš, spustíš je lokálně.</p>
         <button type="button" class="theme-switch" id="theme-toggle" aria-pressed="false">Tmavý režim</button>
 
         <nav class="kurz-side-nav" aria-label="Sekce">
@@ -68,22 +74,43 @@
         </section>
 
         <section class="kurz-notes" id="technika" aria-labelledby="technika-heading">
+            <p class="note-eyebrow">Provoz</p>
             <h2 class="kurz-main-title" id="technika-heading">Provoz kurzu</h2>
-            <div class="note-block" id="dilna">
-                <h3>V prohlížeči</h3>
-                <p>HTML, CSS, JS a React v laboratoři. Ukládání pod <code>course-lab:</code>…</p>
-            </div>
-            <div class="note-block">
-                <h3>Na hostu</h3>
-                <p>SQL, Node, Express, TypeScript, NestJS, C# a ASP.NET po spuštění kurzu. API dílny: <code>POST /lab/run</code>, <code>GET /lab/health</code>.</p>
-            </div>
-            <p class="hint">
-                <a id="footer-html" href="index.html">Lekce 1</a> ·
-                <a id="footer-blazor" href="index10.html">Lekce 10</a> ·
-                <a id="footer-dilna" href="lab.html">Dílna</a> ·
+            <p class="hint kurz-notes-lead">Kde se kód spouští a co zůstává jen v prohlížeči.</p>
+            <article class="note-block" id="dilna" data-kind="browser">
+                <header class="note-head">
+                    <span class="note-index">01</span>
+                    <h3>V prohlížeči</h3>
+                </header>
+                <p>HTML, CSS, JS a React běží v laboratoři. Rozpracované soubory zůstanou pod <code>course-lab:</code></p>
+                <ul class="note-tags" aria-label="Technologie v prohlížeči">
+                    <li>HTML</li>
+                    <li>CSS</li>
+                    <li>JS</li>
+                    <li>React</li>
+                </ul>
+            </article>
+            <article class="note-block" data-kind="host">
+                <header class="note-head">
+                    <span class="note-index">02</span>
+                    <h3>Na hostu</h3>
+                </header>
+                <p>SQL, Node, Express, TypeScript, NestJS, C# a ASP.NET po lokálním spuštění kurzu.</p>
+                <p class="note-api"><code>POST /lab/run</code><code>GET /lab/health</code></p>
+                <ul class="note-tags" aria-label="Technologie na hostu">
+                    <li>SQL</li>
+                    <li>Node</li>
+                    <li>C#</li>
+                    <li>.NET</li>
+                </ul>
+            </article>
+            <nav class="kurz-foot" aria-label="Rychlé odkazy">
+                <a id="footer-html" href="index.html">Lekce 1</a>
+                <a id="footer-blazor" href="index10.html">Lekce 10</a>
+                <a id="footer-dilna" href="lab.html">Dílna</a>
                 <a id="footer-prednasky" href="#prednasky">Nahoru</a>
-            </p>
-            <p class="hint end-legal">© Kurz webového vývoje</p>
+            </nav>
+            <p class="end-legal">© Kurz webového vývoje</p>
         </section>
     </main>
 </div>

@@ -140,9 +140,10 @@ public static class HostSecurity
                     return Task.CompletedTask;
                 }
 
-                if (HttpMethods.IsGet(ctx.Request.Method) && IsCacheableAsset(ctx.Request.Path))
+                if ((HttpMethods.IsGet(ctx.Request.Method) || HttpMethods.IsHead(ctx.Request.Method)) && IsCacheableAsset(ctx.Request.Path))
                 {
-                    headers.CacheControl = "public,max-age=120";
+                    var env = ctx.RequestServices.GetRequiredService<IHostEnvironment>();
+                    headers.CacheControl = env.IsDevelopment() ? "public,max-age=120" : "public,max-age=604800";
                 }
                 return Task.CompletedTask;
             });
@@ -203,7 +204,8 @@ public static class HostSecurity
                 return;
             }
 
-            ctx.Context.Response.Headers.CacheControl = "public,max-age=3600";
+            var env = ctx.Context.RequestServices.GetRequiredService<IHostEnvironment>();
+            ctx.Context.Response.Headers.CacheControl = env.IsDevelopment() ? "public,max-age=120" : "public,max-age=604800";
         },
     };
 }

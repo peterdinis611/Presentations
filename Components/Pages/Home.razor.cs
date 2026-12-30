@@ -55,4 +55,7 @@ public partial class Home
             "aspnet-todo-api/, blazor-todo-app/"),
     ];
 
+    private const string HomeJsonLd = """
+        {"@context":"https://schema.org","@type":"Course","name":"Kurz webového vývoje","description":"Deset přednášek o webu, od HTML po Azure, s kvízy a dílnou kódu.","inLanguage":"cs","provider":{"@type":"Organization","name":"Kurz webového vývoje"}}
+        """;
 }

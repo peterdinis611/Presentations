@@ -1,11 +1,28 @@
+using System.IO.Compression;
+using System.Text;
 using System.Text.Json;
 using Kurz.Components;
 using Kurz.Services;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(
+    [
+        "application/json",
+        "image/svg+xml",
+        "application/manifest+json",
+    ]);
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
 builder.Services.AddSingleton<LabRuntime>();
 builder.Services.AddLabRateLimiter();
 builder.Services.AddOutputCache(options =>
@@ -61,6 +78,7 @@ builder.WebHost.ConfigureKestrel(options =>
 var app = builder.Build();
 
 app.UseForwardedHeaders();
+app.UseResponseCompression();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -131,6 +149,32 @@ app.Map("/lab/proxy/{runId}/{**path}", async (string runId, string? path, HttpCo
     await lab.ProxyAsync(ctx, runId, path);
 }).CacheOutput(policy => policy.NoCache());
 
+app.MapGet("/robots.txt", (HttpContext ctx, IConfiguration config) =>
+{
+    var origin = PublicOrigin(ctx, config);
+    var body = "User-agent: *\nAllow: /\nDisallow: /lab/run\nDisallow: /lab/stop\nDisallow: /lab/proxy/\nSitemap: " + origin + "/sitemap.xml\n";
+    return Results.Text(body, "text/plain; charset=utf-8");
+}).CacheOutput(policy => policy.NoCache());
+
+app.MapGet("/sitemap.xml", (HttpContext ctx, IConfiguration config) =>
+{
+    var origin = PublicOrigin(ctx, config);
+    var pages = new[]
+    {
+        "/", "/index.html", "/index2.html", "/index3.html", "/index4.html", "/index5.html",
+        "/index6.html", "/index7.html", "/index8.html", "/index9.html", "/index10.html", "/lab.html",
+    };
+    var xml = new StringBuilder();
+    xml.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+    xml.Append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
+    foreach (var page in pages)
+    {
+        xml.Append("<url><loc>").Append(origin).Append(page == "/" ? "/" : page).Append("</loc></url>");
+    }
+    xml.Append("</urlset>");
+    return Results.Text(xml.ToString(), "application/xml; charset=utf-8");
+}).CacheOutput(policy => policy.NoCache());
+
 app.MapStaticAssets();
 app.MapRazorComponents<App>().CacheOutput(HostSecurity.PageCachePolicy);
 
@@ -140,3 +184,10 @@ app.Lifetime.ApplicationStopping.Register(() =>
 });
 
 app.Run();
+
+static string PublicOrigin(HttpContext ctx, IConfiguration config)
+{
+    var configured = config["Course:PublicOrigin"];
+    if (!string.IsNullOrWhiteSpace(configured)) return configured.TrimEnd('/');
+    return ctx.Request.Scheme + "://" + ctx.Request.Host.Value;
+}

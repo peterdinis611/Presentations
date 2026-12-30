@@ -4,13 +4,22 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10141B" />
     <base href="/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts.css?v=20261230k" as="style" />
+    <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/ibm-plex-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="_framework/blazor.web.js" as="script" />
+    <link rel="stylesheet" href="assets/fonts.css?v=20261230k" />
     <HeadOutlet />
+    <link rel="stylesheet" href="assets/controls.css?v=20261230m" />
 </head>
 
 <body data-enhance-nav="false">
     <Routes />
-    <script src="_framework/blazor.web.js"></script>
+    <script src="scripts/controls.js?v=20261230m" defer></script>
+    <script src="_framework/blazor.web.js" defer></script>
 </body>
 
 </html>
