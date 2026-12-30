@@ -55,7 +55,4 @@ public partial class Home
             "aspnet-todo-api/, blazor-todo-app/"),
     ];
 
-    private static readonly string[] GroupOrder =
-        ["Prohlížeč", "Server", "Data", "Provoz", "Cloud", ".NET"];
-
 }

@@ -3,10 +3,14 @@
 <PageTitle>Kurz webového vývoje</PageTitle>
 <HeadContent>
     <script src="scripts/home/theme.js"></script>
-    <link rel="stylesheet" href="assets/home.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/home.css?v=20261230i" />
     <script src="scripts/home/main.js" defer></script>
 </HeadContent>
 
+<div class="kurz-atmosphere" aria-hidden="true"></div>
 <div class="kurz-page">
     <aside class="kurz-side" aria-label="Úvod kurzu">
         <p class="kurz-eyebrow" id="nav-home">Kurz</p>
@@ -46,28 +50,21 @@
             <h2 class="kurz-main-title" id="lessons-heading">Přednášky</h2>
             <p class="hint kurz-main-hint">Pořadí 1–10 · klikni na řádek</p>
 
-            @foreach (var group in GroupOrder)
-            {
-                var rows = Lessons.Where(l => l.Group == group).ToArray();
-                if (rows.Length == 0)
+            <ol class="lesson-list">
+                @foreach (var lesson in Lessons)
                 {
-                    continue;
-                }
-
-                <div class="lesson-group" id="@GroupSlug(group)">
-                    <h3>@group</h3>
-                    @foreach (var lesson in rows)
-                    {
+                    <li class="lesson-item" style="--i: @lesson.Number">
                         <a class="proj-btn" id="@lesson.ElementId" href="@lesson.Href">
-                            <span class="proj-line">
-                                <span class="proj-num">@lesson.Number.</span>
+                            <span class="proj-num">@lesson.Number.ToString("00")</span>
+                            <span class="proj-copy">
                                 <span class="proj-name">@lesson.Title</span>
+                                <span class="proj-meta">@lesson.Summary · <code>@lesson.Project</code></span>
                             </span>
-                            <span class="proj-meta">@lesson.Summary · <code>@lesson.Project</code></span>
+                            <span class="proj-cat" data-cat="@lesson.Group">@lesson.Group</span>
                         </a>
-                    }
-                </div>
-            }
+                    </li>
+                }
+            </ol>
         </section>
 
         <section class="kurz-notes" id="technika" aria-labelledby="technika-heading">
@@ -80,12 +77,6 @@
                 <h3>Na hostu</h3>
                 <p>SQL, Node, Express, TypeScript, NestJS, C# a ASP.NET po spuštění kurzu. API dílny: <code>POST /lab/run</code>, <code>GET /lab/health</code>.</p>
             </div>
-            <p class="hint kurz-credits">
-                Fotografie Powers-Samas (Museums Victoria):
-                <a id="credit-modul" href="https://collections.museumsvictoria.com.au/items/387344">Electronic Module</a>,
-                <a id="credit-buben" href="https://collections.museumsvictoria.com.au/items/387343">Memory Drum</a>
-                (<a id="credit-licence" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
-            </p>
             <p class="hint">
                 <a id="footer-html" href="index.html">Lekce 1</a> ·
                 <a id="footer-blazor" href="index10.html">Lekce 10</a> ·
@@ -96,17 +87,3 @@
         </section>
     </main>
 </div>
-
-@code {
-    private static string GroupSlug(string group) =>
-        group switch
-        {
-            "Prohlížeč" => "skupina-prohlizec",
-            "Server" => "skupina-server",
-            "Data" => "skupina-data",
-            "Provoz" => "skupina-provoz",
-            "Cloud" => "skupina-cloud",
-            ".NET" => "skupina-net",
-            _ => "skupina"
-        };
-}

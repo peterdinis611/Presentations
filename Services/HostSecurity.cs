@@ -8,11 +8,18 @@ public static class HostSecurity
 {
     public const string PageCachePolicy = "pages";
 
-    private static readonly HashSet<string> LocalOrigins = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly string[] LocalOrigins =
+    [
         "http://127.0.0.1:8780",
         "http://localhost:8780",
-    };
+    ];
+
+    public static bool AllowLabServerRun(IConfiguration config, IHostEnvironment env)
+    {
+        // Veřejné nasazení nespouští studentský kód na serveru. Lokální Development ano.
+        if (!env.IsDevelopment()) return false;
+        return config.GetValue("Lab:AllowServerRun", true);
+    }
 
     public static void AddLabRateLimiter(this IServiceCollection services)
     {
@@ -67,21 +74,52 @@ public static class HostSecurity
 
     public static string ClientKey(HttpContext ctx)
     {
-        // Rate limit podle skutečného spojení. X-Forwarded-For od klienta se nebere.
+        // Po UseForwardedHeaders je RemoteIpAddress klient za Azure proxy.
         var ip = ctx.Connection.RemoteIpAddress;
         if (ip is null) return "local";
         if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
         return ip.ToString();
     }
 
-    public static bool IsLocalBrowserOrigin(HttpRequest request)
+    public static bool IsAllowedBrowserOrigin(HttpRequest request)
     {
+        var allowed = AllowedOrigins(request.HttpContext);
         var origin = request.Headers.Origin.ToString();
-        if (!string.IsNullOrWhiteSpace(origin)) return LocalOrigins.Contains(origin);
+        if (!string.IsNullOrWhiteSpace(origin)) return allowed.Contains(NormalizeOrigin(origin));
 
         var referer = request.Headers.Referer.ToString();
         if (string.IsNullOrWhiteSpace(referer)) return true;
-        return LocalOrigins.Any(local => referer.StartsWith(local, StringComparison.OrdinalIgnoreCase));
+        return allowed.Any(item => referer.StartsWith(item, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static HashSet<string> AllowedOrigins(HttpContext ctx)
+    {
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var config = ctx.RequestServices.GetRequiredService<IConfiguration>();
+        var env = ctx.RequestServices.GetRequiredService<IHostEnvironment>();
+
+        foreach (var origin in config.GetSection("Course:AllowedOrigins").Get<string[]>() ?? [])
+        {
+            var normalized = NormalizeOrigin(origin);
+            if (normalized.Length > 0) allowed.Add(normalized);
+        }
+
+        if (env.IsDevelopment())
+        {
+            foreach (var origin in LocalOrigins) allowed.Add(origin);
+        }
+
+        var self = NormalizeOrigin(ctx.Request.Scheme + "://" + ctx.Request.Host.Value);
+        if (self.Length > 0) allowed.Add(self);
+        return allowed;
+    }
+
+    private static string NormalizeOrigin(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri)) return "";
+        if (uri.Scheme is not ("http" or "https")) return "";
+        return uri.GetLeftPart(UriPartial.Authority).TrimEnd('/');
     }
 
     public static IApplicationBuilder UseHostSecurity(this IApplicationBuilder app)
@@ -117,7 +155,7 @@ public static class HostSecurity
                 return;
             }
 
-            if (ctx.WebSockets.IsWebSocketRequest && !IsLocalBrowserOrigin(ctx.Request))
+            if (ctx.WebSockets.IsWebSocketRequest && !IsAllowedBrowserOrigin(ctx.Request))
             {
                 ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
                 await ctx.Response.WriteAsJsonAsync(new { ok = false, error = "WebSocket Origin není povolený." });
@@ -127,10 +165,10 @@ public static class HostSecurity
             if (ctx.Request.Path.StartsWithSegments("/lab")
                 && !HttpMethods.IsGet(ctx.Request.Method)
                 && !HttpMethods.IsHead(ctx.Request.Method)
-                && !IsLocalBrowserOrigin(ctx.Request))
+                && !IsAllowedBrowserOrigin(ctx.Request))
             {
                 ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await ctx.Response.WriteAsJsonAsync(new { ok = false, error = "Laboratoř přijímá požadavky jen z lokálního kurzu." });
+                await ctx.Response.WriteAsJsonAsync(new { ok = false, error = "Laboratoř přijímá požadavky jen z povoleného kurzu." });
                 return;
             }
 

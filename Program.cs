@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Kurz.Components;
 using Kurz.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,33 @@ builder.Services.AddOutputCache(options =>
         .SetVaryByQuery(Array.Empty<string>())
         .Tag("pages"));
 });
-builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://127.0.0.1:8780");
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
+        | ForwardedHeaders.XForwardedProto
+        | ForwardedHeaders.XForwardedHost;
+    // App Service a Container Apps ukončují TLS na proxy. Přímý přístup z internetu sem nepatří.
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddHttpsRedirection(options => options.HttpsPort = 443);
+}
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://127.0.0.1:8780");
+}
+else
+{
+    var port = Environment.GetEnvironmentVariable("PORT");
+    if (!string.IsNullOrWhiteSpace(port))
+    {
+        builder.WebHost.UseUrls("http://0.0.0.0:" + port);
+    }
+}
+
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.Limits.MaxRequestBodySize = 2 * 1024 * 1024;
@@ -33,9 +60,13 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
+    app.UseHttpsRedirection();
 }
 
 app.UseHostSecurity();
@@ -45,11 +76,17 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseAntiforgery();
 app.UseStaticFiles(HostSecurity.CachedStaticFiles());
 
-app.MapGet("/lab/health", (LabRuntime lab) => Results.Json(lab.Health()))
+app.MapGet("/lab/health", (LabRuntime lab, IConfiguration config, IHostEnvironment env) =>
+    Results.Json(lab.Health(HostSecurity.AllowLabServerRun(config, env))))
     .CacheOutput(policy => policy.NoCache());
 
-app.MapPost("/lab/run", async (HttpRequest request, LabRuntime lab, CancellationToken ct) =>
+app.MapPost("/lab/run", async (HttpRequest request, LabRuntime lab, IConfiguration config, IHostEnvironment env, CancellationToken ct) =>
 {
+    if (!HostSecurity.AllowLabServerRun(config, env))
+    {
+        return Results.Json(new { ok = false, error = "Laboratoř na tomto nasazení nespouští kód na serveru." }, statusCode: StatusCodes.Status403Forbidden);
+    }
+
     try
     {
         using var doc = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
@@ -62,8 +99,13 @@ app.MapPost("/lab/run", async (HttpRequest request, LabRuntime lab, Cancellation
     }
 }).DisableAntiforgery().CacheOutput(policy => policy.NoCache());
 
-app.MapPost("/lab/stop", async (HttpRequest request, LabRuntime lab, CancellationToken ct) =>
+app.MapPost("/lab/stop", async (HttpRequest request, LabRuntime lab, IConfiguration config, IHostEnvironment env, CancellationToken ct) =>
 {
+    if (!HostSecurity.AllowLabServerRun(config, env))
+    {
+        return Results.Json(new { ok = false, error = "Laboratoř na tomto nasazení nespouští kód na serveru." }, statusCode: StatusCodes.Status403Forbidden);
+    }
+
     try
     {
         using var doc = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
@@ -77,8 +119,15 @@ app.MapPost("/lab/stop", async (HttpRequest request, LabRuntime lab, Cancellatio
     }
 }).DisableAntiforgery().CacheOutput(policy => policy.NoCache());
 
-app.Map("/lab/proxy/{runId}/{**path}", async (string runId, string? path, HttpContext ctx, LabRuntime lab) =>
+app.Map("/lab/proxy/{runId}/{**path}", async (string runId, string? path, HttpContext ctx, LabRuntime lab, IConfiguration config, IHostEnvironment env) =>
 {
+    if (!HostSecurity.AllowLabServerRun(config, env))
+    {
+        ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await ctx.Response.WriteAsJsonAsync(new { ok = false, error = "Laboratoř na tomto nasazení nespouští kód na serveru." });
+        return;
+    }
+
     await lab.ProxyAsync(ctx, runId, path);
 }).CacheOutput(policy => policy.NoCache());
 

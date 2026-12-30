@@ -231,6 +231,10 @@
     return health;
   }
 
+  function serverRunEnabled() {
+    return Boolean(health && health.ok && health.serverRun !== false);
+  }
+
   function resolveLocal(fromFile, href) {
     if (!href || href.startsWith('http') || href.startsWith('data:') || href.startsWith('//')) return null;
     const clean = href.split('?')[0].split('#')[0].replace(/^\.\//, '');
@@ -457,6 +461,7 @@
     this.root.innerHTML = '';
     this.shell = document.createElement('div');
     this.shell.className = 'lab-shell' + (preview ? '' : ' no-preview');
+    this.shell.setAttribute('data-pane', 'code');
     this.shell.innerHTML = `
       <div class="lab-toolbar">
         <span class="lab-brand">Laboratoř</span>
@@ -467,6 +472,12 @@
         <button type="button" class="lab-btn run" data-act="run">Spustit</button>
         <button type="button" class="lab-btn" data-act="full">Celá obrazovka</button>
         <span class="lab-status">připravuji editor…</span>
+      </div>
+      <div class="lab-panes" role="tablist" aria-label="Zobrazení dílny">
+        <button type="button" class="lab-pane-btn" role="tab" data-pane="files" aria-selected="false">Soubory</button>
+        <button type="button" class="lab-pane-btn is-active" role="tab" data-pane="code" aria-selected="true">Kód</button>
+        <button type="button" class="lab-pane-btn" role="tab" data-pane="preview" aria-selected="false">Náhled</button>
+        <button type="button" class="lab-pane-btn" role="tab" data-pane="console" aria-selected="false">Konzole</button>
       </div>
       <aside class="lab-tree">
         <div class="lab-tree-head"><span>Projekt</span></div>
@@ -499,6 +510,11 @@
     };
     this.els.name.textContent = this.state.title;
     this.shell.addEventListener('click', (e) => {
+      const paneBtn = e.target.closest('[data-pane]');
+      if (paneBtn && paneBtn.classList.contains('lab-pane-btn')) {
+        this.setPane(paneBtn.getAttribute('data-pane'));
+        return;
+      }
       const btn = e.target.closest('[data-act]');
       if (!btn) return;
       const act = btn.getAttribute('data-act');
@@ -549,12 +565,12 @@
       kids.folders.forEach((folder) => {
         const name = folder.split('/').pop();
         const collapsed = Boolean(state.collapsed[folder]);
-        html.push('<button type="button" class="lab-node folder lab-indent-' + Math.min(depth, 4) + '" data-folder="' + folder + '">' + (collapsed ? '▸ ' : '▾ ') + name + '</button>');
+        html.push('<button type="button" class="lab-node folder lab-indent-' + Math.min(depth, 4) + '" data-folder="' + folder + '" aria-expanded="' + (collapsed ? 'false' : 'true') + '"><span class="lab-node-mark" aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span><span class="lab-node-name">' + name + '</span></button>');
         if (!collapsed) walk(folder, depth + 1);
       });
       kids.files.forEach((file) => {
         const name = file.split('/').pop();
-        html.push('<button type="button" class="lab-node lab-indent-' + Math.min(depth, 4) + (file === state.active ? ' active' : '') + '" data-file="' + file + '">' + name + '</button>');
+        html.push('<button type="button" class="lab-node lab-indent-' + Math.min(depth, 4) + (file === state.active ? ' active' : '') + '" data-file="' + file + '"><span class="lab-node-mark" aria-hidden="true">·</span><span class="lab-node-name">' + name + '</span></button>');
       });
     };
     walk('', 0);
@@ -616,7 +632,7 @@
     this.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => this.run());
     this.openFile(this.state.active);
     this.readyForSave = true;
-    this.setStatus(health.ok ? 'server připraven' : 'běh v prohlížeči', health.ok ? 'ok' : '');
+    this.setStatus(serverRunEnabled() ? 'server připraven' : 'běh v prohlížeči', serverRunEnabled() ? 'ok' : '');
     if (this.state.runtime === 'web' || this.state.runtime === 'react' || this.state.runtime === 'sql') this.run();
   };
 
@@ -641,6 +657,7 @@
     }
     this.editor.setModel(this.models[file]);
     this.editor.layout();
+    if (window.matchMedia('(max-width: 1099px), (max-height: 619px)').matches) this.setPane('code');
   };
 
   Lab.prototype.syncActive = function () {
@@ -699,6 +716,17 @@
     this.run();
   };
 
+  Lab.prototype.setPane = function (pane) {
+    if (!pane) return;
+    this.shell.setAttribute('data-pane', pane);
+    this.shell.querySelectorAll('.lab-pane-btn').forEach((btn) => {
+      const on = btn.getAttribute('data-pane') === pane;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (pane === 'code' && this.editor) this.editor.layout();
+  };
+
   Lab.prototype.toggleFull = function () {
     const on = !this.shell.classList.contains('is-full');
     this.shell.classList.toggle('is-full', on);
@@ -748,7 +776,7 @@
         this.els.iframe.hidden = true;
         this.els.sql.hidden = false;
         let result;
-        if (health.ok) {
+        if (serverRunEnabled()) {
           result = await api('/lab/run', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -763,9 +791,9 @@
         return;
       }
 
-      if (!health.ok) {
-        this.setStatus('spusť kurz', 'err');
-        this.log('Node, Express, Nest i C# potřebují lokální server.\nV kořeni kurzu spusť: dotnet run\nPak otevři http://127.0.0.1:8780/\nNode projekty navíc potřebují Node.js, C# nainstalované .NET SDK.');
+      if (!serverRunEnabled()) {
+        this.setStatus('jen lokálně', 'err');
+        this.log('Node, Express, Nest i C# se na veřejném kurzu nespouští.\nOtevři kurz lokálně: dotnet run\nPak http://127.0.0.1:8780/\nNode projekty navíc potřebují Node.js, C# nainstalované .NET SDK.');
         return;
       }
 

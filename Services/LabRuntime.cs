@@ -25,11 +25,12 @@ public sealed class LabRuntime : IDisposable
         _work = Path.Combine(_root, "lab-workspace");
     }
 
-    public object Health() => new
+    public object Health(bool serverRun = true) => new
     {
         ok = true,
         runtime = "blazor",
         work = "lab-workspace",
+        serverRun,
         runtimes = new[] { "web", "react", "ts", "sql", "node", "express", "nest", "dotnet", "aspnet" },
     };
 

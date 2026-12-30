@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Kurz</RootNamespace>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
-    <DefaultItemExcludes>$(DefaultItemExcludes);aspnet-todo-api/**;blazor-todo-app/**;lab-workspace/**;todo-api/**;sql-lab/**;nosql-lab/**;nest-todo-api/**;moje-todo-app/**;devops-lab/**;aws-lab/**;azure-lab/**;_html-source/**;lab-server/**</DefaultItemExcludes>
+    <DefaultItemExcludes>lab-workspace/**;lab-workspace\**;**/node_modules/**;aspnet-todo-api/**;blazor-todo-app/**;todo-api/**;sql-lab/**;nosql-lab/**;nest-todo-api/**;moje-todo-app/**;devops-lab/**;aws-lab/**;azure-lab/**;_html-source/**;lab-server/**;$(DefaultItemExcludes)</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,7 +16,9 @@
   <ItemGroup>
     <Compile Remove="aspnet-todo-api/**;blazor-todo-app/**;lab-workspace/**;todo-api/**;sql-lab/**;nosql-lab/**;nest-todo-api/**;moje-todo-app/**;devops-lab/**;aws-lab/**;azure-lab/**;_html-source/**;lab-server/**" />
     <Content Remove="aspnet-todo-api/**;blazor-todo-app/**;lab-workspace/**;todo-api/**;sql-lab/**;nosql-lab/**;nest-todo-api/**;moje-todo-app/**;devops-lab/**;aws-lab/**;azure-lab/**;_html-source/**;lab-server/**;assets/**;scripts/**;index.html;index2.html;index3.html;index4.html;index5.html;index6.html;index7.html;index8.html;index9.html;index10.html;lab.html" />
-    <None Remove="aspnet-todo-api/**;blazor-todo-app/**;lab-workspace/**" />
+    <None Remove="aspnet-todo-api/**;blazor-todo-app/**;lab-workspace/**;lab-workspace\**" />
+    <Content Remove="lab-workspace/**;lab-workspace\**" />
+    <Watch Remove="lab-workspace/**;lab-workspace\**;**/node_modules/**;todo-api/**;sql-lab/**;nosql-lab/**;nest-todo-api/**;moje-todo-app/**;devops-lab/**;aws-lab/**;azure-lab/**;aspnet-todo-api/**;blazor-todo-app/**" />
   </ItemGroup>
 
 </Project>

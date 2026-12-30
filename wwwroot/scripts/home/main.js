@@ -14,7 +14,7 @@
     }
   }
 
-  apply(root.getAttribute("data-theme") || "light");
+  apply(root.getAttribute("data-theme") || "dark");
 
   if (btn) {
     btn.addEventListener("click", function () {

@@ -2,17 +2,24 @@
 @page "/lab.html"
 <PageTitle>Laboratoř — editor s projekty</PageTitle>
 <HeadContent>
-<link rel="stylesheet" href="assets/ide.css" />
-  <link rel="stylesheet" href="assets/lab.css" />
-  <script src="scripts/lab/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js" as="script" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/ide.css?v=20261230e" />
+    <link rel="stylesheet" href="assets/lab.css?v=20261230h" />
+    <script src="scripts/lab/theme.js"></script>
 </HeadContent>
 
+<div class="lab-atmosphere" aria-hidden="true"></div>
 <div class="lab-page">
     <aside class="lab-side" id="lab-side">
-      <button type="button" class="lab-toggle" id="lab-toggle" aria-expanded="true">Projekty ▾</button>
+      <button type="button" class="lab-toggle" id="lab-toggle" aria-expanded="true" aria-controls="project-list">Skrýt projekty</button>
       <h1>Dílna kódu</h1>
       <p>Piš skutečné soubory ve složkách. Editor je Monaco — stejný základ jako VS Code. <kbd>Ctrl/⌘ + Enter</kbd> spustí projekt.</p>
       <p class="hint" id="server-hint">Kontroluji server…</p>
+      <button type="button" class="lab-theme" id="theme-toggle">Světlý režim</button>
       <div id="project-list"></div>
       <p><a href="/">← Zpět na kurz</a></p>
     </aside>
@@ -21,5 +28,5 @@
     </main>
   </div>
 <script src="assets/projects.js"></script>
-<script src="scripts/lab/main.js"></script>
-<script src="assets/ide.js"></script>
+<script src="scripts/lab/main.js?v=20261230g"></script>
+<script src="assets/ide.js?v=20261230g"></script>
