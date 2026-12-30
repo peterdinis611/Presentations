@@ -1,0 +1,12 @@
+{
+  "name": "presentation-kurz",
+  "private": true,
+  "description": "Kurz webového vývoje — Blazor host, laboratoř a ukázkové projekty",
+  "scripts": {
+    "start": "dotnet run --urls http://127.0.0.1:8780",
+    "lab": "dotnet run --urls http://127.0.0.1:8780"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

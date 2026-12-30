@@ -1,0 +1,30 @@
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #eef1f8;
+  color: #0f172a;
+}
+
+.status-page {
+  min-height: 100vh;
+  background: #eef1f8;
+  color: #0f172a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.status-page main {
+  padding: 48px 24px;
+  max-width: 40rem;
+}
+
+.status-page h1 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+}
+
+.status-page a {
+  color: #2563eb;
+}
