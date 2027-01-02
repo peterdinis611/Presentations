@@ -9,12 +9,14 @@
       { file: 'index8.html', title: 'AWS', ids: ['aws-iam', 'aws-ecr', 'aws-task', 'aws-rds', 'aws-alb', 'aws-pipeline'] },
       { file: 'index9.html', title: 'Azure', ids: ['azure-group', 'azure-acr', 'azure-app', 'azure-vault', 'azure-db', 'azure-scale'] },
       { file: 'index10.html', title: 'C#, ASP.NET a Blazor', ids: ['cs-hello', 'cs-metody', 'cs-todo', 'cs-linq', 'aspnet-health', 'aspnet-todos', 'aspnet-detail', 'aspnet-azure', 'blazor-hello', 'blazor-counter'] },
+      { file: 'index11.html', title: 'Web Components', ids: ['wc-pozdrav', 'wc-atributy', 'wc-shadow', 'wc-slot', 'wc-udalost', 'wc-karta', 'wc-ts-pozdrav', 'wc-ts-stitek', 'wc-ts-udalost', 'wc-ts-karta'] },
     ];
 
     const params = new URLSearchParams(location.search);
     const lesson = params.get('lesson') || '';
     const start = params.get('p') || '';
 
+    let listReady = false;
     function renderList(active) {
       const box = document.getElementById('project-list');
       box.innerHTML = LESSONS.map((g) => {
@@ -37,6 +39,11 @@
           inner.inert = closed;
         });
       });
+      if (listReady) page.classList.add('is-ready');
+      else {
+        listReady = true;
+        window.setTimeout(() => page.classList.add('is-ready'), 700);
+      }
     }
 
     function openProject(id) {
@@ -65,18 +72,41 @@
       toggle.textContent = collapsed ? 'Projekty' : 'Skrýt projekty';
       toggle.setAttribute('aria-label', collapsed ? 'Zobrazit projekty' : 'Skrýt projekty');
     }
+    function reduceMotion() {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
     function setSideCollapsed(collapsed, persist) {
-      side.classList.toggle('is-collapsed', collapsed);
-      page.classList.toggle('is-side-closed', collapsed);
-      syncToggle();
+      window.clearTimeout(side._closeTimer);
+      side.classList.remove('is-opening', 'is-closing');
+      if (collapsed) {
+        if (!reduceMotion() && persist) side.classList.add('is-closing');
+        page.classList.add('is-side-closed');
+        const finishClose = () => {
+          side.classList.add('is-collapsed');
+          side.classList.remove('is-closing');
+          syncToggle();
+          layoutEditors();
+        };
+        if (!reduceMotion() && persist) side._closeTimer = window.setTimeout(finishClose, 220);
+        else finishClose();
+      } else {
+        side.classList.remove('is-collapsed');
+        page.classList.remove('is-side-closed');
+        if (!reduceMotion() && persist) side.classList.add('is-opening');
+        syncToggle();
+        if (!reduceMotion() && persist) {
+          window.setTimeout(() => side.classList.remove('is-opening'), 520);
+        }
+      }
       if (persist) {
         try { localStorage.setItem(SIDE_KEY, collapsed ? '1' : '0'); } catch (_) {}
       }
       requestAnimationFrame(layoutEditors);
-      setTimeout(layoutEditors, 220);
+      setTimeout(layoutEditors, 340);
     }
     toggle.addEventListener('click', () => {
-      setSideCollapsed(!side.classList.contains('is-collapsed'), true);
+      const closing = !side.classList.contains('is-collapsed') && !side.classList.contains('is-closing');
+      setSideCollapsed(closing, true);
     });
     let startCollapsed = window.matchMedia('(max-width: 900px)').matches;
     try {
@@ -89,17 +119,23 @@
     const themeBtn = document.getElementById('theme-toggle');
     function syncTheme() {
       const light = document.documentElement.getAttribute('data-theme') === 'light';
-      themeBtn.textContent = light ? 'Tmavý režim' : 'Světlý režim';
+      const label = light ? 'Tmavý režim' : 'Světlý režim';
+      if (window.KurzThemeMotion) window.KurzThemeMotion.setLabel(themeBtn, label);
+      themeBtn.setAttribute('aria-label', label);
       themeBtn.setAttribute('aria-pressed', light ? 'true' : 'false');
     }
-    themeBtn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    function applyTheme(next) {
       document.documentElement.setAttribute('data-theme', next);
       try { localStorage.setItem('presentation-theme', next); } catch (_) {}
       syncTheme();
       if (window.monaco) {
         window.monaco.editor.setTheme(next === 'light' ? 'vs' : 'vs-dark');
       }
+    }
+    themeBtn.addEventListener('click', (event) => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      if (window.KurzThemeMotion) window.KurzThemeMotion.run(() => applyTheme(next), event);
+      else applyTheme(next);
     });
     syncTheme();
 

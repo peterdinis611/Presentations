@@ -21,16 +21,18 @@
     if (reveal) reveal.href = next === 'light' ? REVEAL_LIGHT : REVEAL_DARK;
     const btn = document.getElementById('theme-toggle');
     if (btn) {
-      btn.textContent = next === 'light' ? '🌙' : '☀️';
+      if (window.KurzThemeMotion) window.KurzThemeMotion.decorate(btn);
       btn.title = next === 'light' ? 'Tmavý režim' : 'Světlý režim';
       btn.setAttribute('aria-label', btn.title);
     }
     highlightCodeBlocks();
   }
 
-  document.getElementById('theme-toggle').addEventListener('click', () => {
+  document.getElementById('theme-toggle').addEventListener('click', (event) => {
     const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    applyTheme(cur === 'light' ? 'dark' : 'light');
+    const next = cur === 'light' ? 'dark' : 'light';
+    if (window.KurzThemeMotion) window.KurzThemeMotion.run(() => applyTheme(next), event);
+    else applyTheme(next);
   });
 
   (function syncThemeUi() {
@@ -41,8 +43,9 @@
     if (hl) hl.href = t === 'light' ? HLJS_LIGHT : HLJS_DARK;
     const btn = document.getElementById('theme-toggle');
     if (btn) {
-      btn.textContent = t === 'light' ? '🌙' : '☀️';
+      if (window.KurzThemeMotion) window.KurzThemeMotion.decorate(btn);
       btn.title = t === 'light' ? 'Tmavý režim' : 'Světlý režim';
+      btn.setAttribute('aria-label', btn.title);
     }
   })();
 

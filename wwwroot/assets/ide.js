@@ -8,13 +8,22 @@
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
-      if (document.querySelector('script[src="' + src + '"]')) {
-        resolve();
+      const existing = document.querySelector('script[src="' + src + '"]');
+      if (existing) {
+        if (existing.dataset.loaded === '1') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Nelze načíst ' + src)), { once: true });
         return;
       }
       const s = document.createElement('script');
       s.src = src;
-      s.onload = () => resolve();
+      s.onload = () => {
+        s.dataset.loaded = '1';
+        resolve();
+      };
       s.onerror = () => reject(new Error('Nelze načíst ' + src));
       document.head.appendChild(s);
     });
@@ -250,9 +259,45 @@
     return out.join('/');
   }
 
-  function buildWebSrcDoc(state) {
+  let babelReady = null;
+
+  async function ensureBabel() {
+    if (window.Babel && typeof window.Babel.transform === 'function') return;
+    if (!babelReady) {
+      babelReady = (async () => {
+        const src = 'https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js';
+        const existing = document.querySelector('script[src="' + src + '"]');
+        if (existing) existing.remove();
+        const define = window.define;
+        try {
+          if (define) window.define = undefined;
+          await loadScript(src);
+        } finally {
+          if (define) window.define = define;
+        }
+        if (!window.Babel || typeof window.Babel.transform !== 'function') {
+          throw new Error('Překladač TypeScriptu se nenačetl');
+        }
+      })();
+    }
+    await babelReady;
+  }
+
+  function compileWebScript(path, source) {
+    if (!path.endsWith('.ts') && !path.endsWith('.tsx')) return String(source);
+    const compiled = window.Babel.transform(String(source), {
+      filename: path,
+      presets: ['typescript'],
+    }).code;
+    return compiled || '';
+  }
+
+  async function buildWebSrcDoc(state) {
     const entry = state.files['index.html'] != null ? 'index.html' : state.entry;
     let html = state.files[entry] || '<p>Chybí index.html</p>';
+    const needsTs = Object.keys(state.files).some((f) => f.endsWith('.ts') || f.endsWith('.tsx'))
+      || /<script\b[^>]*src=["'][^"']+\.tsx?["']/i.test(html);
+    if (needsTs) await ensureBabel();
     html = html.replace(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi, (full, href) => {
       const path = resolveLocal(entry, href);
       if (path && state.files[path] != null && path.endsWith('.css')) {
@@ -260,13 +305,23 @@
       }
       return full;
     });
+    const scriptErrors = [];
     html = html.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*>\s*<\/script>/gi, (full, src) => {
       const path = resolveLocal(entry, src);
       if (path && state.files[path] != null) {
-        return '<script>\n' + String(state.files[path]).replace(/<\/script/gi, '<\\/script') + '\n<\/script>';
+        try {
+          const code = compileWebScript(path, state.files[path]);
+          return '<script>\n' + String(code).replace(/<\/script/gi, '<\\/script') + '\n<\/script>';
+        } catch (err) {
+          scriptErrors.push(path + ': ' + (err && err.message ? err.message : String(err)));
+          return '';
+        }
       }
       return full;
     });
+    if (scriptErrors.length) {
+      html = '<pre style="color:#b91c1c;padding:16px;white-space:pre-wrap;">' + scriptErrors.join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>';
+    }
     const hook = `<script>
       (function () {
         const send = (type, args) => parent.postMessage({ labConsole: true, type, args: args.map(String) }, '*');
@@ -290,7 +345,7 @@
   }
 
   async function ensureReactLibs() {
-    if (!window.Babel) await loadScript('https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js');
+    await ensureBabel();
     if (!window.React) await loadScript('https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js');
     if (!window.ReactDOM) await loadScript('https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.development.js');
   }
@@ -498,6 +553,12 @@
       </div>
     `;
     this.root.appendChild(this.shell);
+    this.shell.classList.add('is-entering');
+    window.setTimeout(() => {
+      if (!this.shell) return;
+      this.shell.classList.remove('is-entering');
+      this.shell.classList.add('is-ready');
+    }, 640);
     this.els = {
       name: this.shell.querySelector('.lab-project-name'),
       status: this.shell.querySelector('.lab-status'),
@@ -546,11 +607,20 @@
   Lab.prototype.setStatus = function (text, kind) {
     this.els.status.textContent = text;
     this.els.status.className = 'lab-status' + (kind ? ' ' + kind : '');
+    if (text === 'spouštím…') this.els.status.classList.add('is-busy');
+  };
+
+  Lab.prototype.markFresh = function (el) {
+    if (!el) return;
+    el.classList.remove('is-fresh');
+    void el.offsetWidth;
+    el.classList.add('is-fresh');
   };
 
   Lab.prototype.log = function (line) {
     this.els.console.textContent += (this.els.console.textContent ? '\n' : '') + line;
     this.els.console.scrollTop = this.els.console.scrollHeight;
+    this.markFresh(this.els.console);
   };
 
   Lab.prototype.clearConsole = function () {
@@ -757,12 +827,17 @@
     this.clearConsole();
     this.setStatus('spouštím…');
     const runtime = this.state.runtime;
+    const runBtn = this.shell.querySelector('[data-act="run"]');
+    this.shell.classList.add('is-running');
+    if (runBtn) runBtn.classList.add('is-running');
     try {
       if (runtime === 'web') {
         this.els.sql.hidden = true;
         this.els.iframe.hidden = false;
-        this.els.iframe.srcdoc = buildWebSrcDoc(this.state);
-        this.setStatus('náhled HTML/CSS/JS', 'ok');
+        this.els.iframe.srcdoc = await buildWebSrcDoc(this.state);
+        const hasTs = Object.keys(this.state.files).some((f) => f.endsWith('.ts') || f.endsWith('.tsx'));
+        this.setStatus(hasTs ? 'náhled HTML/CSS/TS' : 'náhled HTML/CSS/JS', 'ok');
+        this.markFresh(this.els.iframe);
         return;
       }
       if (runtime === 'react') {
@@ -770,6 +845,7 @@
         this.els.iframe.hidden = false;
         this.els.iframe.srcdoc = await buildReactSrcDoc(this.state);
         this.setStatus('náhled React', 'ok');
+        this.markFresh(this.els.iframe);
         return;
       }
       if (runtime === 'sql') {
@@ -787,6 +863,7 @@
         }
         renderSql(this.els.sql, result);
         this.setStatus(result.ok ? 'SQL hotovo' : 'SQL chyba', result.ok ? 'ok' : 'err');
+        this.markFresh(this.els.sql);
         if (!result.ok) this.log(result.stderr || result.error || 'chyba');
         return;
       }
@@ -834,6 +911,9 @@
     } catch (err) {
       this.setStatus('chyba', 'err');
       this.log(String(err && err.stack || err));
+    } finally {
+      this.shell.classList.remove('is-running');
+      if (runBtn) runBtn.classList.remove('is-running');
     }
   };
 
@@ -858,8 +938,18 @@
     await checkHealth();
     mountAll();
     if (window.Reveal) {
-      window.Reveal.on('slidechanged', layoutAll);
-      window.Reveal.on('ready', layoutAll);
+      const replayLabSlide = (slide) => {
+        layoutAll();
+        if (!slide || !slide.classList.contains('lab-slide')) return;
+        const shell = slide.querySelector('.lab-shell');
+        if (!shell) return;
+        shell.classList.remove('is-entering');
+        void shell.offsetWidth;
+        shell.classList.add('is-entering');
+        window.setTimeout(() => shell.classList.remove('is-entering'), 640);
+      };
+      window.Reveal.on('slidechanged', (event) => replayLabSlide(event.currentSlide));
+      window.Reveal.on('ready', () => replayLabSlide(window.Reveal.getCurrentSlide()));
     }
     window.addEventListener('resize', layoutAll);
   }

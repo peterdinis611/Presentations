@@ -83,6 +83,18 @@
   animation: shell-in 480ms var(--lab-ease) both;
 }
 
+.lab-shell.is-ready:not(.is-entering):not(.is-full) {
+  animation: none;
+}
+
+.lab-shell.is-entering {
+  animation: shell-in 520ms var(--lab-ease) both;
+}
+
+.reveal .slides section.lab-slide.present .lab-shell {
+  animation: shell-in 560ms var(--lab-ease) both;
+}
+
 [data-theme="light"] .lab-shell {
   --lab-bg: #F4F6FA;
   --lab-panel: #FFFFFF;
@@ -105,6 +117,7 @@
   min-height: 100vh;
   grid-template-columns: 240px minmax(0, 1.2fr) minmax(280px, 0.9fr);
   grid-template-rows: auto minmax(0, 1fr) 160px;
+  animation: full-in 280ms var(--lab-ease);
 }
 
 .lab-shell.no-preview {
@@ -157,8 +170,12 @@
   white-space: nowrap;
 }
 
-.lab-status.ok { color: var(--lab-ok); }
-.lab-status.err { color: var(--lab-danger); }
+.lab-status.ok { color: var(--lab-ok); animation: status-pop 420ms var(--lab-ease); }
+.lab-status.err { color: var(--lab-danger); animation: status-pop 420ms var(--lab-ease); }
+.lab-status.is-busy {
+  color: var(--lab-acc);
+  animation: status-pulse 900ms ease-in-out infinite;
+}
 
 .lab-btn {
   min-height: 44px;
@@ -203,6 +220,19 @@
   filter: brightness(1.06);
 }
 
+.lab-btn.run.is-running {
+  animation: run-pulse 860ms ease-in-out infinite;
+}
+
+.lab-btn.run.is-running::after {
+  animation: none;
+  transform: translateX(-120%);
+}
+
+.lab-shell.is-running .lab-status {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lab-acc) 35%, transparent);
+}
+
 .lab-panes {
   display: none;
   grid-column: 1 / -1;
@@ -230,6 +260,7 @@
   background: color-mix(in srgb, var(--lab-acc) 16%, transparent);
   border-color: var(--lab-acc);
   color: var(--lab-text);
+  animation: pane-tab-on 240ms var(--lab-ease);
 }
 
 .lab-pane-btn:active { transform: scale(0.98); }
@@ -294,7 +325,24 @@
 .lab-node.active {
   background: color-mix(in srgb, var(--lab-acc) 16%, transparent);
   color: var(--lab-acc);
+  box-shadow: inset 2px 0 0 var(--lab-acc);
 }
+
+.lab-shell.is-entering .lab-node,
+.reveal .slides section.lab-slide.present .lab-node {
+  animation: node-in 320ms var(--lab-ease) both;
+}
+
+.lab-shell.is-entering .lab-node:nth-child(1),
+.reveal .slides section.lab-slide.present .lab-node:nth-child(1) { animation-delay: 40ms; }
+.lab-shell.is-entering .lab-node:nth-child(2),
+.reveal .slides section.lab-slide.present .lab-node:nth-child(2) { animation-delay: 70ms; }
+.lab-shell.is-entering .lab-node:nth-child(3),
+.reveal .slides section.lab-slide.present .lab-node:nth-child(3) { animation-delay: 100ms; }
+.lab-shell.is-entering .lab-node:nth-child(4),
+.reveal .slides section.lab-slide.present .lab-node:nth-child(4) { animation-delay: 130ms; }
+.lab-shell.is-entering .lab-node:nth-child(n+5),
+.reveal .slides section.lab-slide.present .lab-node:nth-child(n+5) { animation-delay: 150ms; }
 
 .lab-node.folder { color: var(--lab-muted); font-weight: 600; }
 .lab-indent-1 { padding-left: 24px; }
@@ -335,7 +383,12 @@
 }
 
 .lab-tab:hover { color: var(--lab-text); }
-.lab-tab.active { color: var(--lab-text); background: var(--lab-bg); }
+.lab-tab.active {
+  color: var(--lab-text);
+  background: var(--lab-bg);
+  box-shadow: inset 0 -2px 0 var(--lab-acc);
+  animation: tab-on 220ms var(--lab-ease);
+}
 .lab-tab .x { margin-left: 8px; opacity: 0.7; }
 
 .lab-monaco,
@@ -373,6 +426,12 @@
   width: 100%;
   border: 0;
   background: #fff;
+}
+
+.lab-preview iframe.is-fresh,
+.lab-sql-out.is-fresh,
+.lab-console pre.is-fresh {
+  animation: pane-in 340ms var(--lab-ease);
 }
 
 .lab-sql-out {
@@ -462,6 +521,39 @@ body.lab-full-open { overflow: hidden; }
   78%, 100% { transform: translateX(120%); }
 }
 
+@keyframes status-pop {
+  from { opacity: 0.35; transform: translateY(4px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes status-pulse {
+  50% { opacity: 0.55; }
+}
+
+@keyframes run-pulse {
+  50% { filter: brightness(1.12); box-shadow: 0 10px 24px var(--lab-glow); }
+}
+
+@keyframes pane-tab-on {
+  from { transform: translateY(3px); }
+  to { transform: none; }
+}
+
+@keyframes tab-on {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@keyframes node-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes full-in {
+  from { opacity: 0.72; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (max-width: 1099px), (max-height: 619px) {
   .lab-shell,
   .lab-shell.is-full,
@@ -549,7 +641,21 @@ body.lab-full-open { overflow: hidden; }
   .lab-node,
   .lab-tab,
   .lab-shell,
+  .lab-shell.is-entering,
+  .lab-shell.is-full,
   .lab-btn.run::after,
+  .lab-btn.run.is-running,
+  .lab-status.ok,
+  .lab-status.err,
+  .lab-status.is-busy,
+  .lab-pane-btn.is-active,
+  .lab-tab.active,
+  .lab-node,
+  .lab-preview iframe.is-fresh,
+  .lab-sql-out.is-fresh,
+  .lab-console pre.is-fresh,
+  .reveal .slides section.lab-slide.present .lab-shell,
+  .reveal .slides section.lab-slide.present .lab-node,
   .lab-shell[data-pane] .lab-tree,
   .lab-shell[data-pane] .lab-editor-col,
   .lab-shell[data-pane] .lab-preview,

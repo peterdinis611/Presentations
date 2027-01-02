@@ -1,6 +1,6 @@
 # Kurz webového vývoje
 
-Jeden Blazor Web App projekt: deset navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné ukázky. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
+Jeden Blazor Web App projekt: jedenáct navazujících přednášek v prohlížeči, živá laboratoř s editorem Monaco a spustitelné ukázky. Texty lekcí jsou česky. Prezentace běží na Reveal.js, umí světlý i tmavý režim a kvízy.
 
 Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `/lab.html` píšeš skutečné soubory ve složkách, ukládají se do prohlížeče a po **Spustit** se kód opravdu provede.
 
@@ -22,12 +22,13 @@ Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `/lab.html
 | `Components/Pages/Lekce8.razor` | Lekce 8 — AWS (`/index8.html`) |
 | `Components/Pages/Lekce9.razor` | Lekce 9 — Azure (`/index9.html`) |
 | `Components/Pages/Lekce10.razor` | Lekce 10 — C#, ASP.NET, Blazor, Azure (`/index10.html`) |
+| `Components/Pages/Lekce11.razor` | Lekce 11 — Web Components, Shadow DOM, sloty, TypeScript (`/index11.html`) |
 | `Components/Pages/Lab.razor` | Celá dílna: strom projektů, Monaco, náhled, konzole (`/lab.html`) |
 | `Services/LabRuntime.cs` | Spouštění Node / SQL / Nest / C# z laboratoře |
 | `wwwroot/scripts/` | Skripty přednášek a laboratoře |
 | `wwwroot/assets/ide.js` | Editor, souborový systém, běh kódu |
 | `wwwroot/assets/projects.js` | Startovní projekty laboratoře (složky + soubory) |
-| `wwwroot/assets/deck.css`, `wwwroot/assets/deck.js` | Společný vzhled lekcí 3–10 |
+| `wwwroot/assets/deck.css`, `wwwroot/assets/deck.js` | Společný vzhled lekcí 3–11 |
 | `moje-todo-app/` | Hotová React + Redux aplikace z lekce 2 |
 | `todo-api/` | Hotové Express + SQLite API z lekce 3 |
 | `sql-lab/` | SQL ukázky: vztahy, JOIN, transakce |
@@ -39,7 +40,7 @@ Laboratoř je součást kurzu, ne jen ukázka: ve slidu i na stránce `/lab.html
 | `aspnet-todo-api/` | Hotové ASP.NET Core API, Dockerfile a Azure YAML z lekce 10 |
 | `blazor-todo-app/` | Hotová Blazor Web App se seznamem úkolů z lekce 10 |
 
-Doporučené pořadí: `/index.html` → `/index2.html` → `/index3.html` → `/index4.html` → `/index5.html` → `/index6.html` → `/index7.html` → `/index8.html` → `/index9.html` → `/index10.html`.
+Doporučené pořadí: `/index.html` → `/index2.html` → `/index3.html` → `/index4.html` → `/index5.html` → `/index6.html` → `/index7.html` → `/index8.html` → `/index9.html` → `/index10.html` → `/index11.html`.
 
 ---
 
@@ -490,6 +491,38 @@ Podrobnosti: [aspnet-todo-api/README.md](aspnet-todo-api/README.md), [blazor-tod
 
 ---
 
+## Lekce 11 — `index11.html`
+
+Web Components: vlastní HTML značky v prohlížeči, bez frameworku.
+
+**Obsah**
+
+- Custom Elements, název s pomlčkou, `customElements.define`
+- Životní cyklus: `connectedCallback`, `attributeChangedCallback`
+- `observedAttributes`, atribut vs. property
+- Shadow DOM, `mode: "open"`, oddělené styly
+- `<slot>`, pojmenované sloty, `<template>`
+- `CustomEvent`, `bubbles`, `composed`, `detail`
+- Kdy stačí Web Component a kdy framework
+- TypeScript: typované metody, `getAttribute`, `CustomEvent<T>`
+
+**Laboratoř v lekci**
+
+- `wc-pozdrav` — první `<kurz-pozdrav>`
+- `wc-atributy` — změna atributu `jmeno`
+- `wc-shadow` — štítek ve Shadow DOM
+- `wc-slot` — karta se sloty
+- `wc-udalost` — počítadlo a `kurz-klik`
+- `wc-karta` — složená karta s událostí
+- `wc-ts-pozdrav` — TypeScript `<kurz-pozdrav>`
+- `wc-ts-stitek` — TypeScript Shadow DOM
+- `wc-ts-udalost` — TypeScript `CustomEvent`
+- `wc-ts-karta` — TypeScript karta s událostí
+
+Náhled běží v prohlížeči. JS i `.ts` vkládá dílna přes `<script src>`. TypeScript se v náhledu přeloží na JavaScript.
+
+---
+
 ## Skripty stránek
 
 Skripty lekcí jsou ve `wwwroot/scripts/`:
@@ -506,6 +539,7 @@ wwwroot/scripts/
 ├── index8/theme.js    index8/main.js
 ├── index9/theme.js    index9/main.js
 ├── index10/theme.js   index10/main.js
+├── index11/theme.js   index11/main.js
 └── lab/theme.js       lab/main.js
 ```
 

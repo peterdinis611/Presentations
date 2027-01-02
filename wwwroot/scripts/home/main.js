@@ -9,8 +9,9 @@
     localStorage.setItem("presentation-theme", next);
     if (btn) {
       var isLight = next === "light";
-      btn.textContent = isLight ? "Tmavý režim" : "Světlý režim";
-      btn.setAttribute("aria-label", btn.textContent);
+      var label = isLight ? "Tmavý režim" : "Světlý režim";
+      if (window.KurzThemeMotion) window.KurzThemeMotion.setLabel(btn, label);
+      btn.setAttribute("aria-label", label);
       btn.setAttribute("aria-pressed", isLight ? "false" : "true");
     }
   }
@@ -18,9 +19,11 @@
   apply(root.getAttribute("data-theme") || "dark");
 
   if (btn) {
-    btn.addEventListener("click", function () {
+    btn.addEventListener("click", function (event) {
       var cur = root.getAttribute("data-theme") || "light";
-      apply(cur === "light" ? "dark" : "light");
+      var next = cur === "light" ? "dark" : "light";
+      if (window.KurzThemeMotion) window.KurzThemeMotion.run(function () { apply(next); }, event);
+      else apply(next);
     });
   }
 

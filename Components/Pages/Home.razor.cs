@@ -53,9 +53,13 @@ public partial class Home
             "C#, ASP.NET a Blazor — API i UI na Azure",
             "API, komponenty, nasazení",
             "aspnet-todo-api/, blazor-todo-app/"),
+        new(11, "Prohlížeč", "lekce-wc", "index11.html",
+            "Web Components — vlastní HTML značky",
+            "Custom Elements, Shadow DOM, TypeScript",
+            "Cvičení v dílně"),
     ];
 
     private const string HomeJsonLd = """
-        {"@context":"https://schema.org","@type":"Course","name":"Kurz webového vývoje","description":"Deset přednášek o webu, od HTML po Azure, s kvízy a dílnou kódu.","inLanguage":"cs","provider":{"@type":"Organization","name":"Kurz webového vývoje"}}
+        {"@context":"https://schema.org","@type":"Course","name":"Kurz webového vývoje","description":"Jedenáct přednášek o webu, od HTML po Web Components, s kvízy a dílnou kódu.","inLanguage":"cs","provider":{"@type":"Organization","name":"Kurz webového vývoje"}}
         """;
 }

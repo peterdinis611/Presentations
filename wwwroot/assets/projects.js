@@ -4364,5 +4364,509 @@ app.Run();
     },
   };
 
+  P['wc-pozdrav'] = {
+    title: 'První Custom Element',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>kurz-pozdrav</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <h1>Web Component</h1>
+  <kurz-pozdrav jmeno="kurz"></kurz-pozdrav>
+  <p class="err-links"><a href="404.html">Ukázka 404</a> · <a href="500.html">Ukázka 500</a></p>
+  <script src="js/app.js"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; background: #f0fdfa; color: #134e4a; }
+kurz-pozdrav { display: block; font-size: 1.4rem; font-weight: 700; }
+`,
+      'js/app.js': `class KurzPozdrav extends HTMLElement {
+  connectedCallback() {
+    // Doplň: přečti atribut jmeno a vypiš Ahoj, …
+    this.textContent = 'Doplň pozdrav';
+  }
+}
+
+// Doplň: customElements.define('kurz-pozdrav', KurzPozdrav);
+`,
+    }),
+  };
+
+  P['wc-atributy'] = {
+    title: 'Atributy komponenty',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Atributy</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <kurz-pozdrav id="pozdrav" jmeno="Anna"></kurz-pozdrav>
+  <p><button type="button" id="prepni">Změnit jméno</button></p>
+  <script src="js/app.js"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; }
+kurz-pozdrav { display: block; font-size: 1.3rem; margin-bottom: 12px; }
+button { padding: 8px 12px; }
+`,
+      'js/app.js': `class KurzPozdrav extends HTMLElement {
+  // Doplň observedAttributes, ať hlídá 'jmeno'
+
+  connectedCallback() {
+    this.vykresli();
+  }
+
+  attributeChangedCallback() {
+    this.vykresli();
+  }
+
+  vykresli() {
+    this.textContent = 'Ahoj, ' + (this.getAttribute('jmeno') || 'světe');
+  }
+}
+
+customElements.define('kurz-pozdrav', KurzPozdrav);
+
+document.getElementById('prepni')?.addEventListener('click', () => {
+  const el = document.getElementById('pozdrav');
+  const dalsi = el.getAttribute('jmeno') === 'Anna' ? 'Petr' : 'Anna';
+  el.setAttribute('jmeno', dalsi);
+});
+`,
+    }),
+  };
+
+  P['wc-shadow'] = {
+    title: 'Shadow DOM štítek',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shadow DOM</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <p><span>span na stránce</span></p>
+  <kurz-stitek>kurz 2027</kurz-stitek>
+  <script src="js/app.js"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; }
+span { color: crimson; font-weight: 700; }
+`,
+      'js/app.js': `class KurzStitek extends HTMLElement {
+  connectedCallback() {
+    // Doplň: attachShadow({ mode: 'open' }), styl pro vnitřní span a <slot>
+    this.textContent = this.textContent;
+  }
+}
+
+customElements.define('kurz-stitek', KurzStitek);
+`,
+    }),
+  };
+
+  P['wc-slot'] = {
+    title: 'Karta se sloty',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sloty</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <kurz-karta>
+    <span slot="nadpis">Lekce 11</span>
+    Web Components skládají vlastní HTML značky.
+  </kurz-karta>
+  <script src="js/app.js"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; background: #f8fafc; }
+`,
+      'js/app.js': `class KurzKarta extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = \`
+      <style>
+        article { padding: 16px; border: 1px solid #99f6e4; border-radius: 12px; background: #f0fdfa; }
+        h3 { margin: 0 0 8px; }
+      </style>
+      <article>
+        <!-- Doplň slot name="nadpis" a výchozí slot -->
+        <h3>Nadpis</h3>
+        <p>Text</p>
+      </article>
+    \`;
+  }
+}
+
+customElements.define('kurz-karta', KurzKarta);
+`,
+    }),
+  };
+
+  P['wc-udalost'] = {
+    title: 'Počítadlo s událostí',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Událost</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <kurz-pocitadlo></kurz-pocitadlo>
+  <p id="stav">Zatím 0</p>
+  <script src="js/app.js"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; }
+`,
+      'js/app.js': `class KurzPocitadlo extends HTMLElement {
+  pocet = 0;
+
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = '<button type="button">Klikni</button>';
+    root.querySelector('button').addEventListener('click', () => {
+      this.pocet += 1;
+      // Doplň: dispatchEvent CustomEvent 'kurz-klik' s bubbles, composed a detail.pocet
+      console.log('pocet', this.pocet);
+    });
+  }
+}
+
+customElements.define('kurz-pocitadlo', KurzPocitadlo);
+
+document.querySelector('kurz-pocitadlo')?.addEventListener('kurz-klik', (e) => {
+  document.getElementById('stav').textContent = 'Počet: ' + e.detail.pocet;
+});
+`,
+    }),
+  };
+
+  P['wc-karta'] = {
+    title: 'Složená karta kurzu',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'js'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Karta kurzu</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <h1>Vyber lekci</h1>
+  <kurz-karta lekce="HTML">
+    <span slot="nadpis">Lekce 1</span>
+    Značky, formuláře a první stránka.
+  </kurz-karta>
+  <kurz-karta lekce="Web Components">
+    <span slot="nadpis">Lekce 11</span>
+    Vlastní elementy a Shadow DOM.
+  </kurz-karta>
+  <p id="vyber">Zatím nic</p>
+  <p class="err-links"><a href="404.html">Ukázka 404</a> · <a href="500.html">Ukázka 500</a></p>
+  <script src="js/app.js"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; background: #f8fafc; color: #0f172a; }
+kurz-karta { display: block; margin: 12px 0; max-width: 420px; }
+`,
+      'js/app.js': `class KurzKarta extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = \`
+      <style>
+        article { padding: 16px; border-radius: 14px; border: 1px solid #cbd5e1; background: white; }
+        h3 { margin: 0 0 8px; }
+        button { margin-top: 10px; padding: 8px 12px; }
+      </style>
+      <article>
+        <h3><slot name="nadpis">Lekce</slot></h3>
+        <p><slot></slot></p>
+        <button type="button">Vybrat</button>
+      </article>
+    \`;
+    root.querySelector('button').addEventListener('click', () => {
+      // Doplň CustomEvent 'kurz-vyber' s detail.lekce z atributu lekce
+      console.log(this.getAttribute('lekce'));
+    });
+  }
+}
+
+customElements.define('kurz-karta', KurzKarta);
+
+document.addEventListener('kurz-vyber', (e) => {
+  document.getElementById('vyber').textContent = 'Vybráno: ' + e.detail.lekce;
+});
+`,
+    }),
+  };
+
+  const WC_TSCONFIG = `{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "ESNext",
+    "strict": true,
+    "lib": ["DOM", "ES2021"]
+  }
+}
+`;
+
+  P['wc-ts-pozdrav'] = {
+    title: 'TypeScript Custom Element',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'src'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'tsconfig.json': WC_TSCONFIG,
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>kurz-pozdrav TS</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <h1>Web Component v TypeScriptu</h1>
+  <kurz-pozdrav jmeno="kurz"></kurz-pozdrav>
+  <p class="err-links"><a href="404.html">Ukázka 404</a> · <a href="500.html">Ukázka 500</a></p>
+  <script src="src/pozdrav.ts"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; background: #eff6ff; color: #1e3a8a; }
+kurz-pozdrav { display: block; font-size: 1.4rem; font-weight: 700; }
+`,
+      'src/pozdrav.ts': `class KurzPozdrav extends HTMLElement {
+  connectedCallback(): void {
+    // Doplň: přečti atribut jmeno a vypiš Ahoj, …
+    this.textContent = 'Doplň pozdrav';
+  }
+}
+
+// Doplň: customElements.define('kurz-pozdrav', KurzPozdrav);
+`,
+    }),
+  };
+
+  P['wc-ts-stitek'] = {
+    title: 'TypeScript Shadow DOM',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'src'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'tsconfig.json': WC_TSCONFIG,
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>kurz-stitek TS</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <p><span>span na stránce</span></p>
+  <kurz-stitek>kurz 2027</kurz-stitek>
+  <script src="src/stitek.ts"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; }
+span { color: crimson; font-weight: 700; }
+`,
+      'src/stitek.ts': `class KurzStitek extends HTMLElement {
+  connectedCallback(): void {
+    if (this.shadowRoot) return;
+    // Doplň: attachShadow, styl pro vnitřní span a <slot>
+    this.textContent = this.textContent;
+  }
+}
+
+customElements.define('kurz-stitek', KurzStitek);
+`,
+    }),
+  };
+
+  P['wc-ts-udalost'] = {
+    title: 'TypeScript CustomEvent',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'src'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'tsconfig.json': WC_TSCONFIG,
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Událost TS</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <kurz-pocitadlo></kurz-pocitadlo>
+  <p id="stav">Zatím 0</p>
+  <script src="src/pocitadlo.ts"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; }
+`,
+      'src/pocitadlo.ts': `type KlikDetail = { pocet: number };
+
+class KurzPocitadlo extends HTMLElement {
+  pocet = 0;
+
+  connectedCallback(): void {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = '<button type="button">Klikni</button>';
+    const btn = root.querySelector('button');
+    btn?.addEventListener('click', () => {
+      this.pocet += 1;
+      // Doplň: CustomEvent<KlikDetail> 'kurz-klik' s bubbles, composed a detail.pocet
+      console.log('pocet', this.pocet);
+    });
+  }
+}
+
+customElements.define('kurz-pocitadlo', KurzPocitadlo);
+
+document.querySelector('kurz-pocitadlo')?.addEventListener('kurz-klik', (e) => {
+  const detail = (e as CustomEvent<KlikDetail>).detail;
+  const stav = document.getElementById('stav');
+  if (stav) stav.textContent = 'Počet: ' + detail.pocet;
+});
+`,
+    }),
+  };
+
+  P['wc-ts-karta'] = {
+    title: 'TypeScript karta kurzu',
+    lesson: 'index11.html',
+    runtime: 'web',
+    entry: 'index.html',
+    preview: true,
+    folders: ['css', 'src'],
+    files: Object.assign({}, WEB_ERROR_FILES, {
+      'tsconfig.json': WC_TSCONFIG,
+      'index.html': `<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Karta TS</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <h1>Vyber lekci</h1>
+  <kurz-karta lekce="TypeScript">
+    <span slot="nadpis">Lekce 4</span>
+    Typy hlídají kód při psaní.
+  </kurz-karta>
+  <kurz-karta lekce="Web Components">
+    <span slot="nadpis">Lekce 11</span>
+    Vlastní elementy a Shadow DOM.
+  </kurz-karta>
+  <p id="vyber">Zatím nic</p>
+  <script src="src/karta.ts"></script>
+</body>
+</html>
+`,
+      'css/style.css': `body { font-family: system-ui, sans-serif; padding: 24px; background: #f8fafc; color: #0f172a; }
+kurz-karta { display: block; margin: 12px 0; max-width: 420px; }
+`,
+      'src/karta.ts': `type VyberDetail = { lekce: string };
+
+class KurzKarta extends HTMLElement {
+  connectedCallback(): void {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = \`
+      <style>
+        article { padding: 16px; border-radius: 14px; border: 1px solid #cbd5e1; background: white; }
+        h3 { margin: 0 0 8px; }
+        button { margin-top: 10px; padding: 8px 12px; }
+      </style>
+      <article>
+        <h3><slot name="nadpis">Lekce</slot></h3>
+        <p><slot></slot></p>
+        <button type="button">Vybrat</button>
+      </article>
+    \`;
+    root.querySelector('button')?.addEventListener('click', () => {
+      const lekce = this.getAttribute('lekce') ?? '';
+      // Doplň CustomEvent<VyberDetail> 'kurz-vyber' s detail.lekce
+      console.log(lekce);
+    });
+  }
+}
+
+customElements.define('kurz-karta', KurzKarta);
+
+document.addEventListener('kurz-vyber', (e) => {
+  const detail = (e as CustomEvent<VyberDetail>).detail;
+  const vyber = document.getElementById('vyber');
+  if (vyber) vyber.textContent = 'Vybráno: ' + detail.lekce;
+});
+`,
+    }),
+  };
+
   global.CourseProjects = P;
 })(window);

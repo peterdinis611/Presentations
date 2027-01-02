@@ -3,15 +3,15 @@
 <PageTitle>Laboratoř — editor s projekty</PageTitle>
 <HeadContent>
     <SeoHead Title="Laboratoř — editor s projekty"
-             Description="Dílna kódu kurzu webového vývoje. Editor Monaco, soubory ve složkách a náhled HTML, React a SQL v prohlížeči."
+             Description="Dílna kódu kurzu webového vývoje. Editor Monaco, soubory ve složkách a náhled HTML, React, Web Components a SQL v prohlížeči."
              Path="/lab.html" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js" as="script" />
-    <link rel="preload" href="assets/lab.css?v=20261230j" as="style" />
-    <link rel="preload" href="assets/ide.css?v=20261230j" as="style" />
-    <link rel="preload" href="assets/projects.js" as="script" />
-    <link rel="stylesheet" href="assets/ide.css?v=20261230j" />
-    <link rel="stylesheet" href="assets/lab.css?v=20261230j" />
+    <link rel="preload" href="assets/lab.css?v=20270102c" as="style" />
+    <link rel="preload" href="assets/ide.css?v=20270102c" as="style" />
+    <link rel="preload" href="assets/projects.js?v=20270102g" as="script" />
+    <link rel="stylesheet" href="assets/ide.css?v=20270102c" />
+    <link rel="stylesheet" href="assets/lab.css?v=20270102c" />
     <link rel="stylesheet" href="assets/controls.css?v=20261230m" />
     <script src="scripts/lab/theme.js"></script>
 </HeadContent>
@@ -23,7 +23,10 @@
       <h1>Dílna kódu</h1>
       <p>Piš skutečné soubory ve složkách. Editor je Monaco — stejný základ jako VS Code. <kbd>Ctrl/⌘ + Enter</kbd> spustí projekt.</p>
       <p class="hint" id="server-hint">Kontroluji server…</p>
-      <button type="button" class="lab-theme" id="theme-toggle">Světlý režim</button>
+      <button type="button" class="lab-theme" id="theme-toggle" aria-label="Světlý režim">
+        <span class="theme-glyph" aria-hidden="true"><span class="theme-glyph-core"></span></span>
+        <span class="theme-switch-label">Světlý režim</span>
+      </button>
       <div id="project-list"></div>
       <p><a href="/">← Zpět na kurz</a></p>
     </aside>
@@ -31,6 +34,6 @@
       <div class="lab-embed" id="lab-root" data-lab="html-karta"></div>
     </main>
   </div>
-<script src="assets/projects.js"></script>
-<script src="scripts/lab/main.js?v=20261230g"></script>
-<script src="assets/ide.js?v=20261230g"></script>
+<script src="assets/projects.js?v=20270102g"></script>
+<script src="scripts/lab/main.js?v=20270102e"></script>
+<script src="assets/ide.js?v=20270102g"></script>

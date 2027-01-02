@@ -1,0 +1,902 @@
+@page "/index11.html"
+<PageTitle>Web Components — vlastní HTML značky</PageTitle>
+<HeadContent>
+  <SeoHead Title="Web Components — vlastní HTML značky" Description="Lekce 11 kurzu webového vývoje: Custom Elements, Shadow DOM, sloty, události a TypeScript." Path="/index11.html" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" as="style" />
+  <link rel="preload" href="assets/deck.css" as="style" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+  <link id="reveal-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" />
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="assets/deck.css?v=20270102d" />
+  <link rel="stylesheet" href="assets/responsive.css?v=6" />
+  <script src="scripts/index11/theme.js"></script>
+</HeadContent>
+
+<button type="button" class="theme-toggle" id="theme-toggle" title="Světlý režim" aria-label="Světlý režim"><span class="theme-glyph" aria-hidden="true"><span class="theme-glyph-core"></span></span></button>
+<button type="button" class="nav-start" id="nav-start">↑ Začátek</button>
+
+<div class="reveal">
+<div class="slides">
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <div class="title-emoji-row"><span>🧩</span><span>🌐</span><span>📦</span></div>
+    <h1 style="line-height:1.15;margin-bottom:14px;"><span class="hl-wc">Web Components</span></h1>
+    <p style="color:var(--c-muted);font-size:1.05rem;margin-bottom:28px;">
+      Vlastní HTML značky · Shadow DOM · sloty · TypeScript · funguje bez frameworku
+    </p>
+    <div class="title-badges">
+      <span class="badge b-wc">Custom Elements</span>
+      <span class="badge b-js">Shadow DOM</span>
+      <span class="badge b-tip">TypeScript</span>
+    </div>
+    <p class="nav-hint" style="margin-top:28px;font-size:.78rem;color:var(--c-muted);line-height:1.9;">
+      <kbd>→</kbd> nebo <kbd>Mezerník</kbd> — další &nbsp;·&nbsp;
+      <kbd>←</kbd> — zpět &nbsp;·&nbsp; ☀️ vlevo — světlý/tmavý režim
+    </p>
+  </div>
+</section>
+
+<section class="program-slide">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-tip">Program</div>
+  <h2>Co se dnes naučíme?</h2>
+  <div class="div-acc"></div>
+  <p class="program-intro">Po Reactu a Blazoru se podíváme na nativní komponenty prohlížeče. Stejný nápad, jiná vrstva.</p>
+  <div class="program-grid">
+    <article class="program-card">
+      <div class="program-num pn-wc">1</div>
+      <div class="program-body">
+        <h4 class="hl-wc">Custom Elements</h4>
+        <p>Třída, název s pomlčkou, registrace.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-js">2</div>
+      <div class="program-body">
+        <h4 class="hl-js">Životní cyklus</h4>
+        <p>connected, disconnected, atributy.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-acc">3</div>
+      <div class="program-body">
+        <h4>Shadow DOM</h4>
+        <p>Uzavřený strom a styly, které neunikají.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-js">4</div>
+      <div class="program-body">
+        <h4 class="hl-js">Sloty a šablony</h4>
+        <p><code>&lt;slot&gt;</code>, <code>&lt;template&gt;</code>, klonování.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-wc">5</div>
+      <div class="program-body">
+        <h4 class="hl-wc">Události a praxe</h4>
+        <p><code>CustomEvent</code>, kdy komponentu použít.</p>
+      </div>
+    </article>
+    <article class="program-card">
+      <div class="program-num pn-js">6</div>
+      <div class="program-body">
+        <h4 class="hl-js">TypeScript</h4>
+        <p>Typy u třídy, atributů a <code>CustomEvent</code>.</p>
+      </div>
+    </article>
+    <article class="program-card pc-wide">
+      <div class="program-num pn-acc">7</div>
+      <div class="program-body">
+        <h4>Laboratoř — piš kód</h4>
+        <p>Monaco, složky <code>js/</code> i <code>src/</code>, náhled v prohlížeči.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Úvod</div>
+  <div class="badge b-js">Předpoklady</div>
+  <h2>Co už bys měl znát?</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>JavaScript a DOM</h4>
+      <p>Třídy, <code>querySelector</code>, atributy, <code>addEventListener</code>.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>HTML a CSS</h4>
+      <p>Značky, třídy, kaskáda. Tady uvidíš, proč kaskáda občas bolí.</p>
+    </div>
+    <div class="card card-wc">
+      <h4>React nebo Blazor</h4>
+      <p>Komponenta skládá UI. Web Component totéž dělá v prohlížeči, bez buildu.</p>
+    </div>
+    <div class="card card-ok">
+      <h4>Dílna</h4>
+      <p>HTML, CSS, JS i TypeScript běží hned v náhledu. Stačí <code>&lt;script src&gt;</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wc-bg slide-center chapter-slide">
+  <div>
+    <span class="badge b-wc" style="font-size:.8rem;">Kapitola 1</span>
+    <h1 class="hl-wc" style="margin-top:10px;">Proč vlastní značky</h1>
+    <div class="div-wc" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Prohlížeč umí <code>&lt;button&gt;</code> i <code>&lt;kurz-karta&gt;</code>.</p>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Základy</div>
+  <div class="badge b-wc">Nápad</div>
+  <h2>Komponenta jako HTML značka</h2>
+  <div class="div-wc"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>Dnes na stránce</h4>
+      <p><code>&lt;button&gt;</code>, <code>&lt;video&gt;</code>, <code>&lt;input type="date"&gt;</code>. Prohlížeč zná jejich chování.</p>
+    </div>
+    <div class="card card-wc">
+      <h4>Tvoje značka</h4>
+      <p><code>&lt;kurz-pocitadlo&gt;</code> může mít vlastní HTML, styly a klikání. Použiješ ji jako obyčejný tag.</p>
+    </div>
+  </div>
+  <div class="card card-tip fragment">
+    <p>💡 React i Blazor skládají UI z komponent. Web Components to umí bez knihovny — stačí moderní prohlížeč.</p>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Základy</div>
+  <div class="badge b-wc">Tři části</div>
+  <h2>Co dohromady tvoří Web Component</h2>
+  <div class="div-wc"></div>
+  <div class="g3">
+    <div class="card card-wc">
+      <h4>Custom Elements</h4>
+      <p>JavaScript třída + registrace názvu. Prohlížeč pak vytvoří instanci, když značku uvidí.</p>
+    </div>
+    <div class="card card-js">
+      <h4>Shadow DOM</h4>
+      <p>Vnitřní strom. CSS stránky se tam nedostane a tvoje styly neuniknou ven.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>HTML templates</h4>
+      <p><code>&lt;template&gt;</code> a <code>&lt;slot&gt;</code> nechají autora stránky vložit obsah do komponenty.</p>
+    </div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Základy</div>
+  <div class="badge b-tip">Srovnání</div>
+  <h2>React / Blazor vs. Web Components</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-js">
+      <h4>Framework</h4>
+      <ul>
+        <li>Vlastní syntaxe, stav, build</li>
+        <li>Rychlé skládání celé aplikace</li>
+        <li>Komponenta žije uvnitř frameworku</li>
+      </ul>
+    </div>
+    <div class="card card-wc">
+      <h4>Web Component</h4>
+      <ul>
+        <li>Běžný HTML + JS</li>
+        <li>Funguje v Reactu, Blazoru i čistém HTML</li>
+        <li>Hodí se na sdílené widgety</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wc-bg slide-center chapter-slide">
+  <div>
+    <span class="badge b-wc" style="font-size:.8rem;">Kapitola 2</span>
+    <h1 class="hl-wc" style="margin-top:10px;">Custom Elements</h1>
+    <div class="div-wc" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Třída, název s pomlčkou, <code>customElements.define</code>.</p>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Custom Elements</div>
+  <div class="badge b-wc">První značka</div>
+  <h2><code>class</code> + <code>define</code></h2>
+  <div class="div-wc"></div>
+  <pre><code class="language-javascript">class KurzPozdrav extends HTMLElement {
+  connectedCallback() {
+    const jmeno = this.getAttribute("jmeno") || "světe";
+    this.textContent = "Ahoj, " + jmeno;
+  }
+}
+
+customElements.define("kurz-pozdrav", KurzPozdrav);</code></pre>
+  <pre><code class="language-xml">&lt;kurz-pozdrav jmeno="Anna"&gt;&lt;/kurz-pozdrav&gt;</code></pre>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Custom Elements</div>
+  <div class="badge b-js">Živě</div>
+  <h2>Prohlížeč značku opravdu vykreslí</h2>
+  <div class="div-js"></div>
+  <p style="font-size:.9rem;">Na slajdu už běží <code>demo-pozdrav</code>. Stejný kód jako na předchozím slajdu.</p>
+  <div class="wc-live">
+    <demo-pozdrav jmeno="kurzu"></demo-pozdrav>
+  </div>
+  <div class="card card-tip">
+    <p>Název musí obsahovat pomlčku. <code>pozdrav</code> prohlížeč odmítne, <code>kurz-pozdrav</code> přijme.</p>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Custom Elements</div>
+  <div class="badge b-wc">Název</div>
+  <h2>Pravidla jména značky</h2>
+  <div class="div-wc"></div>
+  <div class="g3">
+    <div class="card card-ok">
+      <h4>Platné</h4>
+      <p><code>kurz-karta</code>, <code>moje-tlacitko</code>, <code>app-nav</code></p>
+    </div>
+    <div class="card card-error">
+      <h4>Neplatné</h4>
+      <p><code>karta</code>, <code>Karta</code>, <code>moje_karta</code> bez pomlčky</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Proč pomlčka</h4>
+      <p>Prohlížeč si nechává jednoslovné názvy pro budoucí HTML. Tvoje značky mají vlastní prostor.</p>
+    </div>
+  </div>
+  <div class="card card-tip fragment">
+    <p>Jednu třídu zaregistruješ jen jednou. Druhé <code>define</code> stejného jména hodí chybu.</p>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Custom Elements</div>
+  <div class="badge b-js">Cyklus</div>
+  <h2>Život komponenty</h2>
+  <div class="div-js"></div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot td-acc">1</div>
+      <div class="tl-body"><strong>constructor</strong><p>Instance vznikla. Ještě nemusí být v DOM. Sem patří příprava, ne měření layoutu.</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot td-acc">2</div>
+      <div class="tl-body"><strong>connectedCallback</strong><p>Značka je ve stránce. Tady kresli, čti atributy, věš posluchače.</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot td-acc">3</div>
+      <div class="tl-body"><strong>attributeChangedCallback</strong><p>Změnil se sledovaný atribut. Překresli text nebo styl.</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot td-acc">4</div>
+      <div class="tl-body"><strong>disconnectedCallback</strong><p>Značku někdo odstranil. Sundej intervaly a posluchače z <code>window</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Custom Elements</div>
+  <div class="badge b-wc">Atributy</div>
+  <h2><code>observedAttributes</code></h2>
+  <div class="div-wc"></div>
+  <pre><code class="language-javascript">class KurzPozdrav extends HTMLElement {
+  static get observedAttributes() { return ["jmeno"]; }
+
+  connectedCallback() { this.#vykresli(); }
+  attributeChangedCallback() { this.#vykresli(); }
+
+  #vykresli() {
+    this.textContent = "Ahoj, " + (this.getAttribute("jmeno") || "světe");
+  }
+}</code></pre>
+  <div class="card card-tip">
+    <p>Bez <code>observedAttributes</code> se <code>attributeChangedCallback</code> nezavolá, i když atribut změníš.</p>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">Custom Elements</div>
+  <div class="badge b-js">Živě</div>
+  <h2>Změň atribut, text se překreslí</h2>
+  <div class="div-js"></div>
+  <div class="wc-live">
+    <demo-pozdrav id="wc-attr-demo" jmeno="Anna"></demo-pozdrav>
+  </div>
+  <div class="demo-btn-row" style="justify-content:center;margin-top:12px;">
+    <button class="demo-btn-sm" type="button" onclick="wcAttrSet('Anna')">Anna</button>
+    <button class="demo-btn-sm" type="button" onclick="wcAttrSet('Petr')">Petr</button>
+    <button class="demo-btn-sm" type="button" onclick="wcAttrSet('2027')">2027</button>
+  </div>
+  <p class="slide-note" id="wc-attr-msg"></p>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Custom Elements</div>
+  <div class="badge b-tip">Atribut vs. property</div>
+  <h2>HTML atribut není totéž co JS vlastnost</h2>
+  <div class="div-acc"></div>
+  <div class="g2">
+    <div class="card card-wc">
+      <h4>Atribut</h4>
+      <p><code>getAttribute("jmeno")</code> vrací vždy řetězec. Hodí se pro konfiguraci z HTML.</p>
+    </div>
+    <div class="card card-js">
+      <h4>Property</h4>
+      <p><code>el.pocet = 3</code> může být číslo nebo objekt. Frameworky posílají data spíš tudy.</p>
+    </div>
+  </div>
+  <div class="card card-tip fragment">
+    <p>💡 Pro začátek stačí atributy. Property přidej, až budeš komponentu ovládat z JavaScriptu.</p>
+  </div>
+</section>
+
+<section class="wc-bg slide-center chapter-slide">
+  <div>
+    <span class="badge b-wc" style="font-size:.8rem;">Kapitola 3</span>
+    <h1 class="hl-wc" style="margin-top:10px;">Shadow DOM</h1>
+    <div class="div-wc" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Vnitřek komponenty má vlastní strom a vlastní CSS.</p>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Shadow DOM</div>
+  <div class="badge b-wc">attachShadow</div>
+  <h2>Otevři stín a kresli dovnitř</h2>
+  <div class="div-wc"></div>
+  <pre><code class="language-javascript">class KurzStitek extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      &lt;style&gt;
+        span { background: #0f766e; color: white; padding: 4px 10px; }
+      &lt;/style&gt;
+      &lt;span&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/span&gt;
+    `;
+  }
+}
+
+customElements.define("kurz-stitek", KurzStitek);</code></pre>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">Shadow DOM</div>
+  <div class="badge b-js">Živě</div>
+  <h2>Štítek se styly uvnitř</h2>
+  <div class="div-js"></div>
+  <p style="font-size:.9rem;">Stránka má CSS pro <code>span</code>. Štítek si nese vlastní vzhled ve Shadow DOM.</p>
+  <div class="wc-live">
+    <span class="wc-page-span">span na stránce</span>
+    <demo-stitek>kurz 2027</demo-stitek>
+  </div>
+  <div class="demo-btn-row" id="wc-shadow-btns" style="justify-content:center;margin-top:12px;">
+    <button class="demo-btn-sm" type="button" data-mode="open" onclick="wcShadowPick('open')">mode: open</button>
+    <button class="demo-btn-sm" type="button" data-mode="closed" onclick="wcShadowPick('closed')">mode: closed</button>
+  </div>
+  <p class="slide-note" id="wc-shadow-msg"></p>
+  <div id="wc-shadow-box" hidden></div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Shadow DOM</div>
+  <div class="badge b-wc">open / closed</div>
+  <h2>Kdo vidí vnitřek</h2>
+  <div class="div-wc"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4><code>mode: "open"</code></h4>
+      <p><code>this.shadowRoot</code> vrací strom. Snadnější ladění v DevTools. Pro učení používej open.</p>
+    </div>
+    <div class="card card-tip">
+      <h4><code>mode: "closed"</code></h4>
+      <p><code>this.shadowRoot</code> je <code>null</code>. Styly zvenku se dovnitř stejně nedostanou. Není to bezpečnostní zámek.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Shadow DOM</div>
+  <div class="badge b-js">CSS</div>
+  <h2>Proč styly neunikají</h2>
+  <div class="div-js"></div>
+  <div class="g3">
+    <div class="card card-wc">
+      <h4>Dovnitř</h4>
+      <p>Selektor <code>span { color: red }</code> na stránce neobarví <code>span</code> ve stínu.</p>
+    </div>
+    <div class="card card-js">
+      <h4>Ven</h4>
+      <p>Styl v Shadow DOM neobarví zbytek stránky. Proto můžeš použít krátké názvy tříd.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Dědičnost</h4>
+      <p>Barva textu a font se částečně dědí. Barvu tlačítka radši nastav výslovně.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wc-bg slide-center chapter-slide">
+  <div>
+    <span class="badge b-wc" style="font-size:.8rem;">Kapitola 4</span>
+    <h1 class="hl-wc" style="margin-top:10px;">Sloty a šablony</h1>
+    <div class="div-wc" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Autor stránky vloží obsah. Komponenta určí, kam patří.</p>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Sloty</div>
+  <div class="badge b-wc">slot</div>
+  <h2>Obsah zůstane ve světle, obal ve stínu</h2>
+  <div class="div-wc"></div>
+  <pre><code class="language-xml">&lt;kurz-karta&gt;
+  &lt;span slot="nadpis"&gt;Úkol&lt;/span&gt;
+  Text karty.
+&lt;/kurz-karta&gt;</code></pre>
+  <pre><code class="language-javascript">root.innerHTML = `
+  &lt;article&gt;
+    &lt;h3&gt;&lt;slot name="nadpis"&gt;Nadpis&lt;/slot&gt;&lt;/h3&gt;
+    &lt;p&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/p&gt;
+  &lt;/article&gt;
+`;</code></pre>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">Sloty</div>
+  <div class="badge b-js">Živě</div>
+  <h2>Pojmenovaný a výchozí slot</h2>
+  <div class="div-js"></div>
+  <div class="demo-btn-row" id="wc-slot-btns">
+    <button class="demo-btn-sm" type="button" data-kind="named" onclick="wcSlotPick('named')">s nadpisem</button>
+    <button class="demo-btn-sm" type="button" data-kind="default" onclick="wcSlotPick('default')">jen text</button>
+  </div>
+  <div class="wc-live" id="wc-slot-wrap"></div>
+  <p class="slide-note" id="wc-slot-msg"></p>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Šablony</div>
+  <div class="badge b-wc">template</div>
+  <h2><code>&lt;template&gt;</code> se sám nevykreslí</h2>
+  <div class="div-wc"></div>
+  <pre><code class="language-xml">&lt;template id="karta-tpl"&gt;
+  &lt;style&gt; article { padding: 12px; } &lt;/style&gt;
+  &lt;article&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/article&gt;
+&lt;/template&gt;</code></pre>
+  <pre><code class="language-javascript">const tpl = document.getElementById("karta-tpl");
+root.append(tpl.content.cloneNode(true));</code></pre>
+  <div class="card card-tip">
+    <p>Šablona drží HTML mimo stránku. <code>cloneNode(true)</code> ji zkopíruje do každé instance.</p>
+  </div>
+</section>
+
+<section class="wc-bg slide-center chapter-slide">
+  <div>
+    <span class="badge b-wc" style="font-size:.8rem;">Kapitola 5</span>
+    <h1 class="hl-wc" style="margin-top:10px;">Události a praxe</h1>
+    <div class="div-wc" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Komponenta oznámí, co se stalo. Stránka rozhodne, co s tím.</p>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Události</div>
+  <div class="badge b-wc">CustomEvent</div>
+  <h2>Vlastní událost s daty</h2>
+  <div class="div-wc"></div>
+  <pre><code class="language-javascript">this.dispatchEvent(new CustomEvent("kurz-klik", {
+  bubbles: true,
+  composed: true,
+  detail: { pocet: this.pocet },
+}));</code></pre>
+  <div class="g3">
+    <div class="card card-wc">
+      <h4><code>bubbles</code></h4>
+      <p>Událost stoupá k rodičům, stejně jako <code>click</code>.</p>
+    </div>
+    <div class="card card-js">
+      <h4><code>composed</code></h4>
+      <p>Bez toho událost ze Shadow DOM nevyjde ven z komponenty.</p>
+    </div>
+    <div class="card card-tip">
+      <h4><code>detail</code></h4>
+      <p>Data pro posluchače. Číslo, objekt, cokoliv.</p>
+    </div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">Události</div>
+  <div class="badge b-js">Živě</div>
+  <h2>Klikni a poslouchej <code>kurz-klik</code></h2>
+  <div class="div-js"></div>
+  <div class="wc-live">
+    <button class="demo-btn-sm" type="button" id="wc-event-btn" onclick="wcEventFire()">Klikni</button>
+  </div>
+  <p class="slide-note" id="wc-event-out">zatím nic</p>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-wc">Kdy použít</div>
+  <h2>Web Component, nebo framework?</h2>
+  <div class="div-wc"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Hodí se</h4>
+      <ul>
+        <li>Sdílené tlačítko, karta, dialog</li>
+        <li>Widget do cizí stránky</li>
+        <li>Most mezi Reactem a starším HTML</li>
+      </ul>
+    </div>
+    <div class="card card-tip">
+      <h4>Radši framework</h4>
+      <ul>
+        <li>Celá aplikace se stavem a routováním</li>
+        <li>Složité formuláře a data</li>
+        <li>Tým už staví na Reactu nebo Blazoru</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-tip">Přístupnost</div>
+  <h2>Značka musí zůstat použitelná</h2>
+  <div class="div-acc"></div>
+  <div class="g3">
+    <div class="card card-wc">
+      <h4>Tlačítko</h4>
+      <p>Když komponenta dělá akci, uvnitř použij skutečné <code>&lt;button&gt;</code>.</p>
+    </div>
+    <div class="card card-js">
+      <h4>Název</h4>
+      <p>Čtečka potřebuje text. Prázdný <code>&lt;kurz-ikona&gt;</code> doplň <code>aria-label</code>.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Klávesnice</h4>
+      <p>Fokus a Enter musí fungovat. Vlastní <code>div</code> s klikáním nestačí.</p>
+    </div>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Praxe</div>
+  <div class="badge b-js">Dílna</div>
+  <h2>Jak to poběží v laboratoři</h2>
+  <div class="div-js"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Klasický script</h4>
+      <p>JS: <code>&lt;script src="js/app.js"&gt;</code>. TypeScript: <code>&lt;script src="src/karta.ts"&gt;</code>. Náhled soubor vloží, typy přeloží a komponenta se zaregistruje.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Soubory</h4>
+      <p><code>index.html</code>, <code>css/style.css</code>, <code>js/app.js</code> nebo <code>src/*.ts</code>. Shadow styly můžou zůstat v kódu komponenty.</p>
+    </div>
+  </div>
+</section>
+
+<section class="js-bg slide-center chapter-slide">
+  <div>
+    <span class="badge b-js" style="font-size:.8rem;">Kapitola 6</span>
+    <h1 class="hl-js" style="margin-top:10px;">TypeScript</h1>
+    <div class="div-js" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Stejná komponenta, jen s typy. Prohlížeč pořád běží JavaScript.</p>
+  </div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-js">Proč typy</div>
+  <h2>Web Component umí TypeScript stejně jako React</h2>
+  <div class="div-js"></div>
+  <div class="g3">
+    <div class="card card-js">
+      <h4>Třída</h4>
+      <p><code>connectedCallback(): void</code> říká editoru, co metoda vrací. Chybu chytíš dřív než v prohlížeči.</p>
+    </div>
+    <div class="card card-wc">
+      <h4>Atribut</h4>
+      <p><code>getAttribute</code> vrací <code>string | null</code>. Typ tě donutí vyřešit chybějící <code>jmeno</code>.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Událost</h4>
+      <p><code>CustomEvent&lt;KlikDetail&gt;</code> drží tvar <code>detail</code>. Posluchač ví, co čte.</p>
+    </div>
+  </div>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-js">Kód</div>
+  <h2>První značka s typem</h2>
+  <div class="div-js"></div>
+  <pre><code class="language-typescript">class KurzPozdrav extends HTMLElement {
+  connectedCallback(): void {
+    const jmeno = this.getAttribute("jmeno") ?? "host";
+    this.textContent = "Ahoj, " + jmeno;
+  }
+}
+
+customElements.define("kurz-pozdrav", KurzPozdrav);</code></pre>
+  <p class="slide-note">Soubor je <code>src/pozdrav.ts</code>. V HTML zůstane obyčejná značka <code>&lt;kurz-pozdrav&gt;</code>.</p>
+</section>
+
+<section class="wc-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-wc">Kód</div>
+  <h2>Shadow DOM a tlačítko</h2>
+  <div class="div-wc"></div>
+  <pre><code class="language-typescript">class KurzStitek extends HTMLElement {
+  connectedCallback(): void {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = "&lt;style&gt;span { color: #1d4ed8; }&lt;/style&gt;&lt;span&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/span&gt;";
+  }
+}</code></pre>
+  <p class="slide-note"><code>this.shadowRoot</code> už TypeScript zná jako <code>ShadowRoot | null</code>. Proto kontrola <code>if (this.shadowRoot) return</code>.</p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-tip">Kód</div>
+  <h2>Událost má tvar <code>detail</code></h2>
+  <div class="div-acc"></div>
+  <pre><code class="language-typescript">type KlikDetail = { pocet: number };
+
+this.dispatchEvent(new CustomEvent&lt;KlikDetail&gt;("kurz-klik", {
+  bubbles: true,
+  composed: true,
+  detail: { pocet: this.pocet },
+}));
+
+document.addEventListener("kurz-klik", (e) => {
+  const detail = (e as CustomEvent&lt;KlikDetail&gt;).detail;
+  console.log(detail.pocet);
+});</code></pre>
+</section>
+
+<section class="js-bg">
+  <div class="slabel">TypeScript</div>
+  <div class="badge b-js">Překlad</div>
+  <h2>Typy v prohlížeči nezůstanou</h2>
+  <div class="div-js"></div>
+  <div class="g2">
+    <div class="card card-ok">
+      <h4>Při psaní</h4>
+      <p>Monaco čte <code>tsconfig.json</code>. Vidíš chybu, když zapomeneš <code>null</code> nebo špatný tvar <code>detail</code>.</p>
+    </div>
+    <div class="card card-tip">
+      <h4>Při spuštění</h4>
+      <p>Dílna TypeScript přeloží na JavaScript. Prohlížeč registruje stejnou třídu jako u <code>js/app.js</code>.</p>
+    </div>
+  </div>
+  <p class="slide-note">HTML stránka nemusí vědět, že komponenta vznikla v <code>.ts</code>. Značka, atribut i událost zůstanou stejné.</p>
+</section>
+
+<section class="wc-bg slide-center chapter-slide">
+  <div>
+    <span class="badge b-wc" style="font-size:.8rem;">Kapitola 7</span>
+    <h1 class="hl-wc" style="margin-top:10px;">Laboratoř</h1>
+    <div class="div-wc" style="margin:16px auto;"></div>
+    <p style="color:var(--c-muted);">Piš vlastní značky v JS i TypeScriptu. Spustit ukáže náhled v prohlížeči.</p>
+  </div>
+</section>
+
+<section class="lab-slide wc-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-wc">Piš kód</div>
+  <h2>Úkol: první <code>kurz-pozdrav</code></h2>
+  <p class="lab-task">V <code>js/app.js</code> zaregistruj značku <code>kurz-pozdrav</code>. V <code>connectedCallback</code> vypiš <code>Ahoj, kurz</code>. Pak v HTML změň atribut <code>jmeno</code>.</p>
+  <div class="lab-embed" data-lab="wc-pozdrav"></div>
+</section>
+
+<section class="lab-slide wc-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-js">Piš kód</div>
+  <h2>Úkol: atribut se překreslí</h2>
+  <p class="lab-task">Doplň <code>observedAttributes</code> a <code>attributeChangedCallback</code>, ať změna <code>jmeno</code> hned změní text.</p>
+  <div class="lab-embed" data-lab="wc-atributy"></div>
+</section>
+
+<section class="lab-slide js-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-js">Piš kód</div>
+  <h2>Úkol: štítek ve Shadow DOM</h2>
+  <p class="lab-task">V <code>kurz-stitek</code> otevři Shadow DOM a nastyluj vnitřní <code>span</code>. CSS stránky na něj nemá sahat.</p>
+  <div class="lab-embed" data-lab="wc-shadow"></div>
+</section>
+
+<section class="lab-slide wc-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-wc">Piš kód</div>
+  <h2>Úkol: karta se sloty</h2>
+  <p class="lab-task">Doplň <code>kurz-karta</code> o <code>slot name="nadpis"</code> a výchozí slot. Obsah z HTML se má ukázat v kartě.</p>
+  <div class="lab-embed" data-lab="wc-slot"></div>
+</section>
+
+<section class="lab-slide js-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-js">Piš kód</div>
+  <h2>Úkol: počítadlo s událostí</h2>
+  <p class="lab-task">Po kliknutí zvedni počet a vyšli <code>kurz-klik</code> s <code>detail.pocet</code>. Posluchač na stránce vypíše číslo do konzole.</p>
+  <div class="lab-embed" data-lab="wc-udalost"></div>
+</section>
+
+<section class="lab-slide wc-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-wc">Piš kód</div>
+  <h2>Úkol: složená karta kurzu</h2>
+  <p class="lab-task">Slož <code>kurz-karta</code>: Shadow DOM, sloty a tlačítko, které vyšle událost. Stránka má ukázat, kterou kartu jsi vybral.</p>
+  <div class="lab-embed" data-lab="wc-karta"></div>
+</section>
+
+<section class="lab-slide js-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-js">Piš kód</div>
+  <h2>Úkol: TypeScript <code>kurz-pozdrav</code></h2>
+  <p class="lab-task">V <code>src/pozdrav.ts</code> zaregistruj značku <code>kurz-pozdrav</code>. Přečti atribut <code>jmeno</code> a vypiš <code>Ahoj, …</code>. Chybějící atribut nahraď slovem <code>host</code>.</p>
+  <div class="lab-embed" data-lab="wc-ts-pozdrav"></div>
+</section>
+
+<section class="lab-slide wc-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-wc">Piš kód</div>
+  <h2>Úkol: TypeScript Shadow DOM</h2>
+  <p class="lab-task">V <code>src/stitek.ts</code> otevři Shadow DOM a nastyluj vnitřní <code>span</code>. CSS stránky na něj nemá sahat.</p>
+  <div class="lab-embed" data-lab="wc-ts-stitek"></div>
+</section>
+
+<section class="lab-slide js-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-js">Piš kód</div>
+  <h2>Úkol: TypeScript <code>CustomEvent</code></h2>
+  <p class="lab-task">Po kliknutí zvedni počet a vyšli <code>kurz-klik</code> jako <code>CustomEvent&lt;KlikDetail&gt;</code> s <code>detail.pocet</code>.</p>
+  <div class="lab-embed" data-lab="wc-ts-udalost"></div>
+</section>
+
+<section class="lab-slide wc-bg">
+  <div class="slabel">Laboratoř</div>
+  <div class="badge b-wc">Piš kód</div>
+  <h2>Úkol: TypeScript karta kurzu</h2>
+  <p class="lab-task">V <code>src/karta.ts</code> slož kartu se Shadow DOM, sloty a událostí <code>kurz-vyber</code>. Stránka má ukázat, kterou lekci jsi vybral.</p>
+  <div class="lab-embed" data-lab="wc-ts-karta"></div>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — název značky</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Proč musí mít vlastní element v názvu pomlčku?</p>
+  <div class="qopts" id="q1">
+    <button class="qopt" onclick="quiz(this,'q1',false)">A) &nbsp;Aby šel načíst přes CDN</button>
+    <button class="qopt" onclick="quiz(this,'q1',true)">B) &nbsp;Prohlížeč si jednoslovné názvy nechává pro HTML</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">C) &nbsp;Bez pomlčky nefunguje CSS</button>
+    <button class="qopt" onclick="quiz(this,'q1',false)">D) &nbsp;Pomlčka zapíná Shadow DOM</button>
+  </div>
+  <p class="qfb" id="q1-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — Shadow DOM</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Co Shadow DOM udělá se styly?</p>
+  <div class="qopts" id="q2">
+    <button class="qopt" onclick="quiz(this,'q2',false)">A) &nbsp;Zakáže všechny CSS soubory na stránce</button>
+    <button class="qopt" onclick="quiz(this,'q2',true)">B) &nbsp;Oddělí vnitřní strom, takže se styly stránky a komponenty nemíchají</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">C) &nbsp;Převede CSS na JavaScript</button>
+    <button class="qopt" onclick="quiz(this,'q2',false)">D) &nbsp;Nahradí atributy properties</button>
+  </div>
+  <p class="qfb" id="q2-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — slot</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">K čemu je <code>&lt;slot&gt;</code>?</p>
+  <div class="qopts" id="q3">
+    <button class="qopt" onclick="quiz(this,'q3',true)">A) &nbsp;Ukáže obsah, který autor vložil do značky</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">B) &nbsp;Stáhne HTML ze serveru</button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">C) &nbsp;Nahradí <code>customElements.define</code></button>
+    <button class="qopt" onclick="quiz(this,'q3',false)">D) &nbsp;Zavolá <code>disconnectedCallback</code></button>
+  </div>
+  <p class="qfb" id="q3-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — composed</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Proč u události ze Shadow DOM nastavit <code>composed: true</code>?</p>
+  <div class="qopts" id="q4">
+    <button class="qopt" onclick="quiz(this,'q4',false)">A) &nbsp;Aby se událost uložila do localStorage</button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">B) &nbsp;Aby šla komponenta registrovat dvakrát</button>
+    <button class="qopt" onclick="quiz(this,'q4',true)">C) &nbsp;Aby událost vyšla ven ze stínu a stránka ji mohla chytit</button>
+    <button class="qopt" onclick="quiz(this,'q4',false)">D) &nbsp;Aby se změnil atribut</button>
+  </div>
+  <p class="qfb" id="q4-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Kvíz</div>
+  <div class="badge b-quiz">Kvíz</div>
+  <h2>Otestuj se — TypeScript</h2>
+  <div class="div-acc"></div>
+  <p style="font-size:.9rem;">Co se stane s typy Web Componentu po překladu?</p>
+  <div class="qopts" id="q5">
+    <button class="qopt" onclick="quiz(this,'q5',false)">A) &nbsp;Prohlížeč spustí TypeScript přímo, typy zůstanou v kódu</button>
+    <button class="qopt" onclick="quiz(this,'q5',true)">B) &nbsp;Typy zmizí a prohlížeč registruje obyčejný JavaScript</button>
+    <button class="qopt" onclick="quiz(this,'q5',false)">C) &nbsp;Bez typů nejde volat <code>customElements.define</code></button>
+    <button class="qopt" onclick="quiz(this,'q5',false)">D) &nbsp;TypeScript nahradí Shadow DOM</button>
+  </div>
+  <p class="qfb" id="q5-fb"></p>
+</section>
+
+<section class="neutral-bg">
+  <div class="slabel">Shrnutí</div>
+  <div class="badge b-tip">Shrnutí</div>
+  <h2>Co si odnést</h2>
+  <div class="div-acc"></div>
+  <ul class="checklist">
+    <li>Web Component je vlastní HTML značka: třída + <code>customElements.define</code></li>
+    <li>Název musí mít pomlčku. Registruj každou třídu jen jednou</li>
+    <li><code>connectedCallback</code> kreslí, <code>observedAttributes</code> hlídá změny</li>
+    <li>Shadow DOM oddělí styly. <code>open</code> stačí na učení i ladění</li>
+    <li><code>&lt;slot&gt;</code> pustí obsah stránky do komponenty, <code>&lt;template&gt;</code> drží HTML v zásobě</li>
+    <li><code>CustomEvent</code> s <code>composed: true</code> oznámí stránce, co se stalo</li>
+    <li>TypeScript přidá typy k třídě, atributům i <code>detail</code>. Prohlížeč po překladu běží JavaScript</li>
+    <li>Laboratoř — Monaco, JS i <code>src/*.ts</code>, náhled v prohlížeči</li>
+  </ul>
+</section>
+
+<section class="title-slide">
+  <div style="text-align:center;padding:30px 0;">
+    <span style="font-size:3.5rem;display:block;margin-bottom:16px;">🚀</span>
+    <h2 style="margin-bottom:12px;">Vlastní značka, vlastní stín, sdílený prohlížeč</h2>
+    <p style="color:var(--c-muted);font-size:.95rem;max-width:540px;margin:0 auto 24px;">
+      Další krok: slož <code>kurz-karta</code> v TypeScriptu a použij ji na obyčejné HTML stránce.
+    </p>
+    <div class="title-badges">
+      <span class="badge b-wc">Custom Elements</span>
+      <span class="badge b-js">Shadow DOM</span>
+      <span class="badge b-tip">TypeScript</span>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<script src="assets/deck.js?v=20270102a"></script>
+<script src="assets/lab-boot.js?v=20270102g"></script>
+<script src="assets/responsive.js"></script>
+<script src="scripts/index11/main.js"></script>

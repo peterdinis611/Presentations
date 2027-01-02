@@ -3,16 +3,17 @@
 <PageTitle>Kurz webového vývoje</PageTitle>
 <HeadContent>
     <SeoHead Title="Kurz webového vývoje"
-             Description="Deset přednášek o webu: HTML, CSS, JavaScript, React, Node.js, SQL, DevOps, AWS, Azure a Blazor. Kvízy a dílna kódu v prohlížeči."
+             Description="Jedenáct přednášek o webu: HTML, CSS, JavaScript, React, Node.js, SQL, DevOps, AWS, Azure, Blazor a Web Components. Kvízy a dílna kódu v prohlížeči."
              Path="/"
              JsonLd="@HomeJsonLd" />
     <script src="scripts/home/theme.js"></script>
-    <link rel="preload" href="assets/home.css?v=20261230r" as="style" />
+    <link rel="preload" href="assets/home.css?v=20270102d" as="style" />
     <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/home.css?v=20261230r" />
+    <link rel="stylesheet" href="assets/home.css?v=20270102d" />
     <link rel="prefetch" href="index.html" />
+    <link rel="prefetch" href="index11.html" />
     <link rel="prefetch" href="lab.html" />
-    <script src="scripts/home/main.js?v=20261230r" defer></script>
+    <script src="scripts/home/main.js?v=20270102a" defer></script>
 </HeadContent>
 
 <a class="skip-link" href="#prednasky">Přeskočit na přednášky</a>
@@ -30,9 +31,10 @@
             <span class="t-ops">DevOps</span><span class="t-sep" aria-hidden="true">→</span>
             <span class="t-aws">AWS</span><span class="t-sep" aria-hidden="true">→</span>
             <span class="t-azure">Azure</span><span class="t-sep" aria-hidden="true">→</span>
-            <span class="t-blazor">Blazor</span>
+            <span class="t-blazor">Blazor</span><span class="t-sep" aria-hidden="true">→</span>
+            <span class="t-wc">Web Components</span>
         </h1>
-        <p class="kurz-lead">Kurz v prohlížeči — deset přednášek, kvízy a dílna s Monacem. Stejný editor jako na <a href="lab.html">lab.html</a>.</p>
+        <p class="kurz-lead">Kurz v prohlížeči — jedenáct přednášek, kvízy a dílna s Monacem. Stejný editor jako na <a href="lab.html">lab.html</a>.</p>
         <p class="kurz-badges" aria-hidden="true">
             <span class="pill pill-html">Slidy</span>
             <span class="pill pill-css">Kvíz</span>
@@ -42,14 +44,17 @@
         <a class="run-btn" id="hero-zacit" href="index.html">Začít s HTML</a>
         <a class="proj-btn" id="nav-otevrit-dilnu" href="lab.html">Otevřít laboratoř</a>
 
-        <p class="hint">HTML, CSS, JS a React vyzkoušíš hned v prohlížeči. Node a C# na webu jen čteš, spustíš je lokálně.</p>
-        <button type="button" class="theme-switch" id="theme-toggle" aria-pressed="false">Tmavý režim</button>
+        <p class="hint">HTML, CSS, JS, React a Web Components vyzkoušíš hned v prohlížeči. Node a C# na webu jen čteš, spustíš je lokálně.</p>
+        <button type="button" class="theme-switch" id="theme-toggle" aria-pressed="false" aria-label="Světlý režim">
+            <span class="theme-glyph" aria-hidden="true"><span class="theme-glyph-core"></span></span>
+            <span class="theme-switch-label">Světlý režim</span>
+        </button>
     </aside>
 
     <main class="kurz-main">
         <section id="prednasky" aria-labelledby="lessons-heading">
             <h2 class="kurz-main-title" id="lessons-heading">Přednášky</h2>
-            <p class="hint kurz-main-hint">Pořadí 1–10 · klikni na řádek</p>
+            <p class="hint kurz-main-hint">Pořadí 1–11 · klikni na řádek</p>
 
             <ol class="lesson-list">
                 @foreach (var lesson in Lessons)
@@ -77,12 +82,14 @@
                     <span class="note-index">01</span>
                     <h3>V prohlížeči</h3>
                 </header>
-                <p>HTML, CSS, JS a React běží v laboratoři. Rozpracované soubory zůstanou pod <code>course-lab:</code></p>
+                <p>HTML, CSS, JS, React a Web Components běží v laboratoři. Rozpracované soubory zůstanou pod <code>course-lab:</code></p>
                 <ul class="note-tags" aria-label="Technologie v prohlížeči">
                     <li>HTML</li>
                     <li>CSS</li>
                     <li>JS</li>
                     <li>React</li>
+                    <li>Web Components</li>
+                    <li>TS komponenty</li>
                 </ul>
             </article>
             <article class="note-block" data-kind="host">
@@ -101,11 +108,11 @@
             </article>
             <nav class="kurz-foot" aria-label="Rychlé odkazy">
                 <a id="footer-html" href="index.html">Lekce 1</a>
-                <a id="footer-blazor" href="index10.html">Lekce 10</a>
+                <a id="footer-wc" href="index11.html">Lekce 11</a>
                 <a id="footer-dilna" href="lab.html">Dílna</a>
                 <a id="footer-prednasky" href="#prednasky">Nahoru</a>
             </nav>
-            <p class="end-legal">© Kurz webového vývoje</p>
+            <p class="end-legal">© 2027 Kurz webového vývoje</p>
         </section>
     </main>
 </div>

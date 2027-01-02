@@ -1,4 +1,4 @@
-/* Shared Reveal deck styles — used by index3.html–index10.html */
+/* Shared Reveal deck styles — used by index3.html–index11.html */
 
 :root,
 [data-theme="dark"] {
@@ -21,6 +21,7 @@
   --c-azure: #38bdf8;
   --c-cs: #c4b5fd;
   --c-js: #facc15;
+  --c-wc: #2dd4bf;
   --c-acc: #38bdf8;
   --c-green: #4ade80;
   --c-danger: #f87171;
@@ -59,6 +60,7 @@
   --grad-azure: #041018;
   --grad-cs: #14081f;
   --grad-js: #1a1600;
+  --grad-wc: #04221f;
   --r: 10px;
 }
 
@@ -82,6 +84,7 @@
   --c-azure: #0369a1;
   --c-cs: #6d28d9;
   --c-js: #a16207;
+  --c-wc: #0f766e;
   --c-acc: #0284c7;
   --c-green: #15803d;
   --c-danger: #dc2626;
@@ -120,6 +123,7 @@
   --grad-azure: #e0f2fe;
   --grad-cs: #f5f3ff;
   --grad-js: #fefce8;
+  --grad-wc: #f0fdfa;
 }
 
 .reveal-viewport { background: var(--c-bg); }
@@ -214,6 +218,7 @@
 .azure-bg { background: radial-gradient(ellipse at 40% 55%, var(--grad-azure) 0%, var(--c-bg) 70%); }
 .cs-bg { background: radial-gradient(ellipse at 35% 45%, var(--grad-cs) 0%, var(--c-bg) 70%); }
 .js-bg { background: radial-gradient(ellipse at 40% 50%, var(--grad-js) 0%, var(--c-bg) 70%); }
+.wc-bg { background: radial-gradient(ellipse at 38% 48%, var(--grad-wc) 0%, var(--c-bg) 70%); }
 .neutral-bg { background: var(--c-bg); }
 
 .badge {
@@ -234,6 +239,7 @@
 .b-azure { background: color-mix(in srgb, var(--c-azure) 16%, transparent); color: var(--c-azure); border: 1px solid color-mix(in srgb, var(--c-azure) 35%, transparent); }
 .b-cs { background: color-mix(in srgb, var(--c-cs) 16%, transparent); color: var(--c-cs); border: 1px solid color-mix(in srgb, var(--c-cs) 35%, transparent); }
 .b-js { background: color-mix(in srgb, var(--c-js) 18%, transparent); color: var(--c-js); border: 1px solid color-mix(in srgb, var(--c-js) 35%, transparent); }
+.b-wc { background: color-mix(in srgb, var(--c-wc) 16%, transparent); color: var(--c-wc); border: 1px solid color-mix(in srgb, var(--c-wc) 35%, transparent); }
 .b-tip { background: color-mix(in srgb, var(--c-acc) 14%, transparent); color: var(--c-acc); border: 1px solid color-mix(in srgb, var(--c-acc) 30%, transparent); }
 .b-quiz { background: color-mix(in srgb, var(--c-green) 18%, transparent); color: var(--c-green); border: 1px solid color-mix(in srgb, var(--c-green) 35%, transparent); }
 
@@ -253,6 +259,7 @@
 .card-azure { border-left: 3px solid var(--c-azure); }
 .card-cs { border-left: 3px solid var(--c-cs); }
 .card-js { border-left: 3px solid var(--c-js); }
+.card-wc { border-left: 3px solid var(--c-wc); }
 .card-tip { border-left: 3px solid var(--c-acc); }
 .card-ok { border-left: 3px solid var(--c-green); }
 .card-error { border-left: 3px solid var(--c-danger); }
@@ -274,6 +281,7 @@
 .div-azure { width: 44px; height: 3px; border-radius: 3px; background: var(--c-azure); margin: 10px 0; }
 .div-cs { width: 44px; height: 3px; border-radius: 3px; background: var(--c-cs); margin: 10px 0; }
 .div-js { width: 44px; height: 3px; border-radius: 3px; background: var(--c-js); margin: 10px 0; }
+.div-wc { width: 44px; height: 3px; border-radius: 3px; background: var(--c-wc); margin: 10px 0; }
 .div-acc { width: 44px; height: 3px; border-radius: 3px; background: var(--c-acc); margin: 10px 0; }
 
 .hl-node { color: var(--c-node); font-weight: 700; }
@@ -289,6 +297,7 @@
 .hl-azure { color: var(--c-azure); font-weight: 700; }
 .hl-cs { color: var(--c-cs); font-weight: 700; }
 .hl-js { color: var(--c-js); font-weight: 700; }
+.hl-wc { color: var(--c-wc); font-weight: 700; }
 .hl-acc { color: var(--c-acc); font-weight: 700; }
 .hl-grn { color: var(--c-green); font-weight: 700; }
 
@@ -350,6 +359,7 @@
 .pn-azure { background: color-mix(in srgb, var(--c-azure) 18%, transparent); color: var(--c-azure); }
 .pn-cs { background: color-mix(in srgb, var(--c-cs) 18%, transparent); color: var(--c-cs); }
 .pn-js { background: color-mix(in srgb, var(--c-js) 18%, transparent); color: var(--c-js); }
+.pn-wc { background: color-mix(in srgb, var(--c-wc) 18%, transparent); color: var(--c-wc); }
 .pn-acc { background: color-mix(in srgb, var(--c-acc) 18%, transparent); color: var(--c-acc); }
 .program-body h4 { margin: 0 0 4px; font-size: .92rem; }
 .program-body p { margin: 0; font-size: .78rem; color: var(--c-muted); line-height: 1.45; }
@@ -549,7 +559,9 @@ section.docker-bg:not(.slide-center) h2,
 section.nginx-bg:not(.slide-center) h2,
 section.aws-bg:not(.slide-center) h2,
 section.azure-bg:not(.slide-center) h2,
-section.cs-bg:not(.slide-center) h2 { margin-bottom: 4px; }
+section.cs-bg:not(.slide-center) h2,
+section.wc-bg:not(.slide-center) h2,
+section.js-bg:not(.slide-center) h2 { margin-bottom: 4px; }
 section.node-bg .div-node,
 section.db-bg .div-db,
 section.nosql-bg .div-nosql,
@@ -560,7 +572,32 @@ section.docker-bg .div-docker,
 section.nginx-bg .div-nginx,
 section.aws-bg .div-aws,
 section.azure-bg .div-azure,
-section.cs-bg .div-cs { margin: 6px 0 10px; }
+section.cs-bg .div-cs,
+section.wc-bg .div-wc,
+section.js-bg .div-js { margin: 6px 0 10px; }
+
+.wc-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  margin-top: 12px;
+  padding: 18px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+}
+.wc-live demo-pozdrav {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--c-wc);
+}
+.wc-page-span {
+  color: var(--c-danger);
+  font-weight: 700;
+}
 
 .doc-card {
   background: var(--c-preview-item); border: 1px solid var(--c-preview-border);

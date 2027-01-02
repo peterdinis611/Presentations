@@ -206,6 +206,7 @@ code { font-size: 0.85em; }
 .t-aws { animation-delay: 260ms; color: var(--cat-cloud); }
 .t-azure { animation-delay: 300ms; color: var(--cat-prohlizec); }
 .t-blazor { animation-delay: 340ms; color: var(--cat-dotnet); }
+.t-wc { animation-delay: 380ms; color: var(--cat-prohlizec); }
 
 .t-sep {
   color: var(--muted);

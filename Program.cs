@@ -168,7 +168,7 @@ app.MapGet("/sitemap.xml", (HttpContext ctx, IConfiguration config) =>
     var pages = new[]
     {
         "/", "/index.html", "/index2.html", "/index3.html", "/index4.html", "/index5.html",
-        "/index6.html", "/index7.html", "/index8.html", "/index9.html", "/index10.html", "/lab.html",
+        "/index6.html", "/index7.html", "/index8.html", "/index9.html", "/index10.html", "/index11.html", "/lab.html",
     };
     var xml = new StringBuilder();
     xml.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
